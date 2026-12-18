@@ -378,6 +378,23 @@
 .review #cMain > :is(#cTx, #cRe, #cNote) { display: block; margin: 0; overflow: visible; -webkit-line-clamp: unset; font: 450 14.5px/20px var(--text); }
 .review #cMain > #cRe { margin-top: 4px; color: var(--mute); font-size: 13.5px; line-height: 18px; }
 .review #cMain > #cRe[hidden], .review #cBrief, .review #cMain:has(#cNote:not([hidden])) > :is(#cTx, #cRe) { display: none; }
+/* Si el comentario no cabe (Safari deja menos alto visible que otros navegadores), el bocadillo se
+   compacta por pasos antes de deslizarse: menos relleno y luego letra más pequeña (interfaz.js: fitBubble). */
+.review #coach > .cBubble[data-fit] { padding-block: 6px; gap: 3px; }
+.review .cBubble[data-fit] #cMain > :is(#cTx, #cNote) { font-size: 14px; line-height: 18px; }
+.review .cBubble[data-fit] #cMain > #cRe { margin-top: 2px; font-size: 13px; line-height: 17px; }
+.review .cBubble:is([data-fit="2"], [data-fit="3"]) #cT { font-size: 15px; line-height: 18px; }
+.review .cBubble:is([data-fit="2"], [data-fit="3"]) #cBd { width: 20px; height: 20px; border-radius: 7px; }
+.review .cBubble:is([data-fit="2"], [data-fit="3"]) #cBd .i { width: 12px; height: 12px; }
+.review .cBubble[data-fit="2"] #cMain > :is(#cTx, #cNote) { font-size: 13px; line-height: 16.5px; }
+.review .cBubble[data-fit="2"] #cMain > #cRe { font-size: 12.5px; line-height: 16px; }
+.review .cBubble[data-fit="3"] #cMain > :is(#cTx, #cNote) { font-size: 12.5px; line-height: 15.5px; }
+.review .cBubble[data-fit="3"] #cMain > #cRe { font-size: 12px; line-height: 15px; }
+/* En pantallas muy bajas (Safari en un iPhone pequeño) el comentario va antes que la fila de jugadas;
+   Atrás y Adelante siguen abajo. */
+@container resumen (max-height: 130px) {
+  .review .mstrip { display: none; }
+}
 
 /* Caras: una boca y unas cejas por ánimo. */
 .cvBoca > g { display: none; }

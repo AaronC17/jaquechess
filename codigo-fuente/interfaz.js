@@ -844,6 +844,7 @@ function setCoachMood(grade) {
   }
 }
 function coachAvatar() {
+  fitBubble();
   const ava = $('cAva');
   if (!ava || !G || idle() || !$('shell').classList.contains('review')) return;
   const said = $('cT').textContent + '|' + $('cTx').textContent, bubble = $('coach').querySelector('.cBubble');
@@ -863,8 +864,20 @@ function bubbleFade() {
   const b = $('coach').querySelector('.cBubble');
   if (b) b.classList.toggle('ovf', $('shell').classList.contains('review') && b.scrollTop + b.clientHeight < b.scrollHeight - 2);
 }
+// Si no cabe, primero se compacta por pasos (data-fit 1–3: menos relleno, letra más pequeña); solo si
+// aun así no cabe queda deslizable. Safari deja menos alto visible que otros navegadores.
+function fitBubble() {
+  const b = $('coach').querySelector('.cBubble');
+  if (!b) return;
+  delete b.dataset.fit;
+  if ($('shell').classList.contains('review'))
+    for (let f = 1; f <= 3 && b.scrollHeight > b.clientHeight + 1; f++) b.dataset.fit = f;
+  bubbleFade();
+}
 $('coach').querySelector('.cBubble').addEventListener('scroll', bubbleFade, { passive: true });
 new ResizeObserver(bubbleFade).observe($('coach').querySelector('.cBubble'));
+new ResizeObserver(() => fitBubble()).observe($('coach'));
+document.fonts?.ready.then(() => fitBubble());
 // En la revisión del celular, la probabilidad de ganar de cada lado va en su barra, a la derecha, como
 // un marcador (la fila de evaluación se oculta y su sitio es para el entrenador).
 function syncWinBars() {
