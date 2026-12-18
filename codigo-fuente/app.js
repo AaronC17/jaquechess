@@ -12,11 +12,13 @@ const PNAME = ['', 'peón', 'caballo', 'alfil', 'torre', 'dama', 'rey'];
 const PVAL = [0, 1, 3, 3, 5, 9, 0];
 const INIT = [0, 8, 2, 2, 2, 1, 1];
 const LEVELS = {
-  principiante: { name: 'Principiante', desc: 'Para aprender a mover las piezas. Deja pasar muchas capturas.', depth: 1, noise: 400, random: .74, bookPlies: 0, time: 1500 },
-  facil: { name: 'Fácil', desc: 'Ve algunas capturas sencillas, pero suele dejar piezas sin defender.', depth: 1, noise: 210, random: .38, bookPlies: 2, time: 2000 },
-  medio: { name: 'Medio', desc: 'Anticipa tu respuesta, aunque a veces pasa por alto una amenaza.', depth: 2, noise: 75, random: .08, bookPlies: 4, time: 2500 },
-  dificil: { name: 'Difícil', desc: 'Calcula en profundidad. Un rival serio.', depth: 40, time: 800 },
-  maestro: { name: 'Maestro', desc: 'Piensa unos dos segundos por jugada.', depth: 40, time: 2200 }
+  // Fuerza medida con partidas de prueba (ver «Calibración» en DESARROLLO.md): cada nivel juega cerca
+  // del Elo que muestra (LV_ELO). «nodes» fija cuánto calcula, igual en un celular que en un computador.
+  principiante: { name: 'Principiante', desc: 'Para aprender a mover las piezas. Deja pasar muchas capturas.', depth: 2, noise: 75, random: .35, bookPlies: 0, time: 1500 },
+  facil: { name: 'Fácil', desc: 'Ve algunas capturas sencillas, pero suele dejar piezas sin defender.', depth: 2, noise: 75, random: .19, bookPlies: 2, time: 2000 },
+  medio: { name: 'Medio', desc: 'Anticipa tu respuesta, aunque a veces pasa por alto una amenaza.', depth: 2, noise: 75, random: .07, bookPlies: 4, time: 2500 },
+  dificil: { name: 'Difícil', desc: 'Calcula en profundidad. Un rival serio.', depth: 40, nodes: 4800, time: 6000 },
+  maestro: { name: 'Maestro', desc: 'Juega como un experto: rara vez deja pasar una táctica.', depth: 40, nodes: 110000, time: 6000 }
 };
 const LKEYS = Object.keys(LEVELS);
 const VARS = {
@@ -152,15 +154,18 @@ const AVC = ['#774426', '#a34931', '#424154', '#405d9a', '#854167', '#986120'];
 const AVN = ['Nogal', 'Terracota', 'Pizarra', 'Zafiro', 'Ciruela', 'Ámbar'];
 const PLACE_ELO = 1100;
 const PLACEMENT_MOVES = 8;
+// Rival virtual con Elo e: la configuración sale de partidas de prueba contra Stockfish (UCI_Elo, desde
+// 1320) y, por debajo, de partidas entre los propios rivales. Hasta 1400 juega con poca profundidad y
+// una parte de jugadas al azar (los descuidos); desde 1700 calcula un número fijo de posiciones, que se
+// duplica cada 100 puntos.
+const WEAK = [[450, .37], [600, .31], [750, .25], [900, .19], [1000, .15], [1100, .12], [1200, .08], [1300, .05], [1400, .02]];
 function engineFor(e) {
-  if (e < 650) return { ...LEVELS.principiante };
-  if (e < 900) return { ...LEVELS.facil };
-  if (e < 1150) return { depth: 2, noise: Math.round(90 - (e - 900) * 0.2), time: 2000 };
-  if (e < 1450) return { depth: 3, noise: Math.round(40 - (e - 1150) * 0.08), time: 2500 };
-  if (e < 1750) return { depth: 4, noise: 12, time: 2500 };
-  if (e < 2000) return { depth: 40, time: 500 };
-  if (e < 2250) return { depth: 40, time: 1000 };
-  return { depth: 40, time: 2000 };
+  if (e >= 1700) return { depth: 40, nodes: Math.round(3400 * Math.pow(2, (e - 1700) / 100)), time: 6000 };
+  if (e >= 1600) return { depth: 3, noise: 25, time: 2500 };
+  if (e >= 1500) return { depth: 2, noise: 50, time: 2500 };
+  let r = WEAK[0][1];
+  for (let i = 1; i < WEAK.length; i++) if (e <= WEAK[i][0]) { const [e0, r0] = WEAK[i - 1], [e1, r1] = WEAK[i]; r = r0 + (r1 - r0) * Math.max(0, e - e0) / (e1 - e0); break; } else r = WEAK[i][1];
+  return { depth: 2, noise: 75, random: Math.round(r * 1000) / 1000, bookPlies: 4, time: 2500 };
 }
 const nearestLevel = e => (e < 700 ? 'principiante' : e < 1000 ? 'facil' : e < 1500 ? 'medio' : e < 2050 ? 'dificil' : 'maestro');
 // Elo contra la computadora (Glicko, como chess.com): empiezas en el nivel que eliges y cada partida

@@ -1488,7 +1488,8 @@
   "Tu Elo inicial es ": "Your starting Elo is ",
   ", provisional: ": ", provisional: ",
   "<div class=\"lvlPick\" role=\"group\" aria-label=\"Nivel inicial\">": "<div class=\"lvlPick\" role=\"group\" aria-label=\"Starting level\">",
-  "<div class=\"rankIntro\"><h2>¿Cuál es tu nivel?</h2><p>Elige por dónde empezar. Tu Elo será provisional y se ajustará en tus primeras partidas según el Elo de cada rival y el resultado.</p></div>": "<div class=\"rankIntro\"><h2>What's your level?</h2><p>Choose where to start. Your Elo will be provisional and will adjust over your first games based on each opponent's Elo and the result.</p></div>"
+  "<div class=\"rankIntro\"><h2>¿Cuál es tu nivel?</h2><p>Elige por dónde empezar. Tu Elo será provisional y se ajustará en tus primeras partidas según el Elo de cada rival y el resultado.</p></div>": "<div class=\"rankIntro\"><h2>What's your level?</h2><p>Choose where to start. Your Elo will be provisional and will adjust over your first games based on each opponent's Elo and the result.</p></div>",
+  "Juega como un experto: rara vez deja pasar una táctica.": "Plays like an expert: rarely misses a tactic."
  },
  "archivos": {
   "app.js": {

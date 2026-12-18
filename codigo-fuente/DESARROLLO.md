@@ -113,6 +113,16 @@ JaqueChess tiene dos páginas con el mismo código: `jaquechess.com/` en españo
 - **Reloj de la computadora**: con reloj, `cpuPace()` le da un tiempo de reflexión parecido al de una persona (poco en la apertura y en jugadas forzadas, más en el medio juego) y ese tiempo corre en su reloj.
 - **Elo contra la computadora** (Glicko, como chess.com): sin Elo, Clasificación pide el nivel de partida (`START_LEVELS`: 400, 800, 1200 o 1600; `startLevel()`). Cada reto (`openVs()`, `startRated()`, `compFinish()`) mueve el Elo con `glickoStep()` según el Elo del rival y el resultado, nunca según la precisión. La incertidumbre `RT.rd` empieza en `RD0` (200) y baja con cada partida hasta `RD_MIN`; mientras sea ≥ `RD_PROV` el Elo es provisional y se muestra con «?» (`eloTx()`), unas 8 partidas. Las nivelaciones empezadas antes del cambio cuentan como una partida desde 800 contra su rival (`placementDone()`). El Elo en línea lo calcula el servidor.
 
+## Calibración de la computadora
+
+La fuerza de los niveles (`LEVELS`) y de los rivales virtuales (`engineFor()`) sale de partidas de prueba, no de estimaciones. Desde 1320 la referencia es Stockfish con `UCI_LimitStrength` y `UCI_Elo` (1320, 1500, 1700, 1900, 2100 y 2300); por debajo de 1320, que Stockfish no baja, se encadenan partidas entre los propios rivales anclados al nivel Medio (≈ 1220 contra Stockfish 1320).
+
+- **Hasta 1400**: búsqueda a profundidad 2 con ruido 75 y una parte de jugadas al azar (`random`, tabla `WEAK`): 37 % a 450, 8 % a 1200, 2 % a 1400.
+- **1500 y 1600**: profundidad 2 con ruido 50 y profundidad 3 con ruido 25.
+- **Desde 1700**: búsqueda con un número fijo de posiciones (`nodes`), 3400 a 1700 y el doble cada 100 puntos (≈ 220 000 a 2300). Con `nodes` la fuerza es la misma en un celular lento que en un computador; el tiempo (`time`) queda como tope.
+
+Las pruebas se jugaron en Node.js con `engine.js`, `handle.js` y el Stockfish de `../stockfish/` (unas 1700 partidas). Con 40 partidas por pareja el error es de unos ±100 puntos; si cambias la búsqueda o la evaluación del motor, conviene repetirlas.
+
 ## App instalable (PWA)
 
 Con el servidor, la página enlaza `manifest.webmanifest` y, en contextos seguros (`localhost` o `https`), registra `sw.js`: revalida la página al abrirla, guarda una copia sin conexión y conserva Stockfish en una caché independiente. Nunca guarda `/api` ni `/ws`. `build.py` calcula la versión a partir de la página, los iconos, el manifiesto y el propio service worker. Abierta como archivo (`file://`) o desde otra dirección de la red local, funciona igual pero sin service worker. `pwa/icono.svg` contiene el monograma de alfil y J (`jcMarca`). Se incrusta sin fondo en la interfaz, junto al rótulo vectorial `jcNombre` de `page.html`. El favicon usa el SVG completo y los PNG de instalación están en `pwa/`.
