@@ -833,16 +833,19 @@ function renderGameBar() {
 // lado: un error del rival le alegra) y mueve la boca mientras aparece el comentario. Es decorativo:
 // el comentario sigue siendo el texto de siempre.
 let AVA_SAID = '', AVA_T = 0;
-function coachAvatar() {
-  const ava = $('cAva');
-  if (!ava || !G || idle() || !$('shell').classList.contains('review')) return;
-  const i = G.view - 1, r = i >= 0 ? shownCls(i) : null, mine = i >= 0 && G.snaps[i].t === G.me;
-  const great = !!r && (r.c === 'maestra' || r.c === 'excelente'), bad = !!r && r.c === 'malo';
-  const mood = !r ? 'neutro' : mine ? (great ? 'feliz' : bad ? 'mal' : r.c === 'bueno' ? 'duda' : 'bien') : (bad ? 'feliz' : great ? 'duda' : 'bien');
+// Usar la nota del comentario, que puede corresponder a la jugada anterior.
+function setCoachMood(grade) {
+  const ava = $('cAva'), c = grade?.c;
+  const mood = c === 'maestra' || c === 'excelente' ? 'feliz'
+    : c === 'muybueno' || c === 'bueno' ? 'bien' : c === 'malo' ? 'mal' : 'neutro';
   if (!ava.classList.contains('m-' + mood)) {
     ava.classList.remove('m-neutro', 'm-bien', 'm-feliz', 'm-duda', 'm-mal');
     ava.classList.add('m-' + mood);
   }
+}
+function coachAvatar() {
+  const ava = $('cAva');
+  if (!ava || !G || idle() || !$('shell').classList.contains('review')) return;
   const said = $('cT').textContent + '|' + $('cTx').textContent, bubble = $('coach').querySelector('.cBubble');
   if (said !== AVA_SAID && bubble) bubble.scrollTop = 0;
   bubbleFade();

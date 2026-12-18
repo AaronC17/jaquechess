@@ -843,6 +843,7 @@ function briefComment(i, r) {
   return r.best ? 'El motor prefería ' + fig(r.best) + '.' : '';
 }
 function renderVariantCoach() {
+  setCoachMood();
   const v = VARS[G.variant], st = G.snaps[G.view];
   let title, text;
   if (G.over && live()) { title = !G.over.winner ? 'Tablas' : G.over.winner === G.me ? 'Ganaste' : 'Ganó ' + lb().opp; text = cap1(reasonText(G.over)) + '. ' + variantState(); }
@@ -917,6 +918,7 @@ function renderCoach() {
     if (rIdx >= 0) { const rr = shownCls(rIdx); reply = cap1(lb().opp) + ' respondió ' + fig(G.sans[rIdx]) + (rr ? ': ' + clsLabel(rr).toLowerCase() + '.' : '.'); }
   }
   show.here = canPlayFromHere();
+  setCoachMood(grade);
   setText('cBrief', brief);
   setText('cT', title); setText('cS', sub); setText('cD', delta); setText('cTx', text);
   $('cDw').hidden = !delta;

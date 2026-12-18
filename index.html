@@ -7021,6 +7021,7 @@ function briefComment(i, r) {
   return r.best ? 'El motor prefería ' + fig(r.best) + '.' : '';
 }
 function renderVariantCoach() {
+  setCoachMood();
   const v = VARS[G.variant], st = G.snaps[G.view];
   let title, text;
   if (G.over && live()) { title = !G.over.winner ? 'Tablas' : G.over.winner === G.me ? 'Ganaste' : 'Ganó ' + lb().opp; text = cap1(reasonText(G.over)) + '. ' + variantState(); }
@@ -7095,6 +7096,7 @@ function renderCoach() {
     if (rIdx >= 0) { const rr = shownCls(rIdx); reply = cap1(lb().opp) + ' respondió ' + fig(G.sans[rIdx]) + (rr ? ': ' + clsLabel(rr).toLowerCase() + '.' : '.'); }
   }
   show.here = canPlayFromHere();
+  setCoachMood(grade);
   setText('cBrief', brief);
   setText('cT', title); setText('cS', sub); setText('cD', delta); setText('cTx', text);
   $('cDw').hidden = !delta;
@@ -10098,16 +10100,19 @@ function renderGameBar() {
 // lado: un error del rival le alegra) y mueve la boca mientras aparece el comentario. Es decorativo:
 // el comentario sigue siendo el texto de siempre.
 let AVA_SAID = '', AVA_T = 0;
-function coachAvatar() {
-  const ava = $('cAva');
-  if (!ava || !G || idle() || !$('shell').classList.contains('review')) return;
-  const i = G.view - 1, r = i >= 0 ? shownCls(i) : null, mine = i >= 0 && G.snaps[i].t === G.me;
-  const great = !!r && (r.c === 'maestra' || r.c === 'excelente'), bad = !!r && r.c === 'malo';
-  const mood = !r ? 'neutro' : mine ? (great ? 'feliz' : bad ? 'mal' : r.c === 'bueno' ? 'duda' : 'bien') : (bad ? 'feliz' : great ? 'duda' : 'bien');
+// Usar la nota del comentario, que puede corresponder a la jugada anterior.
+function setCoachMood(grade) {
+  const ava = $('cAva'), c = grade?.c;
+  const mood = c === 'maestra' || c === 'excelente' ? 'feliz'
+    : c === 'muybueno' || c === 'bueno' ? 'bien' : c === 'malo' ? 'mal' : 'neutro';
   if (!ava.classList.contains('m-' + mood)) {
     ava.classList.remove('m-neutro', 'm-bien', 'm-feliz', 'm-duda', 'm-mal');
     ava.classList.add('m-' + mood);
   }
+}
+function coachAvatar() {
+  const ava = $('cAva');
+  if (!ava || !G || idle() || !$('shell').classList.contains('review')) return;
   const said = $('cT').textContent + '|' + $('cTx').textContent, bubble = $('coach').querySelector('.cBubble');
   if (said !== AVA_SAID && bubble) bubble.scrollTop = 0;
   bubbleFade();
