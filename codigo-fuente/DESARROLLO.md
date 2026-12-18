@@ -99,6 +99,7 @@ JaqueChess tiene dos páginas con el mismo código: `jaquechess.com/` en españo
 
 ## Partes importantes de app.js
 
+- **Precisión**: `gameAcc()` mezcla a partes iguales la media de la precisión de cada jugada (`accOf()`) y su media armónica, como lichess; así un error grave pesa de verdad.
 - **Notas de cada jugada**: `classify()` compara la probabilidad de ganar antes y después de la jugada y asigna Brillante (`maestra`, !!), Excelente (★), Muy buena (✓✓, el de atrás en turquesa claro), Buena (✓), Error (`malo`, ?; con ?? es un error grave, `gradeId()` lo distingue) o Forzada (→). Las insignias de `notas.svg` se usan en el tablero (`gradeSeal()`), el entrenador, la planilla, los momentos clave, la tabla de calidad y la gráfica (brillantes y errores). Estilo chapa: cara plana con canto del mismo tono y signo blanco; la brillante es morada y lleva rayos de luz que giran despacio.
 - **El porqué**: `moveFacts()`, `purposeOf()` y `whyText()`.
 - **Lecciones**: `lessonsList()`. **Practica tus errores**: `startPractice()`, `practiceCheck()`, `practiceNext()` y `leavePractice()` conservan el análisis original y evitan duplicar las correcciones en `ST.fixes`.
@@ -110,7 +111,7 @@ JaqueChess tiene dos páginas con el mismo código: `jaquechess.com/` en españo
 - **Variantes**: `VARS`, `fullAnalysis()`, `renderVariantCoach()`, `pocketHTML()`.
 - **Ritmos**: `TCS`; `tcCat()` los clasifica en bala, relámpago, rápida o clásica según base + 40 × incremento.
 - **Reloj de la computadora**: con reloj, `cpuPace()` le da un tiempo de reflexión parecido al de una persona (poco en la apertura y en jugadas forzadas, más en el medio juego) y ese tiempo corre en su reloj.
-- **Elo contra la computadora**: `startPlacement()` (nivelación), `openVs()` y `startRated()` (retos contra los rivales de IA), `compFinish()`. El Elo en línea lo calcula el servidor.
+- **Elo contra la computadora** (Glicko, como chess.com): sin Elo, Clasificación pide el nivel de partida (`START_LEVELS`: 400, 800, 1200 o 1600; `startLevel()`). Cada reto (`openVs()`, `startRated()`, `compFinish()`) mueve el Elo con `glickoStep()` según el Elo del rival y el resultado, nunca según la precisión. La incertidumbre `RT.rd` empieza en `RD0` (200) y baja con cada partida hasta `RD_MIN`; mientras sea ≥ `RD_PROV` el Elo es provisional y se muestra con «?» (`eloTx()`), unas 8 partidas. Las nivelaciones empezadas antes del cambio cuentan como una partida desde 800 contra su rival (`placementDone()`). El Elo en línea lo calcula el servidor.
 
 ## App instalable (PWA)
 

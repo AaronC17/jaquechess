@@ -203,7 +203,7 @@ function renderThemeBtn() {
 function toggleTheme() { S.appearance = themeNow() === 'dark' ? 'light' : 'dark'; save('ajz-set', S); applyAppearance(); }
 function renderHeaderChip() {
   const nr = netBestRating();
-  const sub = RT ? 'Elo ' + RT.elo : nr ? 'En línea ' + nr.r : PROF ? 'Editar perfil' : 'Crear perfil';
+  const sub = RT ? 'Elo ' + eloTx(RT) : nr ? 'En línea ' + nr.r : PROF ? 'Editar perfil' : 'Crear perfil';
   const name = PROF ? PROF.alias : 'Invitado';
   const action = PROF ? 'Editar perfil' : 'Crear perfil';
   $('bProf').innerHTML = profAvatar('xs') + '<span class="pcT"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>';
@@ -531,7 +531,7 @@ function idleBarHTML(top) {
   const clock = base ? '<div class="clock idle" title="Ritmo ' + tcObj(tc).name + '">' + fmtClock(base * 1000) + '</div>' : '';
   const variant = m === 'cpu' ? S.variant : m === 'net' ? ON.variant : ON.fvariant;
   if (!top) {
-    const rating = m === 'cpu' ? (RT ? RT.elo : '') : m === 'net' && NET.me ? myRating(ON.variant, ON.tc) : '';
+    const rating = m === 'cpu' ? (RT ? eloTx(RT) : '') : m === 'net' && NET.me ? myRating(ON.variant, ON.tc) : '';
     const side = m === 'cpu' && S.color !== 'r' ? 'Juegas con ' + (S.color === 'b' ? 'negras' : 'blancas') : 'Color al azar';
     return profAvatar('card') + '<div class="pinfo"><div class="pname"><span class="nm">' + esc(PROF ? PROF.alias : 'Tú') + '</span>' + (rating ? '<span class="prt">' + rating + '</span>' : '') + '</div><div class="pcap">' + side + '</div></div>' + clock;
   }
@@ -550,7 +550,7 @@ function updateCard(bar, color) {
   const R = G.comp && G.comp.rival, O = G.kind === 'online' && G.online;
   let rating = '';
   if (O) rating = String(isMe ? O.mine.rating : O.opp.rating + (O.opp.provisional ? '?' : ''));
-  else if (isMe && RT && G.kind === 'play' && G.comp) rating = String(RT.elo);
+  else if (isMe && RT && G.kind === 'play' && G.comp) rating = eloTx(RT);
   else if (R) rating = String(R.elo);
   else if (!isMe && G.kind === 'play' && !G.comp && G.mode !== 'review') rating = '≈ ' + LV_ELO[G.level];
   const diff = material(sn.b) * color;
@@ -834,9 +834,11 @@ function renderGameBar() {
 // el comentario sigue siendo el texto de siempre.
 let AVA_SAID = '', AVA_T = 0;
 // Usar la nota del comentario, que puede corresponder a la jugada anterior.
-function setCoachMood(grade) {
+// La cara va desde tu lado: un error del rival le alegra y su buena jugada o su mate lo preocupan.
+function setCoachMood(grade, mine = true, mate = false) {
   const ava = $('cAva'), c = grade?.c;
-  const mood = c === 'maestra' || c === 'excelente' ? 'feliz'
+  const mood = !c ? 'neutro' : !mine ? (mate ? 'mal' : c === 'malo' ? 'feliz' : c === 'maestra' || c === 'excelente' ? 'duda' : 'neutro')
+    : c === 'maestra' || c === 'excelente' ? 'feliz'
     : c === 'muybueno' || c === 'bueno' ? 'bien' : c === 'malo' ? 'mal' : 'neutro';
   if (!ava.classList.contains('m-' + mood)) {
     ava.classList.remove('m-neutro', 'm-bien', 'm-feliz', 'm-duda', 'm-mal');
@@ -1585,7 +1587,7 @@ function renderHomeHistory() {
       (outcome === 'd' ? '' : outcome === 'w' ? 'up' : 'down') + '">' + result + '</span><span class="sr-only">Revisar partida</span>' + ic('next') + '</button>';
   }).join('');
   $('idRow').innerHTML = profAvatar('xs') + '<button type="button" data-act="prof">' + (PROF ? esc(PROF.alias) : 'Crear perfil') + '</button>' +
-    (RT ? '<a href="#clasificacion">Elo ' + RT.elo + '</a>' : '');
+    (RT ? '<a href="#clasificacion">Elo ' + eloTx(RT) + '</a>' : '');
   const days = activeDays(), streak = daysStreak(days);
   $('homeStreak').textContent = streak ? streak + (streak === 1 ? ' día de racha' : ' días de racha') : 'Últimos 7 días';
   $('homeWeek').innerHTML = weekHTML(days, today);
@@ -1751,7 +1753,7 @@ function renderStats() {
   $('stProfile').innerHTML = (PROF ? profAvatar('lg') : playerAvatar({ col: 0, av: 1 }, 'lg')) +
     '<span><b>' + esc(PROF?.alias || 'Invitado') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') +
     '<span class="phEdit">' + ic(PROF ? 'edit' : 'user') + (PROF ? 'Editar perfil' : 'Crear perfil') + '</span></span>';
-  $('stElo').innerHTML = ic('trophy') + '<span>' + ([RT ? 'Elo ' + RT.elo : '', nr ? 'En línea ' + nr.r : ''].filter(Boolean).join(' · ') || 'Medir mi nivel') + '</span>' + ic('next');
+  $('stElo').innerHTML = ic('trophy') + '<span>' + ([RT ? 'Elo ' + eloTx(RT) : '', nr ? 'En línea ' + nr.r : ''].filter(Boolean).join(' · ') || 'Medir mi nivel') + '</span>' + ic('next');
   $('stStreak').textContent = streak ? streak + (streak === 1 ? ' día de racha' : ' días de racha') : 'Últimos 7 días';
   $('stWeek').innerHTML = weekHTML(days, new Date(), true);
   $('dataTools').hidden = !games && !PZ.size && !days.size;
@@ -1887,15 +1889,17 @@ function rankSummary(pos) {
   const game = homeSession()?.comp;
   if (!RT) {
     const pending = pendingPlacement(), playing = game?.type === 'placement';
-    const text = pending ? 'Termina el análisis de tu partida para conocer tu puntuación.' : playing ? 'Tu partida de nivelación está en curso. Retómala desde la última jugada.' :
-      'Juega sin pistas contra la computadora. Con al menos ' + PLACEMENT_MOVES + ' jugadas tuyas, estimaremos tu nivel al terminar.';
+    // Sin Elo se elige el nivel de partida, como en chess.com (las nivelaciones empezadas antes siguen valiendo).
+    if (!pending && !playing) return cupArt + '<div class="rankIntro"><h2>¿Cuál es tu nivel?</h2><p>Elige por dónde empezar. Tu Elo será provisional y se ajustará en tus primeras partidas según el Elo de cada rival y el resultado.</p></div>' +
+      '<div class="lvlPick" role="group" aria-label="Nivel inicial">' + START_LEVELS.map(([e, n, d]) => '<button type="button" class="lvlB" data-act="lvl" data-e="' + e + '"><b>' + n + '</b><span>' + d + '</span><em>' + e + '</em></button>').join('') + '</div>';
+    const text = pending ? 'Termina el análisis de tu partida para conocer tu puntuación.' : 'Tu partida de nivelación está en curso. Retómala desde la última jugada.';
     return cupArt + '<div class="rankIntro"><h2>' + (playing || pending ? 'Tu nivelación' : 'Descubre tu Elo') + '</h2><p>' + text + '</p></div>' +
       '<button type="button" class="btn pri" ' + (playing ? 'data-home="resume"' : 'data-act="place"') + '>' + ic('play') + (playing ? 'Continuar nivelación' : pending ? 'Completar nivelación' : 'Empezar nivelación') + '</button>';
   }
   const started = game?.type === 'rated';
   const chart = RT.hist.length > 1 ? '<div class="rkChart"><svg id="eloChart" role="img" aria-label="Elo en las últimas ' + RT.hist.length + ' partidas: de ' + RT.hist[0].e + ' a ' + RT.elo + '"></svg><span>Mejor Elo: ' + RT.peak + '</span></div>' : '';
   return '<div class="rankIdentity">' + profAvatar('lg') + '<div><b>' + esc(PROF?.alias || 'Tu perfil') + '</b><span>' + tierOf(RT.elo) + ' · Puesto ' + pos + '</span></div></div>' +
-    '<div class="rankElo"><strong>' + RT.elo + '</strong> Elo<span>' + (RT.games < 10 ? 'Provisional · ' + RT.games + ' de 10' : RT.games + ' partidas') + '</span></div>' + chart +
+    '<div class="rankElo"><strong>' + eloTx(RT) + '</strong> Elo<span>' + (provisional(RT) ? 'Provisional · ' + RT.games + (RT.games === 1 ? ' partida' : ' partidas') : RT.games + ' partidas') + '</span></div>' + chart +
     '<button type="button" class="btn pri" ' + (started ? 'data-home="resume"' : 'data-act="find"') + '>' + ic('play') + (started ? 'Continuar reto' : 'Rival de mi nivel') + '</button>';
 }
 function rankTable(rows, online) {

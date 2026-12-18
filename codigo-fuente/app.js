@@ -163,13 +163,25 @@ function engineFor(e) {
   return { depth: 40, time: 2000 };
 }
 const nearestLevel = e => (e < 700 ? 'principiante' : e < 1000 ? 'facil' : e < 1500 ? 'medio' : e < 2050 ? 'dificil' : 'maestro');
-function estimateElo(acc, res, n) {
-  const P = [[0, 400], [40, 450], [55, 700], [65, 900], [75, 1200], [82, 1450], [88, 1700], [93, 2000], [97, 2300], [100, 2400]];
-  let e = 600;
-  if (acc != null) for (let i = 1; i < P.length; i++) if (acc <= P[i][0]) { const [a0, e0] = P[i - 1], [a1, e1] = P[i]; e = e0 + (e1 - e0) * (acc - a0) / (a1 - a0); break; }
-  e += res === 'w' ? 120 : res === 'd' ? 40 : -60;
-  if (n < 8 && res === 'l') e = Math.min(e, 700);
-  return Math.max(400, Math.min(2400, Math.round(e / 10) * 10));
+// Elo contra la computadora (Glicko, como chess.com): empiezas en el nivel que eliges y cada partida
+// mueve tu Elo según el Elo del rival y el resultado, no según la precisión. La incertidumbre (rd)
+// empieza alta, así las primeras partidas ajustan más en los dos sentidos, y baja con cada partida.
+// Con rd ≥ RD_PROV el Elo es provisional y se muestra con «?».
+const START_LEVELS = [[400, 'Nuevo', 'Estoy aprendiendo a jugar'], [800, 'Principiante', 'Sé mover las piezas y juego a veces'], [1200, 'Intermedio', 'Juego seguido y conozco algunas aperturas'], [1600, 'Avanzado', 'Juego en un club o en torneos']];
+const RD0 = 200, RD_MIN = 60, RIVAL_RD = 60, RD_PROV = 110;
+function glickoStep(r, rd, opp, score, oppRd = RIVAL_RD) {
+  const q = Math.LN10 / 400, g = 1 / Math.sqrt(1 + 3 * q * q * oppRd * oppRd / (Math.PI * Math.PI));
+  const ex = 1 / (1 + Math.pow(10, -g * (r - opp) / 400)), d2 = 1 / (q * q * g * g * ex * (1 - ex));
+  const den = 1 / (rd * rd) + 1 / d2;
+  return { elo: Math.max(100, Math.round(r + q / den * g * (score - ex))), rd: Math.max(RD_MIN, Math.sqrt(1 / den)) };
+}
+const provisional = rt => rt.rd >= RD_PROV;
+const eloTx = rt => rt.elo + (provisional(rt) ? '?' : '');
+function startLevel(e) {
+  if (RT || !START_LEVELS.some(l => l[0] === e)) return;
+  RT = { elo: e, rd: RD0, games: 0, w: 0, d: 0, l: 0, peak: e, hist: [{ t: Date.now(), e }] };
+  saveRT();
+  toast('Empiezas con ' + e + ' de Elo. Se ajustará en tus primeras partidas.');
 }
 const ic = (n, f) => '<svg class="i' + (f ? ' f' : '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 const initials = n => String(n).split(/\s+/).map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase();
@@ -216,7 +228,8 @@ function normProf(p) {
 function normRT(o) {
   if (!o || typeof o.elo !== 'number' || !isFinite(o.elo)) return null;
   const e = Math.round(o.elo);
-  return { elo: e, games: +o.games || 0, w: +o.w || 0, d: +o.d || 0, l: +o.l || 0, peak: Math.max(+o.peak || 0, e), hist: Array.isArray(o.hist) ? o.hist.filter(h => h && typeof h.e === 'number').slice(-60) : [] };
+  const games = +o.games || 0, rd = +o.rd;
+  return { elo: e, rd: isFinite(rd) && rd > 0 ? Math.min(350, Math.max(RD_MIN, rd)) : games < 10 ? RD0 : 100, games, w: +o.w || 0, d: +o.d || 0, l: +o.l || 0, peak: Math.max(+o.peak || 0, e), hist: Array.isArray(o.hist) ? o.hist.filter(h => h && typeof h.e === 'number').slice(-60) : [] };
 }
 const E = createEngine();
 let G = null, GEN = 0, THINKING = false, SEL = -1, DRAG = null, PROMO = null, ARROWS = [], HINTSQ = -1, WANT_HINT = -1, NOTE = '', NOTEK = -1, LEGAL = [], PZBUSY = false;
@@ -496,17 +509,24 @@ const liveHidden = () => G.mode === 'play' && !G.over && (!S.live || !!G.comp ||
 const shownCls = i => (liveHidden() ? null : classify(i));
 const gradeId = r => r.c === 'malo' && r.loss >= 25 ? 'grave' : r.c;
 const clsLabel = r => gradeId(r) === 'grave' ? 'Error grave' : CLS[r.c].label;
+// Precisión de la partida: media de las jugadas y media armónica a partes iguales (como lichess).
+// La armónica pesa mucho los errores graves: una partida con un desastre ya no sale con 74 %.
+function gameAcc(a) {
+  if (!a.length) return null;
+  const mean = a.reduce((s, x) => s + x, 0) / a.length, harm = a.length / a.reduce((s, x) => s + 1 / Math.max(x, 10), 0);
+  return (mean + harm) / 2;
+}
 function statsFor(color) {
-  let sum = 0, n = 0;
+  const accs = [];
   const cnt = Object.fromEntries(CORDER.map(key => [key, 0]));
   for (let i = 0; i < G.ucis.length; i++) {
     if (G.snaps[i].t !== color) continue;
     const r = classify(i);
     if (!r) continue;
     cnt[r.c]++;
-    if (r.c !== 'forzada') { sum += accOf(r.loss); n++; }
+    if (r.c !== 'forzada') accs.push(accOf(r.loss));
   }
-  return { acc: n ? sum / n : null, cnt, n };
+  return { acc: gameAcc(accs), cnt, n: accs.length };
 }
 function allAnalyzed() { for (let i = 0; i <= G.ucis.length; i++) if (!G.an[i] || G.an[i].failed) return false; return true; }
 
@@ -514,7 +534,7 @@ function coachText(i, r, rIdx) {
   const mine = r.mover === G.me, L = lb(), b = G.an[i + 1], bw = r.bestUci ? moveWords(r.bestUci, G.snaps[i].b, r.mover) : '';
   const best = r.best ? fig(r.best) + (S.learn && bw ? ' (' + bw + ')' : '') : '';
   if (r.c === 'forzada') return 'Era la única jugada legal' + (G.meta[i].chk ? ' para salir del jaque' : '') + '. No afecta a la precisión.';
-  if (b.over === 'mate') return (mine ? 'Das mate' : cap1(L.opp) + ' da mate') + ' con ' + fig(G.sans[i]) + '. El rey no tiene escapatoria.';
+  if (b.over === 'mate') return mine ? 'Das mate con ' + fig(G.sans[i]) + '. El rey rival no tiene escapatoria.' : cap1(L.opp) + ' encontró el mate con ' + fig(G.sans[i]) + '. Tu rey ya no tenía escapatoria.';
   if (r.why === 'missed' && r.c !== 'malo') return (mine ? 'Tenías' : cap1(L.opp) + ' tenía') + ' un mate forzado que empezaba con ' + best + '.';
   if (mine) {
     if (r.c === 'maestra') return r.why === 'sac' ? 'Ofreces material a cambio de una posición más fuerte. El motor confirma que era la mejor jugada.' : 'Era la única jugada que salvaba tu posición, y la encontraste.';
@@ -818,6 +838,13 @@ function variantState() {
   if (v === 'crazyhouse') { const pk = sn.pk || [], n = c => [1, 2, 3, 4, 5].reduce((s, t) => s + (pk[c * t + 6] || 0), 0); return 'En tu reserva: ' + n(me) + (n(me) === 1 ? ' pieza' : ' piezas') + '. Toca una pieza de tu reserva y luego una casilla vacía para colocarla.'; }
   return '';
 }
+function rivalTitle(i, r) {
+  const L = lb();
+  if (G.an[i + 1]?.over === 'mate') return 'Jaque mate';
+  if (r.c === 'forzada') return clsLabel(r);
+  if (r.c === 'malo') return cap1(clsLabel(r).toLowerCase()) + ' ' + L.de;
+  return (r.c === 'maestra' ? 'Jugada brillante ' : 'Buena jugada ') + L.de;
+}
 function renderCoachNote() {
   const nt = $('cNote'), text = NOTEK === G.view ? NOTE : '';
   nt.hidden = !text;
@@ -904,7 +931,8 @@ function renderCoach() {
     const r = shownCls(i), mine = G.snaps[i].t === G.me;
     sub = fig(moveLabel(i)) + ' · ' + (mine ? 'tu jugada' : 'jugada ' + lb().de);
     if (r) {
-      title = clsLabel(r); col = 'transparent'; grade = r;
+      // Las jugadas del rival se nombran desde tu lado: su mate o su buena jugada no se celebran.
+      title = mine ? clsLabel(r) : rivalTitle(i, r); col = 'transparent'; grade = r;
       // La idea corta también sirve al revisar en el celular cuando no cabe el comentario entero.
       if (G.mode !== 'puzzle') brief = briefComment(i, r);
       const b0 = mine ? r.before : 100 - r.before, b1 = mine ? r.after : 100 - r.after;
@@ -915,10 +943,10 @@ function renderCoach() {
     } else if (liveHidden()) { title = 'Jugada registrada'; text = G.comp ? 'Las notas y el análisis estarán disponibles al terminar.' : 'Elegiste ver las notas al final. Las verás cuando termine la partida.'; }
     else if (G.an[i]?.failed || G.an[i + 1]?.failed) { title = 'Sin evaluación'; text = 'El motor no pudo evaluar esta jugada. Puedes reintentar desde la pestaña Análisis.'; }
     else { title = 'Analizando…'; text = 'El motor está evaluando esta jugada.'; }
-    if (rIdx >= 0) { const rr = shownCls(rIdx); reply = cap1(lb().opp) + ' respondió ' + fig(G.sans[rIdx]) + (rr ? ': ' + clsLabel(rr).toLowerCase() + '.' : '.'); }
+    if (rIdx >= 0) { const rr = shownCls(rIdx); reply = cap1(lb().opp) + ' respondió ' + fig(G.sans[rIdx]) + (!rr ? '.' : G.an[rIdx + 1]?.over === 'mate' ? ' y te dio mate.' : rr.c === 'malo' ? ': ' + clsLabel(rr).toLowerCase() + '.' : rr.c === 'maestra' ? ': una jugada brillante.' : ': una buena respuesta.'); }
   }
   show.here = canPlayFromHere();
-  setCoachMood(grade);
+  setCoachMood(grade, i < 0 || G.snaps[i]?.t === G.me, i >= 0 && G.an[i + 1]?.over === 'mate');
   setText('cBrief', brief);
   setText('cT', title); setText('cS', sub); setText('cD', delta); setText('cTx', text);
   $('cDw').hidden = !delta;
@@ -2227,9 +2255,8 @@ function compFinish() {
   const c = G.comp;
   if (!c || c.done || c.type !== 'rated' || !RT || !G.over) return;
   const sc = !G.over.winner ? 0.5 : G.over.winner === G.me ? 1 : 0;
-  const R = RT.elo, ex = 1 / (1 + Math.pow(10, (c.rival.elo - R) / 400)), K = RT.games < 10 ? 40 : 20;
-  const d = Math.round(K * (sc - ex));
-  RT.elo = Math.max(100, R + d); RT.games++; RT[sc === 1 ? 'w' : sc === 0 ? 'l' : 'd']++; RT.peak = Math.max(RT.peak, RT.elo);
+  const R = RT.elo, n = glickoStep(R, RT.rd, c.rival.elo, sc);
+  RT.elo = n.elo; RT.rd = n.rd; RT.games++; RT[sc === 1 ? 'w' : sc === 0 ? 'l' : 'd']++; RT.peak = Math.max(RT.peak, RT.elo);
   RT.hist.push({ t: Date.now(), e: RT.elo }); RT.hist = RT.hist.slice(-60);
   c.done = true; c.delta = RT.elo - R; c.before = R; c.after = RT.elo;
   saveRT();
@@ -2238,13 +2265,13 @@ function placementDone(acc) {
   const c = G.comp;
   if (!c || c.done || c.skipped || !G.over || acc == null) return;
   if (RT) { c.done = true; c.est = RT.elo; return; }
-  const res = !G.over.winner ? 'd' : G.over.winner === G.me ? 'w' : 'l';
-  const est = estimateElo(acc, res, Math.ceil(G.ucis.length / 2));
-  RT = { elo: est, games: 1, w: +(res === 'w'), d: +(res === 'd'), l: +(res === 'l'), peak: est, hist: [{ t: Date.now(), e: est }] };
+  // Nivelación empezada antes del cambio: cuenta como una partida desde 800 contra su rival, sin precisión.
+  const res = !G.over.winner ? 'd' : G.over.winner === G.me ? 'w' : 'l', n = glickoStep(800, 250, PLACE_ELO, res === 'w' ? 1 : res === 'd' ? .5 : 0), est = n.elo;
+  RT = { elo: est, rd: n.rd, games: 1, w: +(res === 'w'), d: +(res === 'd'), l: +(res === 'l'), peak: est, hist: [{ t: Date.now(), e: est }] };
   c.done = true; c.est = est;
   saveRT();
   if (!$('mEnd').hidden) fillEnd();
-  say('Tu Elo estimado es ' + est + ': ' + tierOf(est) + '.');
+  say('Tu Elo inicial es ' + est + ', provisional: ' + tierOf(est) + '.');
 }
 const pendingPlacement = () => !RT && H.find(h => h.cmp === 'placement' && h.est == null && Math.ceil(h.ucis.split(' ').filter(Boolean).length / 2) >= PLACEMENT_MOVES);
 function startPlacement() {
@@ -2258,6 +2285,7 @@ function startPlacement() {
     return;
   }
   closeModals();
+  if (!RT) { go('clasificacion'); setTimeout(() => document.querySelector('.lvlB')?.focus(), 60); return; }
   setup(newG({ kind: 'play', mode: 'play', me: 1, level: 'medio', tc: 'none', comp: { type: 'placement', done: false }, eng: engineFor(PLACE_ELO) }), []);
   initClock(); render(); saveGame(); pump(); scrollToBoard();
 }
@@ -2274,10 +2302,9 @@ function openVs(r) {
   if (!PROF) { openProf(() => openVs(r)); return; }
   if (compBusy()) return;
   VSR = r;
-  const ex = 1 / (1 + Math.pow(10, (r.elo - RT.elo) / 400)), K = RT.games < 10 ? 40 : 20;
-  const dw = Math.round(K * (1 - ex)), dd = Math.round(K * (0.5 - ex)), dl = Math.round(K * (0 - ex));
+  const [dw, dd, dl] = [1, .5, 0].map(sc => glickoStep(RT.elo, RT.rd, r.elo, sc).elo - RT.elo);
   const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
-  $('vsMe').innerHTML = profAvatar('lg') + '<b class="vsN">' + esc(PROF.alias) + '</b><span>Elo ' + RT.elo + '</span>' + (PROF.country ? '<span>' + esc(PROF.country) + '</span>' : '');
+  $('vsMe').innerHTML = profAvatar('lg') + '<b class="vsN">' + esc(PROF.alias) + '</b><span>Elo ' + eloTx(RT) + '</span>' + (PROF.country ? '<span>' + esc(PROF.country) + '</span>' : '');
   $('vsRiv').innerHTML = rivAvatar(r, 'lg') + '<b class="vsN">' + esc(r.name) + '</b><span>Elo ' + r.elo + '</span><span>' + esc(r.country) + '</span>';
   $('vsStyle').textContent = r.style;
   $('vsE').innerHTML = '<span>Si ganas <b class="up">' + sg(dw) + '</b></span><span>Tablas <b>' + sg(dd) + '</b></span><span>Si pierdes <b class="down">' + sg(dl) + '</b></span>';
@@ -2940,7 +2967,7 @@ document.addEventListener('click', e => {
   audioInit();
   if (b.dataset.rv) { openVs(RIVALS.find(r => r.id === b.dataset.rv)); return; }
   const a = b.dataset.act;
-  if (a === 'place') startPlacement(); else if (a === 'prof') openProf(); else if (a === 'find') findRival(); else if (a === 'online') openOnline();
+  if (a === 'lvl') startLevel(+b.dataset.e); else if (a === 'place') startPlacement(); else if (a === 'prof') openProf(); else if (a === 'find') findRival(); else if (a === 'online') openOnline();
 });
 on('bProf', 'click', () => openProf());
 on('vsPlay', 'click', startRated);

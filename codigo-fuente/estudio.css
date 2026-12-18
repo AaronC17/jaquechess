@@ -995,7 +995,8 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .pzShort { display: none; }
 @container pzcard (max-width: 250px) { .pzLong { display: none; } .pzShort { display: inline; } }
 @container pzcard (max-width: 232px) { .pzMeta:has(.pzState) .pzShort, .pzMeta:has(.pzState) .pzN::before { display: none; } }
-@container pzcard (max-width: 175px) { .pzState { display: none; } .pzMeta { gap: 6px; } .pzN::before { margin-right: 6px; } }
+/* En tarjetas muy estrechas (celular) «Siguiente» sigue visible: se quita el nombre del bando (queda su rey). */
+@container pzcard (max-width: 175px) { .pzMeta { gap: 6px; } .pzN::before { margin-right: 6px; } .pzN:has(+ .pzState) { margin-right: 0; } .pzState { padding-inline: 6px; } }
 .pzNone { grid-column: 1 / -1; padding: 24px; text-align: center; }
 .practiceCard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-bottom: 16px; padding: 16px 20px; border: 1px solid color-mix(in srgb, var(--red) 30%, var(--line)); border-radius: 12px; background: var(--pan); }
 .practiceCard b { display: block; font: 700 16px var(--display); }
@@ -1104,6 +1105,14 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .rankIntro p { margin-top: 6px; color: #f3dec5; max-width: 52ch; line-height: 1.48; }
 .rkMe .btn { min-height: 48px; font-size: 15px; padding: 8px 18px; white-space: normal; }
 .rkMe.rated { grid-template-columns: 1fr auto auto; }
+/* Nivel inicial: cuatro botones bajo el texto, en toda la tarjeta. */
+.lvlPick { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.lvlB { display: grid; grid-template: auto auto / 1fr auto; gap: 4px 10px; align-items: baseline; padding: 14px 16px; border: 1px solid #edbe7e45; border-radius: 12px; background: #130b0857; color: #fff3e2; text-align: left; transition: background var(--m2), border-color var(--m2), transform var(--m1); }
+.lvlB:hover { background: #f0b5791a; border-color: #f4cf8b99; }
+.lvlB:active { transform: translateY(1px); }
+.lvlB b { font: 700 17px/1.2 var(--display); }
+.lvlB em { grid-area: 1 / 2; font: 650 15px var(--display); font-style: normal; color: #f4cf8b; font-variant-numeric: tabular-nums; }
+.lvlB span { grid-column: 1 / -1; font-size: 13px; line-height: 1.35; color: #e0cbb5; }
 .rkMe.rated:has(.rkChart) { grid-template-columns: 1.5fr auto 1fr auto; }
 .rankIdentity { display: flex; align-items: center; gap: 16px; }
 .rankIdentity b { font: 700 22px/1.15 var(--display); overflow-wrap: anywhere; }
@@ -1165,6 +1174,10 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
   .rkMe.rated, .rkMe.rated:has(.rkChart) { grid-template-columns: 1fr auto; }
   .rankIntro { display: contents; }
   .rankIntro p, .rkMe .btn, .rkChart { grid-column: 1 / -1; margin: 0; max-width: none; }
+  .lvlPick { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lvlB { padding: 12px; grid-template-columns: 1fr; gap: 2px; align-content: start; }
+  .lvlB em { grid-area: 2 / 1; font-size: 14px; }
+  .lvlB span { grid-area: 3 / 1; margin-top: 4px; }
   .rkMe .btn { font-size: 15px; }
   .rankIdentity .avt { width: 44px; height: 44px; border-radius: 11px; }
   .rankIdentity b { font-size: 16px; }
