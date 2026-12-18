@@ -6,8 +6,9 @@
 <script>
 // Idioma y secciones: jaquechess.com/ en español y /en/ en inglés, y cada sección con su dirección
 // (/ejercicios/ ↔ /en/puzzles/; build.py pone la tabla desde paginas.json). Manda la elección guardada
-// en Ajustes; si no hay, la primera visita sigue el idioma del navegador. Los buscadores ven siempre la
-// página que piden. Sin servidor (file:) o en las páginas de prueba (*.html) las secciones van en el #.
+// en Ajustes; si no hay, la página no cambia sola: si el navegador está en el otro idioma, un aviso ofrece
+// cambiar (así los buscadores y quien llega por un enlace ven siempre la página que piden). Cerrar el aviso
+// guarda el idioma de la página. Sin servidor (file:) o en las páginas de prueba (*.html) las secciones van en el #.
 (function () {
   var lang = document.documentElement.lang === 'en' ? 'en' : 'es', KEY = 'jc-lang';
   var RUTAS = /*RUTAS*/{};
@@ -25,10 +26,33 @@
       var saved = localStorage.getItem(KEY);
       var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
       var es = function (l) { return /^es\b/i.test(l || ''); };
-      var want = saved === 'es' || saved === 'en' ? saved : lang === 'es' ? (langs.some(es) ? 'es' : 'en') : (es(langs[0]) ? 'es' : 'en');
-      if (want !== lang) { location.replace(otra(want) + location.search + location.hash); return; }
+      if (saved === 'es' || saved === 'en') {
+        if (saved !== lang) { location.replace(otra(saved) + location.search + location.hash); return; }
+      } else {
+        var want = lang === 'es' ? (langs.some(es) ? 'es' : 'en') : (es(langs[0]) ? 'es' : 'en');
+        if (want !== lang) document.addEventListener('DOMContentLoaded', function () { aviso(want); });
+      }
     }
   } catch (e) {}
+  // Aviso de idioma: escrito en el idioma del navegador, abajo y sin tapar la página.
+  function aviso(to) {
+    var t = to === 'en'
+      ? { tx: 'JaqueChess is also available in English.', si: 'Switch to English', no: 'Keep Spanish' }
+      : { tx: 'JaqueChess también está en español.', si: 'Cambiar a español', no: 'Seguir en inglés' };
+    var d = document.createElement('div');
+    d.className = 'langNote'; d.lang = to; d.setAttribute('role', 'region'); d.setAttribute('aria-label', t.si);
+    d.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><p></p>' +
+      '<a class="btn sm pri" data-lang="' + to + '" hreflang="' + to + '" href="' + otra(to) + '"></a>' +
+      '<button type="button" class="langX" data-no><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>';
+    d.querySelector('p').textContent = t.tx;
+    d.querySelector('a').textContent = t.si;
+    d.querySelector('[data-no]').setAttribute('aria-label', t.no);
+    d.querySelector('[data-no]').addEventListener('click', function () {
+      try { localStorage.setItem(KEY, lang); } catch (_) {}
+      d.remove();
+    });
+    document.body.appendChild(d);
+  }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-lang]');
     if (!a) return;

@@ -983,6 +983,9 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .pzc { container: pzcard / inline-size; }
 .pzMeta { display: flex; gap: 8px; align-items: center; color: var(--mute); font-size: 13px; min-height: 22px; white-space: nowrap; }
 .pzState, .pzMeta .i { margin-left: auto; color: var(--accent); font-weight: 600; }
+/* «Siguiente» va en una etiqueta y separado de «Mate en 1», también en tarjetas estrechas. */
+.pzState { padding: 1px 8px; border-radius: 99px; background: var(--area); font-size: 12px; line-height: 20px; }
+.pzN:has(+ .pzState) { margin-right: 6px; }
 .pzMeta .i { color: var(--good); stroke-width: 2.6; }
 /* Quién juega: el rey del bando en una pieza pequeña (como en «Color» del formulario) y el texto. */
 .pzSide { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 600; }
@@ -991,6 +994,7 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .pzN::before { content: "·"; margin-right: 8px; color: var(--line2); font-weight: 700; }
 .pzShort { display: none; }
 @container pzcard (max-width: 250px) { .pzLong { display: none; } .pzShort { display: inline; } }
+@container pzcard (max-width: 232px) { .pzMeta:has(.pzState) .pzShort, .pzMeta:has(.pzState) .pzN::before { display: none; } }
 @container pzcard (max-width: 175px) { .pzState { display: none; } .pzMeta { gap: 6px; } .pzN::before { margin-right: 6px; } }
 .pzNone { grid-column: 1 / -1; padding: 24px; text-align: center; }
 .practiceCard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-bottom: 16px; padding: 16px 20px; border: 1px solid color-mix(in srgb, var(--red) 30%, var(--line)); border-radius: 12px; background: var(--pan); }
@@ -1224,7 +1228,7 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
   padding: 26px clamp(18px, 2.4cqi, 28px); text-align: left; border-radius: 14px 14px 0 0;
 }
 .phTx .avt { width: clamp(64px, 7.6cqi, 84px); height: auto; aspect-ratio: 1; font-size: 27px; border-radius: 21%; box-shadow: 0 0 0 2px #241407, 0 0 0 3px #efc383cc, 0 5px 11px #1d0e047a; }
-.phTx b { display: block; font: 650 clamp(21px, 2.4cqi, 25px)/1.18 var(--serif); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.phTx b { display: block; font: 700 clamp(21px, 2.4cqi, 25px)/1.18 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .phTx small { display: block; margin-top: 4px; font-size: 13px; color: #e0cbb5; }
 .phEdit { display: flex; align-items: center; gap: 6px; margin-top: 9px; color: #ffda97; font: 600 14px var(--text); }
 .phEdit .i { width: 15px; height: 15px; }
@@ -1249,17 +1253,20 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .stSteps { display: flex; gap: 3px; margin: 10px 0 18px; }
 .stSteps i { flex: 1; height: 6px; border-radius: 2px; background: var(--line2); }
 .stSteps .solved { background: var(--brass); }
-#stPuzzle { grid-template-columns: 38% 1fr; gap: 16px; }
+/* El siguiente ejercicio: miniatura de madera (como las de Ejercicios) y el texto al lado. */
+#stPuzzle { display: grid; grid-template-columns: 92px minmax(0,1fr); align-items: center; gap: 16px; }
+#stPuzzle .mini { width: 100%; border: 3px solid #503225; border-radius: 6px; box-shadow: 0 0 0 1px #c0935b70, 0 2px #27170f, 0 6px 12px -6px #170d0799; }
+#stPuzzle .mp { filter: drop-shadow(0 1px 1px #29160880); }
 #stPuzzle b { font-size: 17px; }
 #stPuzzle p { font-size: 13px; margin-top: 3px; }
 #stPuzzle .btn { margin-top: 12px; }
 @container training (min-width: 440px) {
-  #stPuzzle { grid-template-columns: 136px minmax(0,1fr); gap: 24px; }
+  #stPuzzle { grid-template-columns: 120px minmax(0,1fr); gap: 22px; }
   #stPuzzle b { font-size: 21px; }
   #stPuzzle p { font-size: 15px; }
 }
 #stEmpty { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) 44%; gap: 20px; padding: 12px 0; }
-#stEmpty h2 { font: 650 clamp(23px, 4.6cqi, 32px)/1.18 var(--serif); letter-spacing: -.035em; }
+#stEmpty h2 { font: 700 clamp(22px, 4.2cqi, 28px)/1.18 var(--display); letter-spacing: -.02em; }
 #stEmpty p { color: var(--mute); font-size: 15px; margin: 12px 0 20px; max-width: 35ch; overflow-wrap: anywhere; }
 #stEmpty .btn { white-space: normal; padding: 10px 14px; }
 #stEmpty .mini { width: 90%; justify-self: center; border: 4px solid #503225; box-shadow: var(--sh2); }
@@ -1533,6 +1540,23 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 }
 .toast { position: fixed; z-index: 80; left: 50%; bottom: calc(24px + var(--tabH) + var(--safeB)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 500 14px/1.4 var(--text); box-shadow: var(--sh2); pointer-events: none; animation: toastIn var(--m3) var(--ease); }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+/* Aviso de idioma (page.html): si el navegador está en el otro idioma, ofrece cambiar sin redirigir. */
+.langNote { position: fixed; z-index: 70; right: 24px; bottom: calc(24px + var(--tabH) + var(--safeB)); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(460px, calc(100% - 32px)); padding: 10px 8px 10px 16px; border: 1px solid var(--line2); border-radius: 12px; background: var(--pan); color: var(--ink); box-shadow: var(--sh2); animation: langIn var(--m3) var(--ease); }
+.langNote > .i { color: var(--accent); }
+.langNote p { font-size: 14px; line-height: 1.35; }
+.langNote .btn { flex: none; }
+.langX { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--mute); }
+.langX:hover { background: var(--pan2); color: var(--ink); }
+.langX .i { width: 18px; height: 18px; }
+@keyframes langIn { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 767px) {
+  .langNote { left: 12px; right: 12px; bottom: calc(12px + var(--tabH) + var(--safeB)); width: auto; max-width: none; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px 10px; padding: 10px 6px 12px 14px; }
+  .langNote > .i { grid-area: 1 / 1; }
+  .langNote p { grid-area: 1 / 2; }
+  .langX { grid-area: 1 / 3; }
+  .langNote .btn { grid-area: 2 / 2; justify-self: start; }
+}
+.shell.live ~ .langNote { display: none; }
 
 /* ═════ Riel (768–1099) ═════ */
 @media (max-width: 1279px) and (min-width: 1100px) { :root:not([data-rail=mini]) { --railW: 208px; } }

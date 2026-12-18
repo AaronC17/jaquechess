@@ -1,13 +1,13 @@
 /* Analizar · un tablero de consulta y el registro de partidas. */
 .vAnalizar .wrap { container: archivo / inline-size; }
 .vAnalizar .vHead { align-items: center; flex-wrap: nowrap; gap: 20px; margin-bottom: 26px; }
-.vAnalizar .vHead h1 { align-self: center; font: 650 clamp(28px,3.6cqi,38px)/1.12 var(--serif); letter-spacing: -.05em; }
+.vAnalizar .vHead h1 { align-self: center; }
 .vAnalizar .vHead::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to right, var(--line2), var(--line)); }
 #anaSwitch { order: 1; border-color: var(--line2); background: var(--pan); box-shadow: var(--sh1); gap: 9px; }
 #anaSwitch .i { width: 18px; color: var(--accent); }
 #anaSwitch:hover { background: var(--pan2); }
 .anaDesk { display: grid; grid-template-columns: min(41%, 464px) minmax(0,1fr); align-items: start; gap: clamp(24px,5cqi,58px); }
-.anaDesk h2 { font: 650 clamp(20px,2.4cqi,26px)/1.2 var(--serif); letter-spacing: -.04em; }
+.anaDesk h2 { font: 700 clamp(20px,2.4cqi,24px)/1.2 var(--display); letter-spacing: -.02em; }
 
 /* Las dos fichas del tanteo siempre siguen el orden blancas / negras. */
 #anaLast { width: 100%; max-width: max(286px, 100dvh - 320px); justify-self: center; position: sticky; top: 16px; }
@@ -15,7 +15,7 @@
 #anaInfo { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 14px; }
 #anaInfo .avt, #anaInfo .stPiece { flex: none; width: 44px; height: 44px; box-shadow: var(--sh1); }
 #anaName { overflow-wrap: anywhere; font: 650 clamp(16px,1.8cqi,20px)/1.22 var(--display); letter-spacing: -.025em; }
-.example #anaName { font: 650 clamp(21px,2.6cqi,27px)/1.25 var(--serif); letter-spacing: -.04em; }
+.example #anaName { font: 700 clamp(20px,2.4cqi,24px)/1.25 var(--display); letter-spacing: -.02em; }
 #anaInfo p { color: var(--mute); font-size: 14px; line-height: 1.4; margin-top: 3px; }
 #anaInfo strong { font-weight: 600; }
 .example #anaInfo p { margin: 0 0 3px; color: var(--accent); font-size: 13px; font-weight: 550; }
