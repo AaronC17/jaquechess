@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Idioma y secciones: jaquechess.com/ en español y /en/ en inglés, y cada sección con su dirección
+// (/ejercicios/ ↔ /en/puzzles/; build.py pone la tabla desde paginas.json). Manda la elección guardada
+// en Ajustes; si no hay, la primera visita sigue el idioma del navegador. Los buscadores ven siempre la
+// página que piden. Sin servidor (file:) o en las páginas de prueba (*.html) las secciones van en el #.
+(function () {
+  var lang = document.documentElement.lang === 'en' ? 'en' : 'es', KEY = 'jc-lang';
+  var RUTAS = /*RUTAS*/{};
+  var web = /^https?:$/.test(location.protocol) && !/\.html$/.test(location.pathname);
+  // La misma sección en el otro idioma (la portada si la dirección no es de una sección).
+  function otra(to) {
+    var m = location.pathname.match(/^\/(en\/)?([^\/]*)/), de = m && m[1] ? 1 : 0, seg = m ? m[2].toLowerCase() : '', r;
+    for (r in RUTAS) if (seg && RUTAS[r][de] === seg) return (to === 'en' ? '/en/' : '/') + RUTAS[r][to === 'en' ? 1 : 0] + '/';
+    return to === 'en' ? '/en/' : '/';
+  }
+  // Archivos de la app (manifiesto, service worker, Stockfish) desde la raíz de su idioma, en cualquier sección.
+  window.jcSitio = { web: web, url: function (p) { return new URL(p, web ? location.origin + (lang === 'en' ? '/en/' : '/') : location.href).href; } };
+  try {
+    if (web && navigator.onLine !== false && !/bot|crawl|spider|slurp|lighthouse|inspectiontool/i.test(navigator.userAgent)) {
+      var saved = localStorage.getItem(KEY);
+      var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+      var es = function (l) { return /^es\b/i.test(l || ''); };
+      var want = saved === 'es' || saved === 'en' ? saved : lang === 'es' ? (langs.some(es) ? 'es' : 'en') : (es(langs[0]) ? 'es' : 'en');
+      if (want !== lang) { location.replace(otra(want) + location.search + location.hash); return; }
+    }
+  } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-lang]');
+    if (!a) return;
+    try { localStorage.setItem(KEY, a.getAttribute('data-lang')); } catch (_) {}
+    if (a.getAttribute('data-lang') === lang) { e.preventDefault(); return; }
+    a.href = web ? otra(a.getAttribute('data-lang')) + location.hash : new URL(lang === 'es' ? 'en/index.html' : '../index.html', location.href).href + location.hash;
+  });
+})();
+</script>
+<!--SEO-->
+<title>Ajedrez online gratis: juega, aprende y analiza | JaqueChess</title>
+<meta name="description" content="Juega al ajedrez online gratis y sin límites: contra la computadora, en línea o con amigos. Aprende, resuelve ejercicios y analiza tus partidas con Stockfish.">
+<link rel="canonical" href="https://jaquechess.com/">
+<link rel="alternate" hreflang="es" href="https://jaquechess.com/">
+<link rel="alternate" hreflang="en" href="https://jaquechess.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://jaquechess.com/en/">
+<!-- Vista previa al compartir (WhatsApp, Facebook, X…). La imagen sale de herramientas/generar_compartir.py. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JaqueChess">
+<meta property="og:locale" content="es_LA">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://jaquechess.com/">
+<meta property="og:title" content="Ajedrez online gratis y sin límites | JaqueChess">
+<meta property="og:description" content="Juega al ajedrez online gratis y sin límites: contra la computadora, en línea o con amigos. Aprende, resuelve ejercicios y analiza tus partidas con Stockfish.">
+<meta property="og:image" content="https://jaquechess.com/iconos/compartir.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tablero de JaqueChess con una jugada brillante marcada y el lema «Ajedrez que te explica cada jugada».">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ajedrez online gratis y sin límites | JaqueChess">
+<meta name="twitter:description" content="Juega al ajedrez online gratis y sin límites: contra la computadora, en línea o con amigos. Aprende, resuelve ejercicios y analiza tus partidas con Stockfish.">
+<meta name="twitter:image" content="https://jaquechess.com/iconos/compartir.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://jaquechess.com/#sitio","name":"JaqueChess","url":"https://jaquechess.com/","inLanguage":["es","en"]},
+{"@type":"WebApplication","@id":"https://jaquechess.com/#app","name":"JaqueChess","alternateName":"Jaque Chess","keywords":"ajedrez online, ajedrez gratis, jugar ajedrez, ajedrez contra la computadora, ejercicios de ajedrez, analizar partidas de ajedrez, Stockfish, chess","featureList":["Ajedrez contra la computadora en cinco niveles y con 18 rivales","Ajedrez online contra otras personas y con amigos por enlace","Lecciones para aprender a jugar","Ejercicios de mate en 1 y en 2","Análisis de partidas con Stockfish y nota de cada jugada","Aperturas y ocho variantes, como Chess960 y Crazyhouse"],"url":"https://jaquechess.com/","description":"Juega al ajedrez online gratis y sin límites: contra la computadora, en línea o con amigos. Aprende, resuelve ejercicios y analiza tus partidas con Stockfish.","image":"https://jaquechess.com/iconos/compartir.jpg","applicationCategory":"GameApplication","applicationSubCategory":"Ajedrez","operatingSystem":"Navegador web (computadora y celular)","inLanguage":"es","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@id":"https://jaquechess.com/#sitio"}}
+]}
+</script>
+<!--/SEO-->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14100c" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JaqueChess">
+<meta name="application-name" content="JaqueChess">
+<!--FAVICON-->
+<link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
+<meta name="claude:search" content="Aplicación gratuita para aprender ajedrez jugando contra la computadora o contra personas, en español: cada jugada recibe una nota honesta con la explicación de por qué fue buena o mala, la partida termina con lecciones concretas y puedes practicar tus propios errores. Incluye probabilidad de ganar, precisión, ejercicios de jaque mate, variantes y Elo.">
+<!--ESTILOS-->
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Saltar al contenido</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<!--MARCA-->
+<symbol id="jcActual" viewBox="0 0 96 96"><use href="#jcMarca"/></symbol>
+<symbol id="jcNombre" viewBox="0 0 262 49">
+  <g fill="currentColor" fill-rule="evenodd" transform="translate(5) skewX(-7)">
+    <path d="M9 4h20v2.5c-4 .3-5 1-5 4v13C24 32 19 37 10.5 37 4 37 0 33.5 0 29a4.6 4.6 0 1 1 8 3c.2 1.3 1.3 2 3 2 3.5 0 5-3.4 5-10.5v-13c0-3-1-3.7-7-4Z"/>
+    <path d="M28 19c0-4 5-7 11-7 7.8 0 10 3.2 10 9.5V31q0 3 3 2l.5 1.7Q50 37 46.5 37q-4 0-4.7-3.5c-2.1 2.2-4.8 3.5-8.2 3.5-4.6 0-7.3-2.7-7.3-6.5 0-5.1 4.7-7.1 15.5-9V20q0-5.5-4.2-5.5-2.5 0-3.2 1.5C37.5 22.5 28 24.5 28 19Zm13.8 5.1q-8.1 1.4-8.1 6 0 3.2 3 3.2c2.5 0 5.1-2 5.1-4.3Z"/>
+    <path d="M69.5 34C61 40.5 52 35.6 52 25.7 52 17 57 12 64.7 12q4.4 0 7.2 2.3l3.7-2.5h1.2v26c0 4.7 2.5 6.6 8 6l.2 2c-9.8 3.5-15.5.8-15.5-6.6Zm0-13.4c0-3.7-1.9-5.8-4.6-5.8-3.6 0-5.3 3.9-5.3 10 0 5.6 1.8 8.5 5.4 8.5q2.6 0 4.5-2.5Z"/>
+    <path d="M79 13.5 89 12v15.6c0 3.9.9 5.2 3.5 5.2q2.2 0 4.7-2.6V19q0-3-3.8-3.1v-2.4l11-1.5v18q0 3 3.2 3.2v2.4l-10 1.2-.3-4c-2.5 2.8-5.3 4.2-8.7 4.2-4.6 0-6.9-2.8-6.9-8V19q0-3-2.7-3.1Z"/>
+    <path id="jcE" d="M129.7 24.2h-14.6c.2 5.6 2.7 8.5 7.2 8.5q3.1 0 6.3-3.1l1.8 1.6Q126.9 37 119.9 37c-7.6 0-12-4.9-12-12.1 0-7.7 5-12.9 11.8-12.9 6.9 0 10.6 4.1 10 12.2ZM115.1 21.5h7.9c0-4.5-1-6.9-3.6-6.9-2.3 0-3.9 2.2-4.3 6.9Z"/>
+    <path d="M161.5 5.4v9.2h-2.6q-2.1-8.7-8.8-8.7c-6.3 0-9.7 6.2-9.7 14.3 0 8.4 3.5 13.7 10.1 13.7 4 0 7.5-2.7 9.5-8.8h2.6l-1 9.2Q156.2 37 149 37c-10.1 0-17.1-6.6-17.1-16.3C131.9 10.2 139.6 3 150.1 3q5.8 0 11.4 2.4Z"/>
+    <path d="M164 36v-2.4q3.4-.3 3.4-3.3V8q0-2.9-3.4-3V2.8L174.6 1v15c2.3-2.4 5.1-4 8.1-4q7 0 7 8.1v10.2q0 3 3 3.3V36h-13.2v-2.4q3-.3 3-3.3v-9.6q0-4.6-3.4-4.6-2.4 0-4.5 2.5v11.7q0 3 3 3.3V36Z"/>
+    <use href="#jcE" x="85"/>
+    <g transform="translate(3)">
+    <path id="jcS" d="M232 13.2v6.3h-2.2c-1.1-3.3-3-5-5.8-5q-3.4 0-3.4 2.6c0 4.7 13.4 3.5 13.4 11.8 0 5.2-4 8.1-10.5 8.1-2.9 0-6.3-.6-8.8-1.8l-.4-6.9h2.4c1.3 3.9 4 6.1 7.2 6.1q4 0 4-3c0-4.8-13.1-3.5-13.1-11.9 0-5 4.1-7.5 9.8-7.5q4.6 0 7.4 1.2Z"/>
+    <use href="#jcS" x="21.7"/>
+    </g>
+  </g>
+</symbol>
+<symbol id="scorebook" viewBox="0 0 260 226">
+  <defs>
+    <linearGradient id="jcBrass" x1="0" y1="0" x2=".55" y2="1"><stop stop-color="#ffd496"/><stop offset=".32" stop-color="#fff0bf"/><stop offset=".65" stop-color="#df9f4d"/><stop offset=".84" stop-color="#ffdc92"/><stop offset="1" stop-color="#ac682c"/></linearGradient>
+    <linearGradient id="jcEnamel" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#633b21"/><stop offset=".56" stop-color="#311b11"/><stop offset="1" stop-color="#180f0b"/></linearGradient>
+    <linearGradient id="jcIvory" x2=".2" y2="1"><stop stop-color="#fff9db"/><stop offset=".52" stop-color="#ffd687"/><stop offset="1" stop-color="#da9038"/></linearGradient>
+    <linearGradient id="paper" x1=".25" y1="0" x2=".85" y2="1"><stop stop-color="#ffefc9"/><stop offset=".4" stop-color="#fff9e6"/><stop offset="1" stop-color="#d5b686"/></linearGradient>
+    <linearGradient id="pencil" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#321d14"/><stop offset=".22" stop-color="#a86c3a"/><stop offset=".38" stop-color="#c2894f"/><stop offset=".4" stop-color="#7c451f"/><stop offset=".75" stop-color="#633617"/><stop offset=".76" stop-color="#3d1e10"/></linearGradient>
+  </defs>
+  <g transform="rotate(-9 125 110)">
+    <rect x="38" y="16" width="163" height="196" rx="9" fill="#1a0e09"/>
+    <rect x="37" y="11" width="164" height="197" rx="9" fill="url(#jcEnamel)" stroke="#976036" stroke-width="2"/>
+    <rect x="54" y="22" width="138" height="179" rx="3" fill="#ba965d"/>
+    <rect x="52" y="18" width="140" height="179" rx="3" fill="url(#paper)"/>
+    <use href="#jcActual" x="64" y="26" width="21" height="21" style="--jc-head:#392213;--jc-stem:#9c581c"/>
+    <use href="#jcNombre" x="90" y="28" width="90" height="18" color="#392213"/>
+    <path fill="#a2612a" opacity=".14" d="M64 54h116v18H64Z"/>
+    <path d="M64 54h116v126H64ZM64 72h116M64 90h116M64 108h116M64 126h116M64 144h116M64 162h116M81 54v126M130 54v126" stroke="#9b7957" stroke-width=".7" opacity=".68" fill="none"/>
+    <g fill="#704822" font-family="Inter, sans-serif" font-size="9" text-anchor="middle"><text x="105" y="66">Blancas</text><text x="155" y="66">Negras</text><text x="72" y="84">1</text><text x="72" y="102">2</text><text x="72" y="120">3</text><text x="72" y="138">4</text><text x="72" y="156">5</text><text x="72" y="174">6</text></g>
+    <g font-family="Lora, Georgia, serif" font-size="14" fill="#402e29" transform="skewX(-10)">
+      <text x="112" y="85">e4</text><text x="164" y="85">e5</text><text x="109" y="103">Cf3</text><text x="159" y="103">Cc6</text><text x="114" y="121">Ac4</text><text x="164" y="121">Ac5</text>
+    </g>
+    <path d="M38 35h17M38 54h17M38 73h17M38 92h17M38 111h17M38 130h17M38 149h17M38 168h17M38 187h17" stroke="#2e190e" stroke-width="6" stroke-linecap="round"/>
+    <path d="M37 34h17M37 53h17M37 72h17M37 91h17M37 110h17M37 129h17M37 148h17M37 167h17M37 186h17" stroke="url(#jcBrass)" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(226 42) rotate(22)">
+    <path d="M-7 4h14v142l-7 21-7-21Z" transform="translate(2 2)" fill="#25110544"/>
+    <path fill="url(#pencil)" d="M-7 2h14v142H-7Z"/>
+    <rect x="-7" width="14" height="15" rx="2" fill="url(#jcBrass)"/>
+    <path d="M-7 142l5-2 5 3 4-1-7 22Z" fill="#f4cf92"/><path d="M-2.5 156h5L0 164Z" fill="#1f1410"/>
+  </g>
+  <ellipse cx="61" cy="203" rx="50" ry="8" fill="#130b0644"/>
+  <g class="mp b"><use href="#pieza-4" width="100" height="100" x="41" y="114" fill="#392418" stroke="#1e100a" stroke-width="1.6" style="--piece-detail:#a87b56"/></g>
+  <g class="mp w"><use href="#pieza-1" width="86" height="86" x="0" y="134" fill="url(#jcIvory)" stroke="#532d12" stroke-width="1.5" style="--piece-detail:#976542"/></g>
+</symbol>
+<!--PIEZAS-->
+<!--NOTAS-->
+<!--RETRATOS-->
+<linearGradient id="pieceIvory" x2="0" y2="1"><stop stop-color="#fffdf1"/><stop offset="1" stop-color="#e1c8a4"/></linearGradient>
+<linearGradient id="pieceEbony" x2="0" y2="1"><stop stop-color="#53594f"/><stop offset="1" stop-color="#222a26"/></linearGradient>
+<symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".15" d="M3.5 10q0-1 .9-1.7l6.2-5a2.3 2.3 0 0 1 2.8 0l6.2 5q.9.7.9 1.7v8a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3Z"/><path d="M9 16.5h6"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path fill="currentColor" stroke="none" d="M3 7.5h18V12H3zm0 9h18V21H3zM3 3h4.5v18H3zm9 0h4.5v18H12z" fill-rule="evenodd"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.8" fill="currentColor" fill-opacity=".12"/><path d="m16 16 5 5m-14.8-9 3.1-3 2.4 2.1 3.2-3.4"/></symbol>
+<symbol id="i-medal" viewBox="0 0 24 24"><path d="M7 3h10l-3.4 7.2M7 3l3.4 7.2"/><circle cx="12" cy="15.5" r="5.5"/><path d="M12 13v5"/></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="M3.5 7.5l4.5 4.5L12 5l4 7 4.5-4.5-1.7 11H5.2z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".12" d="M12 6Q9 3.5 3.5 4a1 1 0 0 0-1 1v12q0 1 1 1Q9 18 12 20q3-2 8.5-2 1 0 1-1V5a1 1 0 0 0-1-1Q15 3.5 12 6Z"/><path d="M12 6v14M6 8l2.5.5M6 11.5l2.5.5"/><path fill="currentColor" stroke="none" d="M15 4.8v6l2-1.8 2 1V4Z"/></symbol>
+<symbol id="i-stats" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="13" width="4" height="8" rx="1" fill-opacity=".14"/><rect x="10" y="8.5" width="4" height="12.5" rx="1" fill-opacity=".38"/><rect x="17" y="3" width="4" height="18" rx="1" fill-opacity=".76"/></g></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6.5 5H2.8Q2 12 8.2 12M17.5 5h3.7q.8 7-5.4 7M12 15v3M7.5 21h9M9 18.5h6"/><path d="M6.4 3h11.2c0 6.8-.9 11.5-5.6 11.5S6.4 9.8 6.4 3Z" fill="currentColor" fill-opacity=".24"/><path d="M9.7 6q0 3 .9 4" stroke-width="1.5"/></symbol>
+<symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.6 4.5L17.5 13h-12"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><path d="M13.5 3.5a9 9 0 1 0 7 7M11.5 7.5a5 5 0 1 0 5 5M11.5 12.5 17 7"/><path d="M17 7V5l3-3v2h2l-3 3Z" fill="currentColor"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.3 5.3l1.4 1.4m10.6 10.6 1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".18"><circle cx="12" cy="7" r="4.3"/><path d="M12 14c5 0 8 2.5 8 5q0 2-2 2H6q-2 0-2-2c0-2.5 3-5 8-5Z"/></g></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 15 11-11q2.5-2.5 5 0t0 5L9 20l-6 1ZM13 6l5 5"/></symbol>
+<symbol id="red-instagram" viewBox="0 0 24 24"><path d="M5 6.8h2.4L9 4h6l1.6 2.8H19a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.7v-8A2.5 2.5 0 0 1 5 6.8Z"/><circle cx="12" cy="13" r="3.8"/></symbol>
+<symbol id="red-youtube" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path fill="currentColor" stroke="none" d="M10 8.6q0-1.2 1.1-.6l5 3.2q1 .8 0 1.6l-5 3.2q-1.1.6-1.1-.6Z"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M5 6.8h2.4L9 4h6l1.6 2.8H19a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.7v-8A2.5 2.5 0 0 1 5 6.8Z"/><circle cx="12" cy="13" r="3.8"/><path d="M18.4 9.6h.1"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 5q0-2.6 2.4-1.2L20 10.6q2.3 1.4 0 2.8L8.4 20.2Q6 21.6 6 19Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 6v12M16 6v12"/></symbol>
+<symbol id="i-level" viewBox="0 0 24 24"><path stroke-width="2.7" d="M4.5 19v-3m5 3v-7m5 7V8m5 11V4"/></symbol>
+<symbol id="i-swords" viewBox="0 0 24 24"><path d="M14.5 17.5L3.5 6.5v-3h3l11 11M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5l3-3h3v3l-3 3M5 14l4 4M7 17l-3 3M3 19l2 2"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 11A7.5 7.5 0 0 0 6.7 6.7L4.5 9"/><path d="M4.5 4.5V9H9"/><path d="M4.5 13a7.5 7.5 0 0 0 12.8 4.3l2.2-2.3"/><path d="M19.5 19.5V15H15"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="M10.9 12.6L20 3.5M16.5 7l2.5 2.5M14 9.5l2 2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H6.5a1.5 1.5 0 0 0-1.5 1.5v14a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V8.5z"/><path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.2" stroke-width="2.6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9.5 6h10.5M9.5 12h10.5M9.5 18h10.5"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="3"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V17h5.4v-1.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.3L12 16.8l8.5-4.5M3.5 16.3L12 20.8l8.5-4.5"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 13.5h7M8.5 17h4"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2.5" fill="currentColor" fill-opacity=".1"/><path d="M12 17v4M8 21h8"/><path fill="currentColor" stroke="none" d="M8 6h4v4H8zm4 4h4v4h-4z"/><path fill="currentColor" fill-opacity=".35" stroke="none" d="M12 6h4v4h-4zm-4 4h4v4H8z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.5 5.3 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.3-3.5-8.5s1.1-6 3.5-8.5z"/></symbol>
+<symbol id="i-first" viewBox="0 0 24 24"><path d="M17 6l-6 6 6 6M7 6v12"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-last" viewBox="0 0 24 24"><path d="M7 6l6 6-6 6M17 6v12"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M7 20V4M3.5 7.5 7 4l3.5 3.5M17 4v16M13.5 16.5 17 20l3.5-3.5"/></symbol>
+<symbol id="i-threat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/></symbol>
+<symbol id="i-collapse" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M9.5 4v16M16 9.5 13.5 12l2.5 2.5"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M9.5 4v16M13.5 9.5 16 12l-2.5 2.5"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9" stroke-width="2"/></symbol>
+<symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 21c3.9 0 6.5-2.6 6.5-6.2 0-3.8-2.9-6-4.4-9.3-.4 2.4-1.6 3.8-3.1 4.6C10.6 8 9.7 5.9 9.9 3.5 7.3 5.6 5.5 8.9 5.5 14.4 5.5 18.3 8.1 21 12 21z"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13"/></symbol>
+<!-- Iconos de funciones de Inicio: mismo trazo redondeado que los del menú, en dos tonos (relleno suave). -->
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><path d="M12 19.5h.01" stroke-width="2.6"/></symbol>
+<!-- Copa del club, con el mismo caballo del tablero grabado en la cara. -->
+<linearGradient id="oro">
+  <stop stop-color="#a05d26"/><stop offset=".15" stop-color="#ffd171"/><stop offset=".3" stop-color="#fff3b5"/>
+  <stop offset=".48" stop-color="#f6c160"/><stop offset=".8" stop-color="#c6792e"/><stop offset="1" stop-color="#fee09b"/>
+</linearGradient>
+<linearGradient id="bronce" x2="0" y2="1">
+  <stop stop-color="#ffe095"/><stop offset=".47" stop-color="#cb8239"/><stop offset=".5" stop-color="#f6ce77"/><stop offset="1" stop-color="#8e4820"/>
+</linearGradient>
+<g id="asa">
+  <path d="M46 24H23Q25 47 47 53" fill="none" stroke="#692e12" stroke-width="10"/>
+  <path d="M46 23H23Q25 46 47 52" fill="none" stroke="url(#bronce)" stroke-width="6"/>
+  <path d="M42 21H21M22 25Q23 36 31 42" fill="none" stroke="#fff2ad" stroke-width="1.5"/>
+  <path fill="#dca352" d="M36 87Q14 76 8 51Q19 58 18 68Q13 58 13 50Q24 57 22 73L28 78Q22 70 25 63Q34 71 32 81L39 86ZM19 73Q6 70 4 63Q14 65 19 73ZM32 85Q19 85 14 78Q22 77 32 85Z"/>
+</g>
+<symbol id="clubCup" viewBox="0 0 144 108">
+  <ellipse cx="72" cy="97" rx="46" ry="5" fill="#190c0a" opacity=".5"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <use href="#asa"/><use href="#asa" transform="translate(144 0) scale(-1 1)"/>
+    <g stroke="#5a2e14" stroke-width="1.8">
+      <path d="M49 79H95L100 96H44Z" fill="#43251c"/>
+      <path fill="url(#oro)" d="M64 56H80Q73 74 91 77V82H53V77Q71 74 64 56Z"/>
+      <path fill="url(#oro)" d="M39 17H105C103 48 92 62 72 62S41 48 39 17Z"/>
+      <rect x="35" y="12" width="74" height="8" rx="4" fill="url(#oro)"/>
+      <rect x="62" y="61" width="20" height="6" rx="3" fill="url(#oro)"/>
+      <rect x="42" y="93" width="60" height="5" rx="2" fill="url(#oro)"/>
+    </g>
+    <path d="M42 21H102L101 25H43Z" fill="#874218" opacity=".7"/>
+    <path d="M39 14H100M48 28Q50 44 59 51M57 78H83" fill="none" stroke="#fff9ce" stroke-width="2.6"/>
+    <path fill="#80441d" d="M62 54Q91 58 100 31Q94 68 62 54Z" opacity=".5"/>
+    <use href="#pieza-2" x="55" y="23" width="35" height="35" fill="#713816" stroke="#ffdd8a" stroke-width="1.3" style="--piece-detail:#edb962"/>
+    <rect x="57" y="84" width="30" height="7" fill="url(#oro)" rx="1"/>
+  </g>
+</symbol>
+</defs></svg>
+
+<div class="shell" id="shell">
+<aside class="rail" id="rail" aria-label="Menú principal">
+<a class="brand" href="/" aria-label="JaqueChess, ir al inicio"><svg class="logo" aria-hidden="true" viewBox="0 0 96 96"><use href="#jcActual"/></svg><svg class="brandTx" aria-hidden="true" viewBox="0 0 262 49"><use href="#jcNombre"/></svg></a>
+<nav class="railNav" aria-label="Secciones">
+<a class="railPlay" href="/jugar/" data-route="jugar" data-tip="Jugar"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Jugar</span></a>
+<a href="/" data-route="inicio" data-tip="Inicio"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Inicio</span></a>
+<a href="/ejercicios/" data-route="ejercicios" data-tip="Ejercicios"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg><span>Ejercicios</span><span id="railSolved" class="railCount" aria-hidden="true" hidden></span></a>
+<a href="/aprender/" data-route="aprender" data-tip="Aprender"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Aprender</span></a>
+<a href="/analizar/" data-route="analizar" data-tip="Analizar"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Analizar</span></a>
+<a href="/clasificacion/" data-route="clasificacion" data-tip="Clasificación"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Clasificación</span></a>
+<a href="/progreso/" data-route="progreso" data-tip="Progreso"><svg class="i" aria-hidden="true"><use href="#i-stats"/></svg><span>Progreso</span></a>
+</nav>
+<button class="railBtn" id="bRailMore" type="button" data-tip="Más" aria-haspopup="dialog" aria-controls="mMore"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span>Más</span></button>
+<div class="railFoot">
+<button class="profChip" id="bProf" type="button" data-tip="Tu perfil" aria-haspopup="dialog" aria-controls="mProf"></button>
+<button class="railBtn" id="bSettings" type="button" data-tip="Ajustes"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span>Ajustes</span></button>
+<button class="railBtn" id="bTheme" type="button" data-tip="Apariencia"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span id="bThemeL">Apariencia</span></button>
+<button class="railBtn" id="bCollapse" type="button" aria-expanded="true" data-tip="Desplegar menú"><svg class="i" aria-hidden="true"><use href="#i-collapse"/></svg><span>Plegar menú</span></button>
+</div>
+</aside>
+
+<header class="topbar" id="topbar">
+<a class="brand" href="/" aria-label="JaqueChess, ir al inicio"><svg class="logo" aria-hidden="true" viewBox="0 0 96 96"><use href="#jcActual"/></svg><svg class="brandTx" aria-hidden="true" viewBox="0 0 262 49"><use href="#jcNombre"/></svg></a>
+<div class="topAct">
+<button class="iconBtn topProf" id="bProfTop" type="button" aria-label="Tu perfil" aria-haspopup="dialog" aria-controls="mProf"></button>
+<button class="iconBtn" id="bSettingsTop" type="button" aria-label="Ajustes"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg></button>
+</div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="view vInicio" id="v-inicio" data-view="inicio" aria-labelledby="inicioT" hidden>
+<div class="wrap">
+<div class="homeLobby">
+<div class="homeMenu">
+<h1 id="inicioT" tabindex="-1">Juega al ajedrez online</h1>
+<div class="homeStart">
+<button type="button" class="homePlay" id="bHeroPlay">
+<span id="homePieces" class="homeArt" aria-hidden="true">
+<span class="mp w"><svg class="pieceArt" viewBox="0 0 48 48"><use href="#pieza-2"/></svg></span>
+<span class="mp k"><svg class="pieceArt" viewBox="0 0 48 48"><use href="#pieza-1"/></svg></span>
+</span>
+<span id="homeMini" hidden></span>
+<span><strong id="homeStartTitle">Contra la computadora</strong><small id="homeStartSub">Elige la dificultad y el ritmo</small></span>
+<svg class="i" aria-hidden="true"><use href="#i-play"/></svg>
+</button>
+<button type="button" id="homeAnother" data-go="cpu" hidden><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Nueva partida</button>
+</div>
+<button class="homePlay" type="button" data-go="net">
+<svg class="homeArt" viewBox="0 0 64 64" aria-hidden="true">
+<defs>
+<radialGradient id="sea" cx=".32" cy=".19" r=".84"><stop stop-color="#a9dbea"/><stop offset=".6" stop-color="#477f9d"/><stop offset="1" stop-color="#293c50"/></radialGradient>
+<linearGradient id="land" x2=".42" y2="1"><stop stop-color="#f8edbd"/><stop offset=".63" stop-color="light-dark(#e7b66e,#91c091)"/><stop offset="1" stop-color="light-dark(#a07643,#498d72)"/></linearGradient>
+</defs>
+<circle cx="32" cy="32" r="26.5" fill="url(#sea)" stroke="#18272a" stroke-width="2"/>
+<g fill="none" stroke="#e6faff45"><ellipse cx="32" cy="32" rx="14" ry="26"/><path d="M10 17Q33 25 54 17M6 32H58M10 47Q33 39 54 47"/></g>
+<g fill="url(#land)" stroke="#153e43af" stroke-width="1" stroke-linejoin="round">
+<path d="M7 25Q12 11 26 7L28 11 21 16 24 19 19 25 20 29 15 28 16 32 21 35 25 34 33 39 28 46 23 50 23 54Q19 52 19 44L16 40 17 36 11 32Z"/>
+<path d="M31 7Q43 5 53 17L49 21 45 20 42 27 39 22 34 23 33 19 38 18 40 14 36 15 34 17 31 14 35 11Z"/>
+<path d="M34 26 40 25 43 29 48 30 50 34 46 39 45 45 40 49 38 45 38 39 31 38 29 32Z"/>
+</g><circle cx="32" cy="32" r="25" fill="none" stroke="#f5ffff55" stroke-width="1.5"/>
+<path d="M12 22Q19 8 35 9" fill="none" stroke="#fff9" stroke-width="2" stroke-linecap="round"/>
+</svg>
+<span><strong><span class="playVerb">Jugar </span>en línea</strong><small id="homeNetSub">Buscar rival</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>
+</button>
+<button class="homePlay" type="button" data-go="friend">
+<svg class="homeArt" viewBox="0 0 64 64" aria-hidden="true">
+<defs><linearGradient id="visitorA" x2=".4" y2="1"><stop stop-color="#ffe3ab"/><stop offset=".7" stop-color="#d9a557"/><stop offset="1" stop-color="#966130"/></linearGradient><linearGradient id="visitorB" x2=".4" y2="1"><stop stop-color="#fff9e9"/><stop offset=".75" stop-color="#e0cfb7"/><stop offset="1" stop-color="#99846b"/></linearGradient></defs>
+<g stroke-width="2.5" stroke="#29211a">
+<g fill="url(#visitorA)"><path d="M25 47c0-10 7-17 17-17s17 7 17 17v2c0 5-34 5-34 0Z"/><circle cx="42" cy="20" r="10.5"/></g>
+<g fill="url(#visitorB)"><path d="M4 51c0-11 8-19 19-19s19 8 19 19v2c0 6-38 6-38 0Z"/><circle cx="23" cy="21" r="12"/></g>
+</g><path d="M15 19q1-6 8-6M9 48q1-7 9-10M36 18q2-4 6-4" fill="none" stroke="#fff9" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+<span><strong><span class="playVerb">Jugar </span>con un amigo</strong><small>Invitar por enlace</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>
+</button>
+</div>
+<div class="homePosition" role="group" aria-label="Exhibición de aperturas">
+<div class="homeStage"><div id="homeBoard" aria-hidden="true"></div></div>
+<div class="homeCaption">
+<button type="button" id="studyOpening" title="Estudiar esta apertura"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span id="demoName"></span></button>
+<span id="demoDetail"><span id="demoMove"></span><span id="demoGrade"></span></span>
+<div class="demoControls">
+<button type="button" id="demoPrev" aria-label="Apertura anterior" title="Apertura anterior"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>
+<button type="button" id="demoPause" aria-label="Pausar exhibición" title="Pausar exhibición"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+<button type="button" id="demoNext" aria-label="Siguiente apertura" title="Siguiente apertura"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+</div>
+</div>
+</div>
+</div>
+<nav class="homeStudy" aria-label="Entrenamiento">
+<a href="/aprender/">
+<svg class="studyArt" viewBox="0 0 64 64" aria-hidden="true">
+<defs><linearGradient id="bookCover" x2=".8" y2="1"><stop stop-color="light-dark(#b3714c,#689b85)"/><stop offset=".65" stop-color="light-dark(#6f321c,#285548)"/><stop offset="1" stop-color="light-dark(#44251e,#14372e)"/></linearGradient></defs>
+<g transform="rotate(-12 32 32)" stroke-linejoin="round">
+<path fill="light-dark(#552d19,#15332a)" stroke="light-dark(#2e1c11,#182920)" stroke-width="2" d="M11 10q0-5 6-5h34v53H17q-6 0-6-6Z"/>
+<path fill="url(#visitorB)" stroke="#623e23" d="M17 47h33q-2 5 0 9H17q-8-4 0-9Z"/>
+<path stroke="#87634788" d="M20 53h27m-24-2h21"/>
+<path fill="#b3513c" stroke="#77321f" d="M33 51h8v11l-4-3-4 3Z"/>
+<path fill="url(#bookCover)" stroke="light-dark(#2e1c11,#182920)" stroke-width="1.8" d="M11 11q0-6 6-6h36v42H17q-6 0-6 6Z"/>
+<path stroke="light-dark(#efbf7c,#a1c9a6)" d="M15 9v36" opacity=".6"/><path stroke="light-dark(#3a2214,#142e22)" d="M19 6v40"/>
+<path fill="none" stroke="#dabc75" d="M23 9h26v34H23zM11 16h7m-7 3h7m-7 16h7m-7 3h7"/>
+<path fill="url(#visitorA)" stroke="#3f2f21" d="M35 15q11 1 9 20H30q0-5 6-9l-6 2-2-4 5-6 1-5 3 4M29 35h16v3H29z"/><circle cx="34" cy="21" r="1" fill="#402e1c"/>
+</g></svg>
+<span>Aprender a jugar<small>Reglas y primeros pasos</small></span></a>
+<a href="/ejercicios/">
+<svg class="studyArt" viewBox="0 0 64 64" aria-hidden="true">
+<defs><linearGradient id="targetRed" x2=".4" y2="1"><stop stop-color="#f28c68"/><stop offset=".55" stop-color="#c35538"/><stop offset="1" stop-color="#7e2e23"/></linearGradient></defs>
+<g transform="rotate(12 30 35)" stroke="#4d2b1b" stroke-width="1.6">
+<ellipse cx="32" cy="35" rx="24" ry="26" fill="url(#visitorA)"/>
+<ellipse cx="28" cy="35" rx="23" ry="26" fill="url(#targetRed)"/>
+<g stroke="#561f1277" stroke-width="1"><ellipse cx="28" cy="35" rx="18" ry="20.5" fill="url(#visitorB)"/><ellipse cx="28" cy="35" rx="13" ry="15" fill="url(#targetRed)"/><ellipse cx="28" cy="35" rx="8" ry="9.5" fill="url(#visitorB)"/><ellipse cx="28" cy="35" rx="3.5" ry="4.5" fill="#ad3d29"/></g>
+</g><g stroke="#452a13" stroke-linecap="round"><path d="M28 35 55 9" stroke-width="5"/><path d="M28 35 55 9" stroke="#f8da98" stroke-width="2.2"/>
+<path fill="url(#visitorA)" stroke-width="1.5" d="M45 16 46 10 55 2 55 10 63 10 54 18 47 19Z"/></g>
+</svg>
+<span>Ejercicios<small id="homePuzzles">Practica el jaque mate</small></span></a>
+<a href="/analizar/">
+<svg class="studyArt" viewBox="0 0 64 64" aria-hidden="true">
+<g transform="rotate(-9 28 30)"><rect x="7" y="7" width="40" height="50" rx="4" fill="#805539" stroke="#4d301b" stroke-width="2"/><rect x="11" y="11" width="32" height="41" rx="1" fill="url(#visitorB)"/>
+<path d="M16 22h22m-22 6h22m-22 6h22m-22 6h22m-22 6h22M26 19v29" stroke="#8d6d4e99"/><rect x="19" y="5" width="16" height="9" rx="3" fill="url(#visitorA)" stroke="#49321e" stroke-width="1.7"/></g>
+<path d="m43 41 14 15" stroke="#302519" stroke-width="10" stroke-linecap="round"/><path d="m46 44 11 12" stroke="#bd8350" stroke-width="5" stroke-linecap="round"/>
+<circle cx="35" cy="32" r="17" fill="url(#visitorA)" stroke="#483622" stroke-width="2"/><circle cx="35" cy="32" r="13" fill="url(#sea)" stroke="#483622" stroke-width="1.5"/>
+<path d="m25 36 7-6 5 4 8-9" fill="none" stroke="#fff0bc" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 28q2-6 9-6" fill="none" stroke="#fffb" stroke-width="2" stroke-linecap="round"/>
+</svg>
+<span>Analizar partida<small id="homeAnalysis">Importa una partida en PGN</small></span></a>
+</nav>
+<div class="homeLow" id="homeLow" hidden>
+<section id="homeRecent"><header><h2>Partidas recientes</h2><a href="/analizar/">Ver todas <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></header><div id="homeGames"></div></section>
+<section class="homeJournal" aria-label="Tu actividad">
+<div id="idRow"></div>
+<div class="journalStreak"><svg class="i" aria-hidden="true"><use href="#i-fire"/></svg><strong id="homeStreak"></strong></div>
+<div id="homeWeek" aria-label="Actividad de los últimos siete días"></div>
+<a href="/progreso/">Ver progreso <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</section>
+</div>
+<footer class="siteFoot">
+<div class="ftBrand">
+<a class="ftLogo" href="/" aria-label="JaqueChess, ir al inicio"><svg class="ftMark" viewBox="0 0 96 96" aria-hidden="true"><use href="#jcActual"/></svg><svg class="ftName" viewBox="0 0 262 49" aria-hidden="true"><use href="#jcNombre"/></svg></a>
+<p>Ajedrez online gratis: juega contra la computadora o con personas, aprende y analiza tus partidas con Stockfish.</p>
+<div class="ftSocial">
+<a href="https://www.instagram.com/jaquechess/" target="_blank" rel="noopener" aria-label="Instagram de JaqueChess"><svg class="i" aria-hidden="true"><use href="#red-instagram"/></svg><span>Instagram</span></a>
+<a href="https://www.youtube.com/@jaquechess" target="_blank" rel="noopener" aria-label="YouTube de JaqueChess"><svg class="i" aria-hidden="true"><use href="#red-youtube"/></svg><span>YouTube</span></a>
+</div>
+</div>
+<nav class="ftNav" aria-label="Apartados">
+<ul>
+<li><a href="/jugar/">Jugar</a></li>
+<li><a href="/ejercicios/">Ejercicios</a></li>
+<li><a href="/aprender/">Aprender</a></li>
+<li><a href="/analizar/">Analizar</a></li>
+<li><a href="/clasificacion/">Clasificación</a></li>
+<li><a href="/progreso/">Progreso</a></li>
+</ul>
+</nav>
+<div class="ftBar">
+<span>© JaqueChess</span>
+<button type="button" id="bFaq"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Preguntas frecuentes</button>
+<a class="ftLang" href="/en/" hreflang="en" lang="en" data-lang="en"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>English</a>
+</div>
+</footer>
+</div>
+</section>
+
+<section class="view vJugar" id="v-jugar" data-view="jugar" data-mode="idle" aria-labelledby="jugarT" hidden>
+<h1 class="sr-only" id="jugarT" tabindex="-1">Jugar</h1>
+<div class="arena" id="app">
+<div class="pbar top" id="cardTop"></div>
+<div class="boardrow" id="boardRow">
+<div class="evbar off" id="evbar" role="img" aria-label="Probabilidad de ganar de las blancas"><i id="evW"></i><span class="evNum" id="evNum" aria-hidden="true"></span></div>
+<div class="frame" id="frame">
+<div class="coords" id="coords" aria-hidden="true"></div>
+<p class="sr-only" id="boardHelp">Posición inicial.</p>
+<div class="board" id="board" role="grid" aria-label="Tablero de ajedrez" aria-describedby="boardHelp" aria-rowcount="8" aria-colcount="8"><div class="sqs" id="sqs" role="presentation"></div><svg class="arw" id="arw" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pcs" id="pcs" aria-hidden="true"></div><div class="ghost" id="ghost" aria-hidden="true"></div></div>
+<div class="bdgL" id="bdgL" aria-hidden="true"></div>
+<div class="kingL" id="kingL" aria-hidden="true"></div>
+<div class="promo" id="promo" hidden></div>
+</div>
+<button class="btn sm resumeBoard" id="bResumeBoard" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-last"/></svg>Volver a la posición actual</button>
+<div class="endScrim" id="endScrim" hidden></div>
+<div class="endPop" id="mEnd" hidden><div class="endBox" id="endBox" role="dialog" aria-modal="false" aria-labelledby="endT" aria-describedby="endR" tabindex="-1">
+<div class="grab" aria-hidden="true"></div>
+<button class="iconBtn endClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+<div class="endHead">
+<svg class="endMedal" id="endIcon" viewBox="0 0 240 104" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="endMetal" x1="0" y1="0" x2=".42" y2="1">
+<stop stop-color="#fff7d3"/><stop offset=".3" stop-color="#efbe65"/><stop offset=".57" stop-color="#fff0b9"/><stop offset="1" stop-color="#b97524"/>
+</linearGradient>
+<radialGradient id="endEnamel" cx=".36" cy=".22" r=".82">
+<stop class="endHigh"/><stop offset="1" class="endLow"/>
+</radialGradient>
+<g id="endSprig" fill="currentColor">
+<path d="M24 51h38M5 51h11m46-18Q63 78 96 90" fill="none" stroke="currentColor" stroke-linecap="round"/>
+<path d="m18 51 3-3 3 3-3 3zM62 43q-7-8 1-17 3 9-1 17M64 56q-10-3-12-14 10 4 12 14M69 69q-14-2-18-13 13 3 18 13M78 80q-15 2-22-8 13-2 22 8M91 88q-13 7-25-1 13-5 25 1"/>
+</g>
+<path id="endPawn" d="M-6-1a9 9 0 1 1 12 0l2 3q0 2-3 2 0 7 6 11v3h-22v-3q6-4 6-11-3 0-3-2z"/>
+<path id="endStar" d="M0-9Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-9"/>
+</defs>
+<g class="endLeaves"><use href="#endSprig"/><use href="#endSprig" transform="translate(240) scale(-1 1)"/></g>
+<g class="endCoin">
+<circle cx="120" cy="53" r="46" fill="#835021"/>
+<circle cx="120" cy="51" r="46" fill="url(#endMetal)" stroke="#ac712d" stroke-width=".8"/>
+<circle cx="120" cy="51" r="42.5" fill="none" stroke="#805120" stroke-width="2" stroke-dasharray=".8 3.65"/>
+<circle cx="120" cy="51" r="39.5" fill="url(#endEnamel)" stroke="#ffebae" stroke-width="1.5"/>
+<circle cx="120" cy="51" r="35.5" fill="none" stroke="#ffe5aa" stroke-opacity=".46"/>
+<g class="endKing" fill="url(#endMetal)" stroke="#553515" stroke-width="1.1" stroke-linejoin="round">
+<path d="M117.5 23h5v5h5v4.5h-5v6a11 11 0 0 1 3 5C134 33 146 39 142 50l-9 13h-26l-9-13C94 39 106 33 114.5 43.5a11 11 0 0 1 3-5v-6h-5V28h5z"/>
+<path d="M106 61q14-3 28 0v5q-14-2-28 0zM106 66q14-2 28 0l3 5v3h-34v-3z"/>
+<path d="M102 45q3-6 12 3m5-3 1-2 1 2" fill="none" stroke="#fff7ce" stroke-width="2" stroke-linecap="round"/>
+<path d="m120 49 3.6 4-3.6 4-3.6-4z" fill="#1a6745" stroke="#ffefb0"/>
+</g>
+<g class="endPair" stroke="#4c3523" stroke-width="1.2" stroke-linejoin="round">
+<use class="endWhite" href="#endPawn" x="107" y="48" fill="#fff2cd"/>
+<use class="endBlack" href="#endPawn" x="133" y="48" fill="#362319" stroke="#f8d998"/>
+<path d="M104 71h32" stroke="#f8d998" stroke-width="2" stroke-linecap="round"/>
+</g>
+</g>
+<g class="endStars" fill="url(#endMetal)">
+<use href="#endStar" x="87" y="21"/><use href="#endStar" x="158" y="71"/><use href="#endStar" x="173" y="19"/>
+</g>
+</svg>
+<h2 id="endT">Fin de la partida</h2>
+<p class="endR" id="endR"><b id="endScore"></b> <span id="endDetail"></span></p>
+</div>
+<div class="endStats">
+<div class="endComp" id="endComp" hidden></div>
+<div class="endAcc" id="endAcc" hidden><div><span>Tu precisión</span><b id="endMe"></b><small class="perf" id="endPerfMe"></small></div><div><span id="endOppL">Precisión del rival</span><b id="endOpp"></b><small class="perf" id="endPerfOpp"></small></div></div>
+</div>
+<p class="endNote" id="endNote" role="status"></p>
+<p id="endOffer" role="status" hidden></p>
+<div class="endAct"><button class="btn pri big" id="bEndRev" type="button"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Revisar partida</button><div class="two"><button class="btn" id="bEndAgain" type="button">Revancha</button><button class="btn" id="bEndNew" type="button">Nueva partida</button></div></div>
+</div></div>
+</div>
+<div class="pbar bot" id="cardBot"></div>
+<div class="phoneSlot" id="phoneSlot"></div>
+<aside class="gpanel" id="panel" aria-label="Panel de juego">
+<div class="setupHead" id="setupHead"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><h2>Nueva partida</h2><button type="button" class="iconBtn" id="setupSettings" title="Ajustes" aria-label="Ajustes de juego"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg></button></div>
+<div class="gtabs" role="tablist" aria-label="Panel de juego" id="gtabs">
+<button class="gtab" role="tab" type="button" id="tabJugar" aria-controls="paneJugar" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Jugar</button>
+<button class="gtab" role="tab" type="button" id="tabPartida" aria-controls="panePartida" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Partida</button>
+<button class="gtab" role="tab" type="button" id="tabAnalisis" aria-controls="paneAnalisis" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Análisis</button>
+</div>
+
+<div class="gpane paneJugar" id="paneJugar" role="tabpanel" aria-labelledby="tabJugar">
+<div class="paneBody" id="ppScroll">
+<div id="ppResume" hidden>
+<button class="ppResume" id="bResume" type="button"><span class="ppResMini" id="ppResMini" aria-hidden="true"></span><span class="ppResTx"><b id="ppResumeT"></b><span id="ppResumeS"></span></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+<small id="ppResumeW" hidden></small>
+</div>
+<div class="seg modeSeg" role="tablist" aria-label="Contra quién juegas" id="ppMode">
+<button class="segB" role="tab" type="button" id="ppTabCpu" aria-controls="ppCpu" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-cpu"/></svg>Computadora</button>
+<button class="segB" role="tab" type="button" id="ppTabNet" aria-controls="ppNet" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>En línea<span class="onDot" id="ppDot" aria-hidden="true"></span></button>
+<button class="segB" role="tab" type="button" id="ppTabFriend" aria-controls="ppFriend" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Amigo</button>
+</div>
+<div class="ppBody" id="ppCpu" role="tabpanel" aria-labelledby="ppTabCpu">
+<div class="fld pickLevel"><div class="levelTop"><p class="lbl" id="ppLvlL">Dificultad</p><b id="ppLevelName"></b><span id="ppLevelElo"></span></div><div class="lvList" id="ppLevel" role="radiogroup" aria-labelledby="ppLvlL" aria-describedby="ppLevelDesc"></div><p id="ppLevelDesc" class="help" aria-live="polite"></p></div>
+<div class="fld pickTime"><p class="lbl" id="ppTcL">Ritmo</p><div class="tcPick" id="ppTc" data-for="cpu"></div></div>
+<div class="fld pickVar"><label class="lbl" for="ppVar">Variante</label><select class="sel" id="ppVar" aria-describedby="ppVarHelp"></select></div>
+<p class="help" id="ppVarHelp" hidden></p>
+<div class="fld"><p class="lbl" id="ppColL">Color</p><div class="seg colSeg" id="ppColor" role="radiogroup" aria-labelledby="ppColL"><button class="segB opt" type="button" role="radio" data-v="w"><span class="cPc w" aria-hidden="true"><svg viewBox="0 0 48 48" class="pieceArt"><use href="#pieza-6"/></svg></span>Blancas</button><button class="segB opt" type="button" role="radio" data-v="r"><span class="cPc r" aria-hidden="true"></span>Al azar</button><button class="segB opt" type="button" role="radio" data-v="b"><span class="cPc b" aria-hidden="true"><svg viewBox="0 0 48 48" class="pieceArt"><use href="#pieza-6"/></svg></span>Negras</button></div></div>
+<div class="fld pickAids" id="ppAids"><p class="lbl" id="ppAidL">Ayudas</p><div class="aids" role="group" aria-labelledby="ppAidL"><label class="aid"><input type="checkbox" id="ppAidCoach"><span><b>Entrenador</b><small>Explica tus jugadas</small></span></label><label class="aid"><input type="checkbox" id="ppAidEval"><span><b>Evaluación</b><small>Muestra la ventaja</small></span></label></div></div>
+</div>
+<div class="ppBody" id="ppNet" role="tabpanel" aria-labelledby="ppTabNet" hidden>
+<div class="onStat" id="ppNetStat"></div>
+<div class="netOff" id="ppNetOff" hidden></div>
+<div class="netOn" id="ppNetOn">
+<div class="fld"><p class="lbl" id="ppNetTcL">Ritmo</p><div class="tcPick" id="ppNetTc" data-for="net"></div></div>
+<div class="fld"><label class="lbl" for="ppNetVar">Variante</label><select class="sel" id="ppNetVar"></select></div>
+<div class="fld"><p class="lbl" id="ppNetRL">Tipo de partida</p><div class="seg two" id="ppNetRated" role="radiogroup" aria-labelledby="ppNetRL"><button class="segB opt" type="button" role="radio" data-v="1">Con Elo</button><button class="segB opt" type="button" role="radio" data-v="0">Amistosa</button></div><p class="help" id="ppNetMine"></p></div>
+</div>
+</div>
+<div class="ppBody" id="ppFriend" role="tabpanel" aria-labelledby="ppTabFriend" hidden>
+<p class="help lead">Crea un enlace y envíaselo a quien quieras. La partida empieza en cuanto lo abra. No cuenta para el Elo.</p>
+<div class="netOff" id="ppFrOff" hidden></div>
+<div class="netOn" id="ppFrOn">
+<div class="fld"><p class="lbl" id="ppFrTcL">Ritmo</p><div class="tcPick" id="ppFrTc" data-for="friend"></div></div>
+<div class="fld"><label class="lbl" for="ppFrVar">Variante</label><select class="sel" id="ppFrVar"></select></div>
+<div class="onInv" id="onInv" hidden><b id="onInvT">Reto amistoso</b><p>Envía este enlace. La partida empieza en cuanto lo abran.</p><div class="onCopy"><input id="onInvUrl" readonly aria-label="Enlace del reto"><button class="btn sm" id="bOnCopy" type="button"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copiar</button></div><button class="lnk" id="bOnCancel" type="button">Cancelar reto</button></div>
+</div>
+</div>
+</div>
+<div class="paneFoot">
+<p class="warn" id="newWarn" hidden></p>
+<button class="btn pri big" id="bQuickStart" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span id="startText">Jugar</span></button>
+<button class="btn pri big" id="bOnSeek" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><span id="seekText">Buscar rival</span></button>
+<button class="btn pri big" id="bOnFriend" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-link"/></svg><span id="friendText">Crear enlace</span></button>
+<p class="seekInfo" id="seekInfo" aria-live="polite" hidden></p>
+</div>
+</div>
+
+<div class="gpane panePartida" id="panePartida" role="tabpanel" aria-labelledby="tabPartida" hidden>
+<div id="turnDetails">
+<div class="gHead" id="gameInfo"><span class="gMode" id="sessionMode"></span><span class="gSub" id="hdSub"></span></div>
+<div class="onBar" id="onBar" hidden></div>
+<div class="coach" id="coach">
+<div class="cAva m-neutro" id="cAva" aria-hidden="true"><svg class="cvSvg" focusable="false" viewBox="0 0 96 96" style="--fondo:#2f6a6e;--piel:#d39466;--pelo:#3a2723;--ropa:#9a4a33"><use href="#rv-fondo"/><use href="#rv-busto"/><path fill="#f1e4c8" d="M34 72L48 86L61 72L65 76L58 90L48 84L38 90L30 76Z"/><path fill="#7b3626" d="M20 80Q30 74 36 73L48 93L44 98H14ZM76 80Q66 74 60 73L48 93L52 98H82Z"/><path fill="#e6b45c" d="M66 83.5l3-3.4 2.4.8-.6 2.4 1.6 2.3-3.4 1.6-2.9-.6Z"/><g class="cvCabeza"><use href="#rv-cara"/><path fill="var(--pelo)" d="M24 44Q20 30 27 22Q22 34 28 40ZM74 42Q78 32 72 24Q76 34 71 40Z"/><path fill="#8d8079" opacity=".9" d="M24 43Q22 35 25 29Q24 37 27 42ZM74 41Q76 35 74 30Q74 37 72 40Z"/><path fill="#2a2231" d="M17 31Q16 17 37 11Q57 5 76 14Q86 19 81 27Q70 22 48 23Q30 24 21 33Z"/><path fill="#433649" d="M24 22Q38 11 60 11Q45 14 29 24Z"/><path fill="#2a2231" d="M47 9.5Q49 5.5 52 8.5L51 11Z"/><g class="cvOjos"><path fill="#fff5dc" d="M33 45Q39 39 47 44.5Q41 49 33 45ZM59 44Q64 39 71 42.5Q67 47 59 44Z"/><g fill="#251b23"><ellipse cx="40.5" cy="44.3" rx="3.4" ry="3.6"/><ellipse cx="65" cy="43.2" rx="3.1" ry="3.4"/></g><path fill="#fff" d="M41.3 42.2h1.7v1.7h-1.7ZM65.7 41.2h1.6v1.6h-1.6Z"/></g><g class="cvCejas" fill="#3a2723"><path class="cvCejaI" d="M30 38Q37 32 47 36.5L46.4 38.6Q37 35.5 30 38Z"/><path class="cvCejaD" d="M59 36.5Q66 31 73 34.5L72.6 36.2Q66 34 59.6 38Z"/></g><g fill="none" stroke="#e2b35e" stroke-width="1.7"><circle cx="40.2" cy="44.4" r="8.3"/><circle cx="65.4" cy="43.4" r="7.6"/><path d="M48.4 43.6Q53 41 57.8 42.8M31.9 43.6L24.5 41.5M73 42.6L75.5 41.8"/></g><path fill="#fff6dc" opacity=".55" d="M34.5 40.5L37.5 37.6L38.4 38.4L35.4 41.3ZM60.5 39.8L63 37.4L63.8 38.1L61.3 40.5Z"/><g class="cvBoca"><g class="bBien"><path fill="#702127" d="M42 61Q52 65 64 60Q55 74 42 61Z"/><path fill="#fff6dd" d="M45 62.4Q54 64 62 61Q55 67.5 45 62.4Z"/></g><g class="bFeliz"><path fill="#702127" d="M40 59.5Q52 64 66 58.5Q57 79 40 59.5Z"/><path fill="#fff6dd" d="M43 61Q53 63.5 63 60Q56 66.5 43 61Z"/><path fill="#c9524f" d="M46 69Q53 66 59 68.5Q53 73 46 69Z"/></g><g class="bNeutro"><path fill="#7a2a2e" d="M43 62.5Q53 64.5 63 61.5Q55 66.5 43 62.5Z"/></g><g class="bDuda"><path fill="#7a2a2e" d="M44 63.5Q52 62 62 60L62.4 61.6Q53 64.3 44.3 65.2Z"/></g><g class="bMal"><ellipse fill="#5c1d22" cx="53" cy="63.5" rx="4.2" ry="3.6"/><path fill="#9c3a3a" d="M49.5 65Q53 63.8 56.5 65Q53 67.8 49.5 65Z"/></g><g class="bHabla"><path fill="#5c1d22" d="M43 60.5Q53 63 63 59.5Q57 72.5 43 60.5Z"/><path fill="#fff6dd" d="M46 61.6Q53 63 60.5 60.8Q55 64.6 46 61.6Z"/><path fill="#c9524f" d="M48 67.6Q53 65.6 57.5 67Q53 70.6 48 67.6Z"/></g></g></g></svg></div>
+<button type="button" class="iconBtn" id="readTurn" aria-label="Ver el comentario completo y la partida" aria-haspopup="dialog" aria-controls="mGame"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+<div class="cBubble">
+<div class="cHd" id="cHd"><div class="cBd" id="cBd" aria-hidden="true"></div><div class="cTt"><div class="cT" id="cT">Entrenador</div><div class="cS" id="cS"></div></div><div class="cDw" id="cDw" hidden><div class="cD" id="cD"></div><div class="cDl" id="cDl">Tus opciones</div></div></div>
+<div class="cMain" id="cMain">
+<p class="cBrief" id="cBrief"></p>
+<p class="cTx" id="cTx"></p>
+<p class="cRe" id="cRe" hidden></p>
+<p class="cNote" id="cNote" role="status" hidden></p>
+<button class="lnk" id="coachMore" type="button" aria-controls="cTx cRe" aria-expanded="false" hidden>Ver más</button>
+<div class="cAct">
+<button class="btn sm pri" id="cUndo" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg>Deshacer y probar otra</button>
+<button class="btn sm pri" id="cNext" type="button" hidden>Siguiente ejercicio<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+<button class="btn sm" id="cBest" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Ver la mejor</button>
+<button class="btn sm" id="cSol" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Ver la solución</button>
+<button class="btn sm" id="cRetry" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Reintentar</button>
+<button class="btn sm" id="cHere" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Jugar desde aquí</button>
+<button class="btn sm" id="cLeavePractice" type="button" hidden>Volver a mi partida</button>
+<button class="btn sm claude" id="cAsk" type="button" hidden><svg class="i f" aria-hidden="true"><use href="#i-spark"/></svg>Pregúntale a Claude</button>
+</div>
+<div class="ai" id="cAI" hidden><div class="aiHd"><svg class="i f" aria-hidden="true"><use href="#i-spark"/></svg>Claude, tu entrenador</div><p id="cAIt"></p></div>
+</div>
+</div>
+</div>
+<div class="evalRow" id="winc" hidden>
+<div class="wTop"><span class="wWho"><b id="wMe">…</b><span class="wNm" id="wMeL">Tú</span></span><span class="wWho r"><span class="wNm" id="wOppL">Rival</span><b id="wOpp">…</b></span></div>
+<div class="wBar" id="wBar"><i id="wFill"></i></div>
+<div class="wFoot"><p class="wNote"><span class="wLbl">Ahora:</span> <span id="wNote"></span></p><span class="wEval" id="wEval" title="Evaluación del motor en peones de ventaja">…</span></div>
+</div>
+<div class="moves" id="sheetCard">
+<div class="mvHd"><span>Jugadas</span><span class="shOp" id="shOp"></span></div>
+<div class="sheetW" id="sheet"></div>
+</div>
+</div>
+<div class="mstrip" id="mstrip" aria-label="Jugadas"></div>
+<div class="ctl" id="ctl">
+<div class="navRow" id="boardControls">
+<button class="btn ghost" id="bFirst" type="button" aria-label="Ir al inicio" title="Ir al inicio (Inicio)"><svg class="i" aria-hidden="true"><use href="#i-first"/></svg></button>
+<button class="btn ghost" id="bPrev" type="button" aria-label="Jugada anterior" title="Jugada anterior (←)"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>
+<button class="btn ghost" id="bNext" type="button" aria-label="Jugada siguiente" title="Jugada siguiente (→)"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button class="btn ghost" id="bLast" type="button" aria-label="Ir a la última jugada" title="Ir a la última jugada (Fin)"><svg class="i" aria-hidden="true"><use href="#i-last"/></svg></button>
+</div>
+<div class="tools" id="tools">
+<button class="tool" id="bHint" type="button" title="Muestra la mejor jugada"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg><span>Pista</span></button>
+<button class="tool" id="bThreat" type="button" title="Muestra qué quiere hacer el rival"><svg class="i" aria-hidden="true"><use href="#i-threat"/></svg><span>Amenaza</span></button>
+<button class="tool" id="bUndo" type="button" title="Deshacer"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span id="bUndoL">Deshacer</span></button>
+<button class="tool" id="bFlip" type="button" title="Girar el tablero (F)"><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg><span>Girar</span></button>
+</div>
+</div>
+<div class="gActions" id="shFt">
+<button class="btn" id="bDraw" type="button"><svg class="i" aria-hidden="true"><use href="#i-half"/></svg><span>Ofrecer tablas</span></button>
+<button class="btn" id="bResign" type="button"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span>Rendirse</span></button>
+</div>
+<div class="afterGame" id="afterGame" hidden>
+<button type="button" id="bSummary" aria-haspopup="dialog" title="Ver resultado"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span class="agRes" id="agRes"></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button class="btn pri big" id="bAfterRev" type="button"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Revisar partida</button>
+<div class="two"><button class="btn" id="bAfterAgain" type="button">Revancha</button><button class="btn" id="bAfterNew" type="button">Nueva partida</button></div>
+</div>
+</div>
+
+<div class="gpane paneAnalisis" id="paneAnalisis" role="tabpanel" aria-labelledby="tabAnalisis" hidden>
+<section id="study" hidden tabindex="-1" aria-labelledby="studyName">
+<div class="studyNav">
+<button type="button" class="iconBtn" id="studyPrev" aria-label="Jugada anterior"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>
+<div><h3 id="studyName"></h3><span id="studyMove"></span></div>
+<button type="button" class="iconBtn" id="studyNext" aria-label="Jugada siguiente"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+</div>
+<p id="studyNote" aria-live="polite"></p>
+<div class="studyActions">
+<button type="button" class="lnk" id="studyReset"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Desde el principio</button>
+<button type="button" class="lnk" id="studyPlay"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Jugar desde aquí</button>
+</div>
+</section>
+<p class="anaFind" id="anaFind">Juega o importa una partida para revisar tus decisiones jugada a jugada.</p>
+<div class="anaNA" id="anaNA" hidden></div>
+<div class="anaGrid" id="analysisGrid">
+<div class="accs"><div class="acc"><b id="accMe">–</b><span id="accMeL">Tu precisión</span><small class="perf" id="perfMe"></small></div><div class="acc"><b id="accOpp">–</b><span id="accOppL">Precisión del rival</span><small class="perf" id="perfOpp"></small></div></div>
+<div class="graphCard">
+<div class="gHd"><h3><span id="gTitle">Tu probabilidad de ganar</span></h3><span class="gProg" id="gProg"></span><button class="btn sm" id="bRetryAnalysis" type="button" hidden>Reintentar análisis</button></div>
+<div class="gBarW" id="gBarW" hidden><i id="gBar"></i></div>
+<div class="fig" id="fig"><svg id="graph" role="img" aria-describedby="graphPosition" aria-label="Probabilidad de ganar por jugada. Toca la gráfica para ir a esa jugada."></svg><p class="graphEmpty" id="graphEmpty" hidden></p></div>
+<p class="small graphPosition" id="graphPosition"></p>
+<div class="timeline" id="timeline" hidden><label for="moveRange" id="movePosition">Posición inicial</label><input id="moveRange" type="range" min="0" max="0" value="0" aria-label="Recorrer jugadas"><span id="moveCount"></span></div>
+<p class="small engNm">Motor: <span id="engName">motor propio</span></p>
+</div>
+<div class="keyCard" id="keyCard"><div class="kHd"><h3>Momentos clave</h3><button class="btn sm" id="bNextKey" type="button" hidden>Siguiente momento clave<svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div><div id="keys"></div></div>
+<div class="lesC" id="lesCard" hidden><div class="kHd"><h3>Tus lecciones</h3></div><div id="lessons"></div><button class="btn pri" id="bPractice" type="button" hidden></button></div>
+<div class="countsW"><h3>Calidad de las jugadas</h3><table class="ct" id="counts"></table></div>
+<div class="aigame" id="aiCard" hidden><h3><svg class="i f" aria-hidden="true"><use href="#i-spark"/></svg>Resumen del entrenador</h3><p class="lead">Claude lee la partida y el análisis del motor y te deja tres lecciones concretas.</p><button class="btn claude" id="bAskGame" type="button"><svg class="i f" aria-hidden="true"><use href="#i-spark"/></svg>Pedir resumen a Claude</button><div class="ai" id="aiGame" hidden><div class="aiHd"><svg class="i f" aria-hidden="true"><use href="#i-spark"/></svg>Claude, tu entrenador</div><p id="aiGameT"></p></div></div>
+</div>
+</div>
+</aside>
+<nav class="gamebar" id="gamebar" aria-label="Acciones de la partida" hidden>
+<button type="button" id="gbOpts" aria-haspopup="dialog" aria-controls="mOpts"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>Opciones</span></button>
+<button type="button" id="gbHint"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg><span>Pista</span></button>
+<button type="button" id="gbFlip" hidden><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg><span>Girar</span></button>
+<button type="button" id="gbNow" aria-label="Volver a la posición actual" hidden><svg class="i" aria-hidden="true"><use href="#i-last"/></svg><span>Volver</span></button>
+<button type="button" id="gbDetails" aria-haspopup="dialog" aria-controls="mGame" aria-label="Partida y análisis"><svg class="i" aria-hidden="true"><use href="#i-sheet"/></svg><span>Partida</span></button>
+<button type="button" id="gbPrev" aria-label="Jugada anterior"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg><span>Atrás</span></button>
+<button type="button" id="gbNext" aria-label="Jugada siguiente"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg><span>Adelante</span></button>
+</nav>
+</div>
+</section>
+
+<section class="view vEjercicios" id="v-ejercicios" data-view="ejercicios" aria-labelledby="pzT" hidden>
+<div class="wrap">
+<header class="vHead">
+<div class="vHeadTx"><h1 id="pzT" tabindex="-1">Ejercicios</h1><p>Encuentra el mate en una o dos jugadas.</p></div>
+<div class="vHeadAct"><div class="pzProg"><div><b id="pzCount">0/16</b><span>resueltos</span></div><progress id="pzProgress" value="0" max="16" aria-label="Ejercicios resueltos"></progress></div><button class="btn pri" id="pzNext" type="button">Siguiente ejercicio<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+</header>
+<div class="practiceCard" id="pzPractice" hidden></div>
+<div class="pzToolbar"><div class="seg three" id="pzFilters" role="group" aria-label="Filtrar ejercicios"><button class="segB opt" type="button" data-filter="all" aria-pressed="true">Todos</button><button class="segB opt" type="button" data-filter="pending" aria-pressed="false">Pendientes</button><button class="segB opt" type="button" data-filter="done" aria-pressed="false">Resueltos</button></div><span class="small" id="pzVisible" role="status"></span></div>
+<div class="pzGrid" id="pzGrid"></div>
+</div>
+</section>
+
+<section class="view vAprender" id="v-aprender" data-view="aprender" aria-labelledby="leT" hidden>
+<div class="wrap">
+<header class="vHead"><div class="vHeadTx"><h1 id="leT" tabindex="-1">Aprender</h1><p>Prueba cómo se mueve cada pieza.</p></div><a class="lnk" href="/ejercicios/">Practicar mates <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></header>
+<section class="pieceLab" aria-labelledby="lessonTitle">
+<div class="lessonPicker" id="pgrid" role="group" aria-label="Elige una pieza"></div>
+<div class="lessonIntro"><h2 id="lessonTitle"></h2><p id="lessonText"></p></div>
+<div class="lessonBoard" id="lessonBoard" role="group" aria-label="Tablero de práctica. Usa las flechas para recorrer las casillas y pulsa Intro para mover."></div>
+<div class="lessonAction">
+<h3 id="lessonGoal">Captura el peón negro</h3>
+<p id="lessonStatus" role="status"></p>
+<div><button type="button" class="btn" id="lessonHint"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg>Pista</button>
+<button type="button" class="btn pri" id="lessonNext" hidden>Siguiente pieza<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+<button type="button" class="btn" id="lessonReset"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Reiniciar</button></div>
+</div>
+</section>
+<div class="learnGrid">
+<article class="card lcard"><h2><span class="hIc" aria-hidden="true"><svg class="i"><use href="#i-crown"/></svg></span>Cómo se gana</h2><p>Las blancas mueven primero. Después, cada jugador mueve una pieza por turno. Si ocupas la casilla de una pieza rival, la capturas.</p><p>Cuando amenazas al rey rival, das <strong>jaque</strong>. Si tu rival no puede salvar al rey, es <strong>jaque mate</strong> y ganas la partida.</p><button class="lnk" type="button" data-home="example">Ver el mate de Légal <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></article>
+<article class="card lcard"><h2><span class="hIc" aria-hidden="true"><svg class="i"><use href="#i-bulb"/></svg></span>Cinco consejos para empezar</h2><ol class="tips"><li>Controla el centro con tus peones y piezas.</li><li>Saca caballos y alfiles antes de mover la dama.</li><li>Enroca pronto para proteger a tu rey.</li><li>Antes de mover, pregúntate qué amenaza tu rival.</li><li>Antes de capturar, cuenta cuántas piezas defienden la casilla.</li></ol></article>
+<article class="card lcard"><h2><span class="hIc" aria-hidden="true"><svg class="i"><use href="#i-list"/></svg></span>Reglas especiales</h2><dl class="rules"><dt>Jaque</dt><dd>Debes mover el rey a salvo, bloquear el ataque o capturar la pieza que da jaque.</dd><dt>Ahogado</dt><dd>Si no tienes jugadas legales y tu rey no está en jaque, la partida termina en tablas.</dd><dt>Enroque</dt><dd>El rey avanza dos casillas hacia una torre y la torre pasa al otro lado. Ninguno puede haberse movido. El camino debe estar libre y el rey no puede salir de un jaque, cruzar una casilla atacada ni terminar en ella.</dd><dt>Al paso</dt><dd>Si un peón avanza dos casillas y queda junto a un peón rival, este puede capturarlo como si hubiera avanzado una, solo en la jugada siguiente.</dd><dt>Coronación</dt><dd>Un peón que llega al otro extremo se convierte en dama, torre, alfil o caballo.</dd></dl></article>
+<article class="card lcard"><h2><span class="hIc" aria-hidden="true"><svg class="i"><use href="#i-info"/></svg></span>Cómo leer el análisis</h2><ul class="legend" id="legend"></ul><p class="small">El porcentaje de victoria es una estimación del motor según la posición actual.</p></article>
+</div>
+</div>
+</section>
+
+<section class="view vAnalizar" id="v-analizar" data-view="analizar" aria-labelledby="anaT" hidden>
+<div class="wrap">
+<header class="vHead"><h1 id="anaT" tabindex="-1">Analizar</h1>
+<button class="btn" id="anaSwitch" type="button" aria-controls="importCard anaLibrary"></button></header>
+<div class="anaDesk">
+<section id="anaLast" aria-labelledby="anaName">
+<div id="anaInfo"></div>
+<div id="anaBoard" aria-hidden="true"></div>
+<div class="anaTransport">
+<input id="anaRange" type="range" min="0" value="0" max="0" aria-label="Posición de la partida">
+<div class="anaSteps" role="group" aria-label="Recorrer jugadas">
+<button class="iconBtn" id="anaFirst" type="button" aria-label="Posición inicial" title="Posición inicial"><svg class="i" aria-hidden="true"><use href="#i-first"/></svg></button>
+<button class="iconBtn" id="anaPrev" type="button" aria-label="Jugada anterior" title="Anterior (←)"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>
+<span id="anaMove" aria-live="polite"></span>
+<button class="iconBtn" id="anaNext" type="button" aria-label="Jugada siguiente" title="Siguiente (→)"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button class="iconBtn" id="anaEnd" type="button" aria-label="Posición final" title="Posición final"><svg class="i" aria-hidden="true"><use href="#i-last"/></svg></button>
+</div>
+</div>
+<p id="anaNote" hidden></p>
+<button type="button" id="anaReview" class="btn pri"></button>
+</section>
+<div class="anaCollection">
+<section id="anaLibrary" aria-labelledby="anaLibT" hidden>
+<header class="anaLibHead">
+<h2 id="anaLibT" tabindex="-1">Tus partidas</h2>
+<label id="anaQuery"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="anaSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Rival o apertura" aria-label="Buscar por rival, nivel o apertura"></label>
+</header>
+<div id="anaFilters" role="group" aria-label="Filtrar por resultado">
+<button type="button" data-result="" aria-pressed="true">Todas <span></span></button>
+<button type="button" data-result="w" aria-pressed="false">Ganadas <span></span></button>
+<button type="button" data-result="d" aria-pressed="false">Tablas <span></span></button>
+<button type="button" data-result="l" aria-pressed="false">Perdidas <span></span></button>
+</div>
+<div id="anaHist"></div>
+<p id="anaCount" class="sr-only" role="status"></p>
+<div id="anaNone" hidden><p>No hay partidas que coincidan.</p><button type="button" id="anaClear" class="lnk">Ver todas las partidas</button></div>
+<nav id="anaPages" aria-label="Páginas del historial" hidden>
+<button type="button" class="iconBtn" id="anaPagePrev" aria-label="Página anterior"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>
+<span id="anaPage"></span>
+<button type="button" class="iconBtn" id="anaPageNext" aria-label="Página siguiente"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+</nav>
+</section>
+<section class="pgn" id="importCard" tabindex="-1" aria-labelledby="impTitle">
+<div class="impHead">
+<h2 id="impTitle">Importar partida</h2>
+<button class="lnk" id="bPgnFile" type="button" aria-label="Abrir archivo PGN"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Abrir<span> archivo</span></button>
+<input id="pgnFile" type="file" accept=".pgn,.txt" hidden>
+</div>
+<label class="lbl" for="impTxt">Pega el PGN o arrastra un archivo aquí</label>
+<textarea id="impTxt" placeholder="1. e4 e5 2. Cf3 Cc6 3. Ab5 a6" spellcheck="false" autocomplete="off" aria-describedby="impErr"></textarea>
+<p class="err" id="impErr" role="alert" hidden></p>
+<div class="impRow"><span class="lbl inl" id="impSide">Tu color</span><div class="seg two sm" id="segImp" role="group" aria-labelledby="impSide"><button class="segB opt" type="button" data-v="w">Blancas</button><button class="segB opt" type="button" data-v="b">Negras</button></div></div>
+<button class="btn pri" id="bImp" type="button"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Analizar</button>
+</section>
+<div class="pgn pgnExport" id="pgnExport" hidden><p class="lbl" id="pgnTitle">Partida actual</p><div class="impRow"><button class="btn sm" id="bCopy" type="button"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copiar PGN</button><button class="btn sm" id="bDl" type="button"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Descargar PGN</button></div><textarea id="pgnOut" readonly hidden aria-label="Partida en formato PGN"></textarea></div>
+<section id="anaStudies" aria-labelledby="anaStudiesT" hidden>
+<h2 id="anaStudiesT">Aperturas comentadas</h2><div id="anaLines"></div>
+</section>
+</div>
+</div>
+</div>
+</section>
+
+<section class="view vClasif" id="v-clasificacion" data-view="clasificacion" aria-labelledby="rkT" hidden>
+<div class="wrap">
+<header class="vHead">
+<div class="vHeadTx"><h1 id="rkT" tabindex="-1">Clasificación</h1><p>Mide tu Elo contra rivales virtuales y en línea.</p></div>
+<button type="button" class="lnk" id="rkProfile" data-act="prof"></button>
+</header>
+<div id="rkModes" class="seg" role="group" aria-label="Clasificación por modalidad" hidden>
+<button type="button" class="segB" aria-pressed="true" aria-controls="rkCpuC" id="rkCpuBtn"><svg class="i" aria-hidden="true"><use href="#i-cpu"/></svg>Computadora</button>
+<button type="button" class="segB" aria-pressed="false" aria-controls="rkNetC" id="rkNetBtn"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>En línea</button>
+</div>
+<div id="rkCpuC">
+<div class="rkMe homeJournal" id="rkMe"></div>
+<div class="rkHeading">
+<h2>Rivales<span> virtuales</span></h2>
+<button type="button" id="rkJump" class="lnk" hidden>Mi puesto<svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+</div>
+<div id="rkTable"></div>
+</div>
+<div id="rkNetC" hidden><div id="rkNet"></div></div>
+</div>
+</section>
+
+<section class="view vProgreso" id="v-progreso" data-view="progreso" aria-labelledby="stT" hidden>
+<div class="wrap">
+<header class="vHead"><div class="vHeadTx"><h1 id="stT" tabindex="-1">Progreso</h1><p>Tus resultados, tu actividad y tus marcas personales.</p></div></header>
+<div class="stSpread">
+<div class="stSide">
+<section class="homeJournal profHead" id="pfHead" aria-label="Perfil de jugador">
+<svg class="pfSeal" viewBox="0 0 96 96" aria-hidden="true"><use href="#jcActual"/></svg>
+<button type="button" class="phTx" data-act="prof" id="stProfile"></button>
+<a href="/clasificacion/" id="stElo"></a>
+</section>
+<section id="stActivity" aria-labelledby="stActTitle">
+<div class="stHeading"><h2 id="stActTitle">Actividad</h2><span id="stStreak"></span></div>
+<div id="stWeek"></div>
+</section>
+<section id="stRecords" hidden><h2>Marcas personales</h2><div id="stMarks"></div></section>
+</div>
+<div class="stMain">
+<section id="stEmpty" hidden></section>
+<section id="stFull" hidden>
+<div class="stHeading"><h2>Resultados</h2><select class="sel" id="stScope" aria-label="Filtrar resultados por rival"></select></div>
+<div id="resultBar" aria-live="polite"></div>
+</section>
+<section id="stRecent" hidden>
+<div class="stHeading"><h2>Partidas recientes</h2><button class="lnk" id="stMore" type="button" aria-expanded="false" aria-controls="hist" hidden>Ver todas</button></div>
+<div id="hist"></div>
+</section>
+</div>
+<section id="stTraining" aria-labelledby="stTrainTitle">
+<div class="stHeading"><h2 id="stTrainTitle">Ejercicios</h2><a class="lnk" id="stSolved" href="/ejercicios/"></a></div>
+<div class="stSteps" id="stSteps" aria-hidden="true"></div>
+<div class="lgBody" id="stPuzzle"></div>
+</section>
+</div>
+<details id="dataTools" hidden><summary>Administrar mis datos</summary><div class="card danger"><div><h2>Borrar estadísticas</h2><p class="small">Borra de este navegador tus estadísticas, la racha, el historial de partidas y los ejercicios resueltos. Tu perfil y tu Elo se conservan.</p></div><button class="btn dangerB" id="bReset" type="button"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Borrar estadísticas</span></button></div></details>
+</div>
+</section>
+
+<footer class="appFoot" id="appFoot"><p class="small" id="sfNote" hidden></p></footer>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="Secciones">
+<a href="/" data-route="inicio"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Inicio</span></a>
+<a href="/ejercicios/" data-route="ejercicios"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg><span>Ejercicios</span></a>
+<a href="/jugar/" data-route="jugar" class="tbPlay"><span class="tbPlayIc"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span><span>Jugar</span></a>
+<a href="/aprender/" data-route="aprender"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Aprender</span></a>
+<button type="button" id="bMore" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span>Más</span></button>
+</nav>
+</div>
+
+<div class="modal" id="mSet" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mSetT">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mSetT">Ajustes</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody">
+<section class="mSec" id="langSec"><h3 class="lbl" id="langLabel">Idioma</h3><nav class="seg" aria-labelledby="langLabel"><a class="segB" href="/" hreflang="es" lang="es" data-lang="es" aria-current="true">Español</a><a class="segB" href="/en/" hreflang="en" lang="en" data-lang="en">English</a></nav></section>
+<section class="mSec"><h3 class="lbl" id="appearanceLabel">Apariencia</h3><div class="seg three" id="appearance" role="radiogroup" aria-labelledby="appearanceLabel"><button class="segB opt" type="button" role="radio" data-v="dark"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Oscura</button><button class="segB opt" type="button" role="radio" data-v="light"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg>Clara</button><button class="segB opt" type="button" role="radio" data-v="system"><svg class="i" aria-hidden="true"><use href="#i-half"/></svg>Sistema</button></div></section>
+<section class="tgList" aria-label="Sonidos">
+<label class="tg"><span>Sonidos<small>Piezas reales y avisos de reloj y resultado.</small></span><input type="checkbox" role="switch" id="s_sound"></label>
+<div class="volumeRow"><label for="s_volume">Volumen</label><input id="s_volume" type="range" min="0" max="100" step="1"><output for="s_volume" id="s_volumeVal"></output></div>
+<div id="sampleSounds" role="group" aria-label="Probar sonidos de piezas">
+<button type="button" data-sound="move"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Mover</button>
+<button type="button" data-sound="capture"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Capturar</button>
+<button type="button" data-sound="castle"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Enrocar</button>
+</div>
+</section>
+<section class="mSec"><h3 class="lbl" id="themesLabel">Tablero</h3><div class="themeGrid" id="themes" role="radiogroup" aria-labelledby="themesLabel"></div>
+<div class="tgList">
+<label class="tg"><span>Coordenadas<small>Letras y números en el borde del tablero.</small></span><input type="checkbox" role="switch" id="s_coords"></label>
+<label class="tg"><span>Animaciones<small>Movimientos de piezas, transiciones y final de partida.</small></span><input type="checkbox" role="switch" id="s_anim"></label>
+</div></section>
+<section class="mSec"><h3 class="lbl">Durante la partida</h3>
+<div class="tgList">
+<label class="tg"><span>Entrenador<small>Explica las piezas, las jugadas especiales y cada jugada con palabras.</small></span><input type="checkbox" role="switch" id="s_learn"></label>
+<label class="tg"><span>Análisis en vivo<small>Nota de cada jugada mientras juegas. Si lo apagas, las verás al terminar.</small></span><input type="checkbox" role="switch" id="s_live"></label>
+<label class="tg"><span>Probabilidad de ganar<small>Muestra la barra junto al tablero y los porcentajes.</small></span><input type="checkbox" role="switch" id="s_bar"></label>
+</div></section>
+<button class="lnk keysLink" type="button" id="bKeys"><svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg>Atajos de teclado</button>
+</div>
+<div class="mact"><button class="btn pri" type="button" data-close><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Listo</button></div>
+</div></div>
+
+<div class="modal" id="mVs" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mVsT" aria-describedby="vsLead">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mVsT">Reto con Elo</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody">
+<p class="mIntro" id="vsLead">Colores al azar. Sin pistas ni opción de deshacer.</p>
+<div class="vs homeJournal"><div class="vsP" id="vsMe"></div><span class="vsX" aria-hidden="true">vs.</span><div class="vsP" id="vsRiv"></div></div>
+<div class="vsDetail"><p id="vsStyle"></p><button class="btn sm" id="vsOther" type="button"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Otro rival</button></div>
+<div class="vsE" id="vsE"></div>
+<div><p class="lbl" id="vsClockLabel">Ritmo</p><div class="tcPick" id="vsTc" data-for="vs"></div></div>
+</div>
+<div class="mact"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" id="vsPlay" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Jugar</button></div>
+</div></div>
+
+<div class="modal" id="mProf" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mProfT" aria-describedby="pfLead">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mProfT">Crea tu perfil</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody">
+<div id="pfForm">
+<p class="mIntro" id="pfLead" hidden></p>
+<div class="pfPreview homeJournal" id="pfDrop">
+<button id="pfPortrait" type="button" aria-label="Subir una foto de perfil"><span id="pfAvatar"></span><span class="pfCamera"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span></button>
+<div><b id="pfName"></b><span id="pfWhere"></span>
+<div class="pfActions"><button type="button" id="pfUpload" class="lnk">Subir foto</button><button type="button" id="pfAdjust" class="lnk" hidden>Ajustar</button><button type="button" id="pfRemove" class="lnk" hidden>Quitar</button></div></div>
+<input type="file" id="pfFile" accept="image/jpeg,image/png,image/webp" hidden>
+</div>
+<p class="err" id="pfPhotoErr" role="alert" hidden></p>
+<div class="pfFields">
+<div><label class="lbl" for="pfAlias">Alias <span id="pfChars" aria-hidden="true"></span></label><input class="inp" id="pfAlias" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Cómo te verán al jugar" aria-describedby="pfErr"><p class="err" id="pfErr" role="alert" hidden></p></div>
+<div><label class="lbl" for="pfCountry">País <span>(opcional)</span></label><select class="inp sel" id="pfCountry"></select></div>
+</div>
+<div id="pfDesign">
+<div><p class="lbl" id="pfPieceL">Pieza o iniciales</p><div class="pfOptions" id="pfPiece" role="radiogroup" aria-labelledby="pfPieceL"></div></div>
+<div class="pfPalette"><p class="lbl" id="pfColL">Fondo</p><div class="pfOptions" id="pfCol" role="radiogroup" aria-labelledby="pfColL"></div></div>
+</div>
+<p class="pfPriv"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span id="pfPrivacy"></span></p>
+</div>
+<div id="pfCrop" hidden>
+<div class="cropFrame"><canvas id="pfCanvas" width="384" height="384" tabindex="0" aria-label="Recorte de la foto" aria-describedby="cropGuide"></canvas></div>
+<div class="cropTools">
+<p id="cropGuide" class="small">Arrastra la foto o usa las flechas para encuadrarla.</p>
+<label class="lbl" for="pfZoom">Zoom <output id="pfZoomVal" for="pfZoom"></output></label>
+<input id="pfZoom" type="range" min="100" max="400" step="1" value="100">
+<button id="pfCenter" type="button" class="lnk"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Restablecer</button>
+</div>
+</div>
+</div>
+<div class="mact" id="pfActions"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" id="pfSave" type="button">Crear perfil</button></div>
+<div class="mact" id="pfCropActions" hidden><button class="btn" id="pfBack" type="button">Volver</button><button class="btn pri" id="pfUse" type="button">Usar foto</button></div>
+</div></div>
+
+<div class="modal" id="mMore" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mMoreT">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mMoreT">Más</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody menuList">
+<a href="/analizar/" data-route="analizar" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Analizar</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
+<a href="/clasificacion/" data-route="clasificacion" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Clasificación</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
+<a href="/progreso/" data-route="progreso" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-stats"/></svg><span>Progreso</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
+<button type="button" class="mItem" id="bMoreSet"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span>Ajustes</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button type="button" class="mItem" id="bMoreTheme"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span id="bMoreThemeL">Apariencia</span><span class="mVal" id="bMoreThemeV"></span></button>
+</div>
+</div></div>
+
+<div class="modal" id="mGame" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mGameT">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mGameT">Partida en curso</h2><span id="myTime" role="timer" aria-label="Tu reloj" hidden></span><button class="iconBtn mClose" type="button" data-close aria-label="Volver al tablero"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody" id="gameSheet"></div>
+</div></div>
+
+<div class="modal" id="mOpts" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mOptsT">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mOptsT">Opciones de la partida</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody menuList" id="optsList">
+<button type="button" class="mItem" id="oHome"><svg class="i" aria-hidden="true"><use href="#i-exit"/></svg><span>Salir al inicio</span><span class="mVal" id="oHomeV">La partida queda guardada</span></button>
+<button type="button" class="mItem" id="oNew" hidden><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span id="oNewL">Nueva partida</span></button>
+<button type="button" class="mItem" id="oAgain" hidden><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span id="oAgainL">Revancha</span></button>
+<button type="button" class="mItem" id="oThreat"><svg class="i" aria-hidden="true"><use href="#i-threat"/></svg><span>Ver la amenaza</span></button>
+<button type="button" class="mItem" id="oUndo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span id="oUndoL">Deshacer jugada</span></button>
+<button type="button" class="mItem" id="oFlip"><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg><span>Girar tablero</span></button>
+<button type="button" class="mItem" id="oSet"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span>Ajustes del tablero</span></button>
+<button type="button" class="mItem" id="oDraw"><svg class="i" aria-hidden="true"><use href="#i-half"/></svg><span id="oDrawL">Ofrecer tablas</span></button>
+<button type="button" class="mItem warnI" id="oResign"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span id="oResignL">Rendirse</span></button>
+</div>
+</div></div>
+
+<div class="modal" id="mKeys" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mKeysT">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mKeysT">Atajos de teclado</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody"><dl class="keysL"><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Jugada anterior o siguiente</dd><dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>Ir al principio o a la última jugada</dd><dt><kbd>F</kbd></dt><dd>Girar el tablero</dd><dt><kbd>Esc</kbd></dt><dd>Cancelar la selección o cerrar una ventana</dd><dt><kbd>?</kbd></dt><dd>Mostrar estos atajos</dd><dt>En el tablero</dt><dd>Flechas para recorrer las casillas, Enter o Espacio para elegir y mover</dd></dl></div>
+<div class="mact"><button class="btn pri" type="button" data-close>Entendido</button></div>
+</div></div>
+
+<div class="modal" id="mFaq" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mFaqT">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mFaqT">Preguntas frecuentes</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody"><div class="faqList">
+<details name="faq"><summary>¿JaqueChess es gratis?</summary><p>Sí. Jugar, aprender, los ejercicios y el análisis con Stockfish son gratis y sin límites. No hace falta tarjeta ni registro.</p></details>
+<details name="faq"><summary>¿Tengo que crear una cuenta para jugar?</summary><p>No. Puedes jugar al momento y tus partidas se guardan en tu navegador. Si quieres, creas un perfil con tu nombre y tu país.</p></details>
+<details name="faq"><summary>¿Puedo jugar ajedrez online contra otras personas?</summary><p>Sí. En «Jugar en línea» buscas un rival, y en «Jugar con un amigo» compartes un enlace para jugar juntos.</p></details>
+<details name="faq"><summary>¿Cómo analizo una partida de ajedrez?</summary><p>Abre «Analizar», pega la partida en formato PGN y pulsa «Analizar». Stockfish revisa cada jugada en tu propio dispositivo y te muestra la nota, la precisión y los momentos clave.</p></details>
+<details name="faq"><summary>¿Funciona en el celular?</summary><p>Sí. Funciona en el navegador de cualquier celular, tableta o computadora, y se puede instalar como app.</p></details>
+<details name="faq"><summary>¿Qué variantes de ajedrez hay?</summary><p>Además del ajedrez clásico, puedes jugar Chess960, Rey de la colina, Tres jaques, Carrera de reyes, Horda, Antiajedrez, Atómico y Crazyhouse.</p></details>
+</div></div>
+</div></div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="sr-only" id="live" aria-live="polite"></div>
+<!--SCRIPTS-->
+</body>
+</html>

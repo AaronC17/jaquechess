@@ -1,0 +1,155 @@
+/* Nogal y arce. Las dos muestras son imágenes locales de tamaño fijo:
+   la veta de la chapa y la fibra más corta de las piezas torneadas. */
+:is(#frame[data-material=madera], #homeBoard[data-material=madera], #anaBoard[data-material=madera], .homeJournal, .thO[data-v=madera], .lessonBoard, .pzc .mini) {
+  /* El ruido y el desplazamiento se calculan una vez en generar_madera.py. */
+  --veta: url(texturas/veta.webp);
+}
+
+/* Marco a inglete. El canto y el filete interior quedan fuera de las
+   casillas, incluso con el marco estrecho de coordenadas desactivadas. */
+#frame[data-material=madera]:not(.flat), :is(#homeBoard,#anaBoard)[data-material=madera] {
+  background: linear-gradient(150deg, #ffcf9429, transparent 47%, #18080352),
+              var(--veta) center var(--fr);
+  background-blend-mode: normal, overlay;
+  box-shadow: 0 2px #2c180f, 0 4px 5px -2px #1308006b, 0 20px 38px -19px #11080099;
+}
+#frame[data-material=madera]:not(.flat)::before,
+#frame[data-material=madera]:not(.flat)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+#frame[data-material=madera]:not(.flat)::before {
+  transform: rotate(90deg);
+  clip-path: polygon(0 0, 100% 0, 0 100%, 100% 100%);
+  background: linear-gradient(60deg, #ffc07d21, transparent 46%, #1c0a0461),
+              var(--veta) 30% 75% var(--fr);
+  background-blend-mode: normal, overlay;
+}
+#frame[data-material=madera]:not(.flat)::after {
+  box-shadow: inset 0 0 0 1px #1e0d077a, inset 1px 2px 1px #ffdd9e66,
+              inset -1px -2px 2px #170801a3, inset 0 0 0 3px #e8bb7726;
+}
+#frame[data-material=madera]:not(.flat) .board {
+  box-shadow: 0 0 0 1px #251107, 0 0 0 2px #e5b47088, 0 0 0 3px #2c140b80;
+}
+#frame[data-material=madera] .coords span { text-shadow: 0 1px 1px #230d0499; }
+#frame[data-material=madera] .coords.in .cl { color: #63381f; text-shadow: 0 1px #fff5; }
+#frame[data-material=madera] .coords.in .cd {
+  color: #fffdf7;
+  text-shadow: 0 1px 1px #270e02db, 0 0 2px #270e0299;
+}
+
+/* Distintos cortes de la misma chapa. Los desplazamientos son de la
+   cuadrícula física: las vetas se quedan quietas al mover o girar. */
+#frame[data-material=madera] .sqrow:nth-child(2n) { --fila: 39%; }
+#frame[data-material=madera] .sqrow:nth-child(4n+3) { --fila: 64%; }
+#frame[data-material=madera] .sqrow:nth-child(4n) { --fila: 18%; }
+#frame[data-material=madera] .sqrow:nth-child(n+5) { --salto: 26%; }
+#frame[data-material=madera] .sq:nth-child(2n) { --corte: 46%; }
+#frame[data-material=madera] .sq:nth-child(4n+3) { --corte: 68%; }
+#frame[data-material=madera] .sq:nth-child(4n) { --corte: 21%; }
+#frame[data-material=madera] .sq:nth-child(n+5) { --avance: 25%; }
+#frame[data-material=madera] .sq:not(.chk) {
+  background-image: var(--veta);
+  background-position: calc(var(--corte, 0%) + var(--avance, 0%))
+                       calc(var(--fila, 0%) + var(--salto, 0%) + var(--corte, 0%) * .12);
+  background-blend-mode: overlay;
+}
+#frame[data-material=madera] .sq.l:not(.chk) {
+  background-size: 246px 182px;
+  background-blend-mode: soft-light;
+}
+
+/* Una sola luz rasante entre el damero y las piezas. */
+#frame[data-material=madera] .board::after {
+  opacity: 1;
+  mix-blend-mode: normal;
+  background: radial-gradient(ellipse 86% 76% at 23% 9%, #fff4d820, transparent 80%),
+              linear-gradient(150deg, transparent 52%, #3c170613);
+  box-shadow: inset 0 0 0 1px #34160066, inset 1px 2px 5px #270f0040,
+              inset 0 0 calc(var(--sq) * .54) #4a210818;
+}
+#frame[data-material=madera].flat .board::after { box-shadow: inset 0 0 10px #3c170614; }
+#frame[data-material=madera] .sq.d .dot { background-color: #1c190d77; }
+#frame[data-material=madera] .sq.d .ring { border-color: #1c190d77; }
+
+/* Los gradientes están en las definiciones SVG compartidas del documento. */
+:root[data-material=madera] #pieceIvory stop:first-child { stop-color: #fffef7; }
+:root[data-material=madera] #pieceIvory stop:last-child { stop-color: #efd8b6; }
+:root[data-material=madera] #pieceEbony stop:first-child { stop-color: #493c35; }
+:root[data-material=madera] #pieceEbony stop:last-child { stop-color: #191312; }
+
+/* Luz de canto y detalles de las tallas originales de piezas.svg. */
+#frame[data-material=madera] .board .pc.w {
+  color: #392318;
+  --piece-detail: #89613e;
+  --pz-rs: #83481828;
+  --pz-rl: #ffffff99;
+  --pz-ms: #78421c3b;
+  --pz-hl: #fffef9;
+}
+#frame[data-material=madera] .board .pc.k {
+  color: #100d0c;
+  --piece-detail: #e2c399;
+  --pz-rs: #08030238;
+  --pz-rl: #ffdfb525;
+  --pz-ms: #08040252;
+  --pz-hl: #0d0706a6;
+  --pz-gl: #fff0ce;
+}
+#frame[data-material=madera] .pcs .pc {
+  background: radial-gradient(ellipse 33% 7% at 52% 82%, #210c03a6, #2e120759 54%, transparent);
+}
+#frame[data-material=madera] .board .pieceArt {
+  filter: drop-shadow(calc(var(--sq) * .018) calc(var(--sq) * .035) calc(var(--sq) * .026) #1b0c0378);
+}
+#frame[data-material=madera] #ghost .pieceArt {
+  filter: drop-shadow(calc(var(--sq) * .05) calc(var(--sq) * .09) calc(var(--sq) * .06) #1b0c0378);
+}
+
+/* El recorte usa las mismas siluetas que los biseles, en unidades de
+   48 × 48. La escala --pz/48 respeta el ajuste a píxel físico del SVG. */
+@supports (transform: scale(tan(atan2(48px, 48px)))) and selector(:has(use)) {
+  #frame[data-material=madera] .board .pc:has(use[href="#pieza-1"]) { --talla: url(#pzc-1); }
+  #frame[data-material=madera] .board .pc:has(use[href="#pieza-2"]) { --talla: url(#pzc-2); }
+  #frame[data-material=madera] .board .pc:has(use[href="#pieza-3"]) { --talla: url(#pzc-3); }
+  #frame[data-material=madera] .board .pc:has(use[href="#pieza-4"]) { --talla: url(#pzc-4); }
+  #frame[data-material=madera] .board .pc:has(use[href="#pieza-5"]) { --talla: url(#pzc-5); }
+  #frame[data-material=madera] .board .pc:has(use[href="#pieza-6"]) { --talla: url(#pzc-6); }
+  #frame[data-material=madera] .board .pc::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    width: 48px;
+    height: 48px;
+    left: calc(50% - 24px);
+    top: calc(50% - 24px);
+    transform: scale(tan(atan2(var(--pz, 48px), 48px)));
+    clip-path: var(--talla, inset(50%));
+    background: linear-gradient(102deg, transparent 22%, #fff4d622 36%, transparent 49%, #3710000d 68%, transparent 79%),
+                url(texturas/fibra.webp);
+  }
+}
+
+/* Exhibición, diagramas y tablero de práctica. */
+.lessonBoard { background-image: linear-gradient(140deg, #ffd5942e, #28110c52), var(--veta); background-size: cover; background-blend-mode: normal, overlay; }
+:is(#homeBoard,#anaBoard)[data-material=madera] i,
+:root[data-material=madera] :is(.lessonBoard button, .pzc .mini i) {
+  background-image: var(--veta);
+  background-size: 246px 182px;
+  background-blend-mode: soft-light;
+}
+:root[data-material=madera] :is(#homeBoard i, #anaBoard i, .lessonBoard button, .pzc .mini i) {
+  &.d { background-blend-mode: overlay; }
+  &:nth-child(3n) { background-position: 31% 72%; }
+  &:nth-child(5n) { background-position: 57% 15%; }
+  &:nth-child(7n) { background-position: 19% 44%; }
+}
+.thO[data-v=madera] .sw {
+  background: var(--veta) center,
+              repeating-conic-gradient(var(--a) 0 25%, var(--b) 0 50%) 0 0 / 50% 50%;
+  background-blend-mode: soft-light;
+}

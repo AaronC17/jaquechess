@@ -1,0 +1,57 @@
+<!-- Calificaciones de JaqueChess: insignias tipo chapa, cara plana de color con canto del mismo tono
+     y signo blanco con sombra del mismo color. La brillante es morada con rayos que giran despacio. -->
+<mask id="nt-corte" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"/><path d="M19.8 23.6l5.4 5.6 12-12.4" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></mask>
+<clipPath id="nt-cara"><circle cx="24" cy="22.9" r="21.2"/></clipPath>
+<radialGradient id="nt-luz" cx="24" cy="6" r="22" gradientUnits="userSpaceOnUse" gradientTransform="translate(24 6) scale(1 .6) translate(-24 -6)"><stop stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="nt-centro" cx="24" cy="22.9" r="21.2" gradientUnits="userSpaceOnUse"><stop stop-color="#4c1599" stop-opacity=".55"/><stop offset=".45" stop-color="#7a35d8" stop-opacity=".16"/><stop offset="1" stop-color="#c88cff" stop-opacity="0"/></radialGradient>
+<radialGradient id="nt-haz" cx="24" cy="22.9" r="23" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#fff6ff" stop-opacity="0"/><stop offset=".64" stop-color="#f3e2ff" stop-opacity=".4"/><stop offset="1" stop-color="#e7c6ff" stop-opacity=".16"/></radialGradient>
+<linearGradient id="nt-maestra" x2="0" y2="1"><stop stop-color="#a161f2"/><stop offset=".55" stop-color="#8b45ea"/><stop offset="1" stop-color="#7f3cdc"/></linearGradient>
+<linearGradient id="nt-excelente" x2="0" y2="1"><stop stop-color="#44c778"/><stop offset=".55" stop-color="#22b35e"/><stop offset="1" stop-color="#1ea656"/></linearGradient>
+<linearGradient id="nt-muybueno" x2="0" y2="1"><stop stop-color="#39bacd"/><stop offset=".55" stop-color="#13a3b9"/><stop offset="1" stop-color="#1197ac"/></linearGradient>
+<linearGradient id="nt-bueno" x2="0" y2="1"><stop stop-color="#7692ba"/><stop offset=".55" stop-color="#5677a4"/><stop offset="1" stop-color="#4e6e9a"/></linearGradient>
+<linearGradient id="nt-malo" x2="0" y2="1"><stop stop-color="#f79039"/><stop offset=".55" stop-color="#f27a22"/><stop offset="1" stop-color="#e6711d"/></linearGradient>
+<linearGradient id="nt-grave" x2="0" y2="1"><stop stop-color="#eb4f41"/><stop offset=".55" stop-color="#de3326"/><stop offset="1" stop-color="#cf2e22"/></linearGradient>
+<linearGradient id="nt-forzada" x2="0" y2="1"><stop stop-color="#9a928a"/><stop offset=".55" stop-color="#857c74"/><stop offset="1" stop-color="#7b726b"/></linearGradient>
+<symbol id="nota-maestra" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="22.5" fill="#5b1fb3"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-maestra)"/>
+  <g clip-path="url(#nt-cara)"><circle cx="24" cy="22.9" r="21.2" fill="url(#nt-centro)"/><path class="ntRays" d="M24 22.9L21.12 -6.96L26.88 -6.96ZM24 22.9L34.37 -5.25L39.55 -2.76ZM24 22.9L45.55 2.03L49.14 6.53ZM24 22.9L52.47 13.45L53.75 19.06ZM24 22.9L53.75 26.74L52.47 32.35ZM24 22.9L49.14 39.27L45.55 43.77ZM24 22.9L39.55 48.56L34.37 51.05ZM24 22.9L26.88 52.76L21.12 52.76ZM24 22.9L13.63 51.05L8.45 48.56ZM24 22.9L2.45 43.77L-1.14 39.27ZM24 22.9L-4.47 32.35L-5.75 26.74ZM24 22.9L-5.75 19.06L-4.47 13.45ZM24 22.9L-1.14 6.53L2.45 2.03ZM24 22.9L8.45 -2.76L13.63 -5.25Z" fill="url(#nt-haz)"/></g>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-luz)"/>
+  <g transform="translate(24 22.9) scale(.95) translate(-24 -22.9)"><g fill="#3a0f7c" transform="translate(0 1.6)" opacity=".5"><path d="M16.47 26.74H21.55L22.1 11.9H15.92ZM19.01 33.9C20.69 33.9 22.04 32.54 22.04 30.87C22.04 29.19 20.69 27.84 19.01 27.84C17.33 27.84 15.98 29.19 15.98 30.87C15.98 32.54 17.33 33.9 19.01 33.9ZM26.45 26.74H31.53L32.08 11.9H25.9ZM28.99 33.9C30.67 33.9 32.02 32.54 32.02 30.87C32.02 29.19 30.67 27.84 28.99 27.84C27.31 27.84 25.96 29.19 25.96 30.87C25.96 32.54 27.31 33.9 28.99 33.9Z"/></g><g fill="#fff"><path d="M16.47 26.74H21.55L22.1 11.9H15.92ZM19.01 33.9C20.69 33.9 22.04 32.54 22.04 30.87C22.04 29.19 20.69 27.84 19.01 27.84C17.33 27.84 15.98 29.19 15.98 30.87C15.98 32.54 17.33 33.9 19.01 33.9ZM26.45 26.74H31.53L32.08 11.9H25.9ZM28.99 33.9C30.67 33.9 32.02 32.54 32.02 30.87C32.02 29.19 30.67 27.84 28.99 27.84C27.31 27.84 25.96 29.19 25.96 30.87C25.96 32.54 27.31 33.9 28.99 33.9Z"/></g></g>
+</symbol>
+<symbol id="nota-excelente" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="22.5" fill="#14803f"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-excelente)"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-luz)"/>
+  <g fill="#0a4f26" stroke="#0a4f26" stroke-linejoin="round" stroke-width="2.8" transform="translate(0 1.6)" opacity=".5"><path d="M24 11.94L27.36 19.22L35.32 20.16L29.43 25.6L30.99 33.46L24 29.55L17.01 33.46L18.57 25.6L12.68 20.16L20.64 19.22Z"/></g><g fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="2.8"><path d="M24 11.94L27.36 19.22L35.32 20.16L29.43 25.6L30.99 33.46L24 29.55L17.01 33.46L18.57 25.6L12.68 20.16L20.64 19.22Z"/></g>
+</symbol>
+<symbol id="nota-muybueno" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="22.5" fill="#0b7384"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-muybueno)"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-luz)"/>
+  <g mask="url(#nt-corte)"><g stroke="#06464f" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5" transform="translate(0 1.6)" opacity=".5"><path d="M10.8 23.6l5.4 5.6L28.2 16.9"/></g><g stroke="#bff0f7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M10.8 23.6l5.4 5.6L28.2 16.9"/></g></g><g stroke="#06464f" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5" transform="translate(0 1.6)" opacity=".5"><path d="M19.8 23.6l5.4 5.6 12-12.4"/></g><g stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M19.8 23.6l5.4 5.6 12-12.4"/></g>
+</symbol>
+<symbol id="nota-bueno" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="22.5" fill="#37547a"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-bueno)"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-luz)"/>
+  <g stroke="#1f3149" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.8" transform="translate(0 1.6)" opacity=".5"><path d="M14.2 23.8l6.3 6.3 13-13.2"/></g><g stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.8"><path d="M14.2 23.8l6.3 6.3 13-13.2"/></g>
+</symbol>
+<symbol id="nota-malo" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="22.5" fill="#c0550f"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-malo)"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-luz)"/>
+  <g fill="#7d3307" transform="translate(0 1.6)" opacity=".5"><path d="M20.75 27.56H26.45V26.96C26.45 25.28 28.02 24.28 29.97 23.03C32.11 21.66 33.12 19.67 33.12 17.09C33.12 13.09 29.44 10.25 24.15 10.25C18.58 10.25 14.88 13.72 14.88 18.46H21.08C21.08 16.65 22.27 15.45 24.05 15.45C25.65 15.45 26.75 16.45 26.75 17.89C26.75 19.06 26.03 20.09 24.5 20.84C21.62 22.26 20.75 23.59 20.75 26.59ZM23.7 35.75C25.62 35.75 27.17 34.2 27.17 32.28C27.17 30.36 25.62 28.81 23.7 28.81C21.78 28.81 20.23 30.36 20.23 32.28C20.23 34.2 21.78 35.75 23.7 35.75Z"/></g><g fill="#fff"><path d="M20.75 27.56H26.45V26.96C26.45 25.28 28.02 24.28 29.97 23.03C32.11 21.66 33.12 19.67 33.12 17.09C33.12 13.09 29.44 10.25 24.15 10.25C18.58 10.25 14.88 13.72 14.88 18.46H21.08C21.08 16.65 22.27 15.45 24.05 15.45C25.65 15.45 26.75 16.45 26.75 17.89C26.75 19.06 26.03 20.09 24.5 20.84C21.62 22.26 20.75 23.59 20.75 26.59ZM23.7 35.75C25.62 35.75 27.17 34.2 27.17 32.28C27.17 30.36 25.62 28.81 23.7 28.81C21.78 28.81 20.23 30.36 20.23 32.28C20.23 34.2 21.78 35.75 23.7 35.75Z"/></g>
+</symbol>
+<symbol id="nota-grave" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="22.5" fill="#a31d16"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-grave)"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-luz)"/>
+  <g fill="#66110d" transform="translate(0 1.6)" opacity=".5"><path d="M13.27 26.85H18.08V26.34C18.08 24.92 19.4 24.08 21.04 23.02C22.84 21.87 23.7 20.19 23.7 18.02C23.7 14.64 20.59 12.25 16.13 12.25C11.44 12.25 8.32 15.17 8.32 19.17H13.55C13.55 17.65 14.55 16.64 16.05 16.64C17.4 16.64 18.33 17.48 18.33 18.69C18.33 19.67 17.72 20.55 16.43 21.18C14 22.37 13.27 23.5 13.27 26.03ZM15.76 33.75C17.37 33.75 18.68 32.44 18.68 30.83C18.68 29.21 17.37 27.9 15.76 27.9C14.14 27.9 12.83 29.21 12.83 30.83C12.83 32.44 14.14 33.75 15.76 33.75ZM29.25 26.85H34.06V26.34C34.06 24.92 35.38 24.08 37.03 23.02C38.83 21.87 39.68 20.19 39.68 18.02C39.68 14.64 36.58 12.25 32.12 12.25C27.42 12.25 24.3 15.17 24.3 19.17H29.53C29.53 17.65 30.53 16.64 32.03 16.64C33.38 16.64 34.31 17.48 34.31 18.69C34.31 19.67 33.71 20.55 32.41 21.18C29.98 22.37 29.25 23.5 29.25 26.03ZM31.74 33.75C33.36 33.75 34.66 32.44 34.66 30.83C34.66 29.21 33.36 27.9 31.74 27.9C30.12 27.9 28.81 29.21 28.81 30.83C28.81 32.44 30.12 33.75 31.74 33.75Z"/></g><g fill="#fff"><path d="M13.27 26.85H18.08V26.34C18.08 24.92 19.4 24.08 21.04 23.02C22.84 21.87 23.7 20.19 23.7 18.02C23.7 14.64 20.59 12.25 16.13 12.25C11.44 12.25 8.32 15.17 8.32 19.17H13.55C13.55 17.65 14.55 16.64 16.05 16.64C17.4 16.64 18.33 17.48 18.33 18.69C18.33 19.67 17.72 20.55 16.43 21.18C14 22.37 13.27 23.5 13.27 26.03ZM15.76 33.75C17.37 33.75 18.68 32.44 18.68 30.83C18.68 29.21 17.37 27.9 15.76 27.9C14.14 27.9 12.83 29.21 12.83 30.83C12.83 32.44 14.14 33.75 15.76 33.75ZM29.25 26.85H34.06V26.34C34.06 24.92 35.38 24.08 37.03 23.02C38.83 21.87 39.68 20.19 39.68 18.02C39.68 14.64 36.58 12.25 32.12 12.25C27.42 12.25 24.3 15.17 24.3 19.17H29.53C29.53 17.65 30.53 16.64 32.03 16.64C33.38 16.64 34.31 17.48 34.31 18.69C34.31 19.67 33.71 20.55 32.41 21.18C29.98 22.37 29.25 23.5 29.25 26.03ZM31.74 33.75C33.36 33.75 34.66 32.44 34.66 30.83C34.66 29.21 33.36 27.9 31.74 27.9C30.12 27.9 28.81 29.21 28.81 30.83C28.81 32.44 30.12 33.75 31.74 33.75Z"/></g>
+</symbol>
+<symbol id="nota-forzada" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="22.5" fill="#5e564f"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-forzada)"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-luz)"/>
+  <g stroke="#38322e" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.3" transform="translate(0 1.6)" opacity=".5"><path d="M12.4 22.9h20.4M25.4 15.5l7.4 7.4-7.4 7.4"/></g><g stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.3"><path d="M12.4 22.9h20.4M25.4 15.5l7.4 7.4-7.4 7.4"/></g>
+</symbol>

@@ -1,0 +1,18 @@
+Grabación: «chess pieces.wav», de simone_ds (2016).
+https://freesound.org/people/simone_ds/sounds/366065/
+Licencia: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+Nueve golpes distintos de la versión de escucha de alta calidad, convertidos
+a mono con filtro de graves a 85 Hz, nivelados y con fundido de salida.
+PCM de 16 bits, 24 kHz. Los nombres corresponden a su uso en JaqueChess.
+
+Archivo      Desde (s)   Duración (ms)
+peon1.wav      2.573         201
+peon2.wav     14.476         213
+peon3.wav     21.257         195
+pieza1.wav     5.585         220
+pieza2.wav    16.309         224
+pieza3.wav    12.204         229
+jaque.wav      8.120         257
+roce1.wav     18.718         153
+roce2.wav      1.146         202

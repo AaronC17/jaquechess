@@ -1,0 +1,40 @@
+{
+ "sitio": "https://jaquechess.com",
+ "rutas": {
+  "inicio": {
+   "indexar": true,
+   "es": { "slug": "", "nombre": "Inicio" },
+   "en": { "slug": "", "nombre": "Home" }
+  },
+  "jugar": {
+   "indexar": true,
+   "es": { "slug": "jugar", "nombre": "Jugar", "titulo": "Jugar ajedrez gratis contra la computadora | JaqueChess", "descripcion": "Juega al ajedrez gratis contra la computadora en cinco niveles y con 18 rivales, en línea contra otras personas o con un amigo por enlace. Con reloj y ocho variantes." },
+   "en": { "slug": "play", "nombre": "Play", "titulo": "Play Chess Against the Computer for Free | JaqueChess", "descripcion": "Play chess for free against the computer at five levels and with 18 opponents, online against other people or with a friend by link. With clocks and eight variants." }
+  },
+  "ejercicios": {
+   "indexar": true,
+   "es": { "slug": "ejercicios", "nombre": "Ejercicios", "titulo": "Ejercicios de ajedrez: mate en 1 y mate en 2 | JaqueChess", "descripcion": "Resuelve ejercicios de ajedrez gratis: problemas de mate en 1 y mate en 2 para entrenar la táctica en la computadora o en el celular." },
+   "en": { "slug": "puzzles", "nombre": "Puzzles", "titulo": "Chess Puzzles: Mate in 1 and Mate in 2 | JaqueChess", "descripcion": "Solve free chess puzzles: mate in 1 and mate in 2 problems to train your tactics on your computer or phone." }
+  },
+  "aprender": {
+   "indexar": true,
+   "es": { "slug": "aprender", "nombre": "Aprender", "titulo": "Aprender ajedrez: reglas y cómo se mueve cada pieza | JaqueChess", "descripcion": "Aprende a jugar al ajedrez desde cero: las reglas y cómo se mueve cada pieza, con lecciones para practicar en el tablero." },
+   "en": { "slug": "learn", "nombre": "Learn", "titulo": "Learn Chess: Rules and How Each Piece Moves | JaqueChess", "descripcion": "Learn to play chess from scratch: the rules and how each piece moves, with lessons to practice on the board." }
+  },
+  "analizar": {
+   "indexar": true,
+   "es": { "slug": "analizar", "nombre": "Analizar", "titulo": "Analizar partidas de ajedrez con Stockfish | JaqueChess", "descripcion": "Analiza tus partidas de ajedrez gratis con Stockfish: importa una partida en PGN y mira la nota de cada jugada, tus errores y cómo mejorar." },
+   "en": { "slug": "analysis", "nombre": "Analysis", "titulo": "Chess Game Analysis with Stockfish | JaqueChess", "descripcion": "Analyze your chess games for free with Stockfish: import a game in PGN and see the grade of every move, your mistakes and how to improve." }
+  },
+  "clasificacion": {
+   "indexar": false,
+   "es": { "slug": "clasificacion", "nombre": "Clasificación", "titulo": "Clasificación y Elo | JaqueChess", "descripcion": "Tu Elo contra la computadora y la clasificación de ajedrez en línea de JaqueChess." },
+   "en": { "slug": "leaderboard", "nombre": "Leaderboard", "titulo": "Leaderboard and Elo | JaqueChess", "descripcion": "Your Elo against the computer and the JaqueChess online chess leaderboard." }
+  },
+  "progreso": {
+   "indexar": false,
+   "es": { "slug": "progreso", "nombre": "Progreso", "titulo": "Tu progreso | JaqueChess", "descripcion": "Tus estadísticas en JaqueChess: partidas, ejercicios resueltos y racha de días." },
+   "en": { "slug": "progress", "nombre": "Progress", "titulo": "Your Progress | JaqueChess", "descripcion": "Your stats on JaqueChess: games, solved puzzles and daily streak." }
+  }
+ }
+}

@@ -1,0 +1,112 @@
+// Cada comentario acompaña a la posición que deja su jugada. La exhibición
+// y el tablero de análisis comparten la misma secuencia de movimientos.
+function studyLine(title, intro, line) {
+  return { title, moves: line.map(([uci]) => uci), notes: [intro, ...line.map(([, note]) => note)] };
+}
+
+const openings = [
+  studyLine('Apertura italiana', 'Sigue al alfil de f1. En tres jugadas apuntará a una de las casillas más débiles de las negras.', [
+    ['e2e4', 'Al avanzar dos pasos, el peón abre el camino al alfil de f1 y a la dama.'],
+    ['e7e5', 'Los dos peones se bloquean en el centro. ¿Qué pieza blanca puede salir atacando el de e5?'],
+    ['g1f3', 'El caballo ataca e5 y deja libre g1, la casilla a la que irá el rey cuando enroque.'],
+    ['b8c6', 'El caballo de c6 defiende el peón. Las blancas pueden llevar el alfil a c4 o a b5: aquí eligen c4.'],
+    ['f1c4', 'Esta es la italiana. Sigue la diagonal desde c4 hasta f7: solo el rey negro protege ese peón.'],
+    ['f8c5', 'El alfil negro devuelve la amenaza. En f2, las blancas tienen un peón igual de vulnerable.'],
+    ['c2c3', 'El peón de c3 prepara el avance d4. A cambio, le quita al caballo de b1 su salida habitual.'],
+    ['g8f6', 'El caballo ataca e4. Antes de abrir el centro, las blancas deciden proteger ese peón.'],
+    ['d2d3', 'Con d3 queda defendido e4 y se abre la diagonal del alfil de c1. Es la variante tranquila de la italiana.'],
+    ['d7d6', 'El peón de d6 sostiene a la vez al peón de e5 y al alfil de c5.'],
+    ['e1g1', 'En el enroque corto, el rey se refugia en g1 y la torre de h1 pasa a f1.'],
+    ['e8g8', 'Los dos reyes ya están a salvo. ¿Dónde será más útil la torre blanca que acaba de salir?'],
+    ['f1e1', 'La torre se sitúa detrás del peón de e4. Si se abre la columna e, ya estará en posición.'],
+    ['a7a6', 'El peón de a6 prepara …b5, que atacaría al alfil blanco de c4.'],
+    ['c4b3', 'El alfil se retira antes de que lo echen. Desde b3 sigue apuntando a f7.'],
+    ['c5a7', 'El alfil negro también retrocede. Desde a7 conserva la diagonal hacia f2 y evita un ataque con d4.'],
+    ['b1d2', 'Como c3 está ocupada, el caballo sale por d2. Su próximo destino es la casilla que dejó libre la torre.'],
+    ['h7h6', 'El peón de h6 controla g5. Allí ya no se puede instalar con comodidad una pieza blanca.'],
+    ['d2f1', 'El caballo de b1 ha llegado a f1 por d2. Desde aquí puede saltar a g3 y sumarse al ataque.'],
+    ['f8e8', 'Cada torre respalda a su peón de la columna e. ¿Qué pasaría si las blancas rompieran el centro con d4?']
+  ]),
+  studyLine('Gambito de dama', 'Observa cómo las blancas usan un peón lateral para disputar el centro.', [
+    ['d2d4', 'A diferencia de lo que ocurre con e4, el peón sale defendido: la dama lo protege desde d1.'],
+    ['d7d5', 'El peón negro de d5 impide avanzar al de d4. ¿Con qué otro peón pueden atacarlo las blancas?'],
+    ['c2c4', 'El gambito consiste en ofrecer el peón de c4. Si las negras lo aceptan, dejan de controlar e4 con el peón de d5.'],
+    ['e7e6', 'Las negras rechazan el gambito. El peón de e6 sostiene d5, pero deja poco espacio al alfil de c8.'],
+    ['b1c3', 'El caballo suma un segundo ataque sobre d5. El primero viene del peón de c4.'],
+    ['g8f6', 'El caballo negro defiende d5. Fíjate en la diagonal que une la dama de d8 con la casilla g5.'],
+    ['c1g5', 'Si el caballo de f6 se mueve, el alfil podrá tomar la dama negra. Es una clavada relativa.'],
+    ['f8e7', 'El alfil se interpone y rompe la clavada. El caballo puede moverse sin exponer a su dama.'],
+    ['e2e3', 'El peón abre la diagonal al alfil de f1. El de casillas negras ya salió a g5 y no se queda encerrado.'],
+    ['e8g8', 'Con el rey en g8, las negras pueden dedicar sus próximas jugadas al flanco de dama.'],
+    ['g1f3', 'El caballo refuerza d4 y controla e5, una casilla que las negras querrían ocupar con un peón.'],
+    ['b8d7', 'Desde d7, el caballo apoya al de f6. Si hubiera salido por c6, bloquearía el peón de c7.'],
+    ['a1c1', 'La torre ocupa la columna c antes de que se abra. De momento tiene por delante al caballo y al peón.'],
+    ['c7c6', 'Los peones de c6 y e6 forman un triángulo con el de d5. Las negras aún pueden cambiar en c4.'],
+    ['f1d3', 'El alfil apunta a h7, junto al rey negro. Ahora hay un buen motivo para que las negras capturen en c4.'],
+    ['d5c4', 'Al tomar en c4, las negras atacan al alfil de d3. Si quiere recuperar el peón, tendrá que moverse otra vez.'],
+    ['d3c4', 'El alfil recupera el peón y apunta a e6. El cambio ha dejado más espacio en la columna c.'],
+    ['f6d5', 'El caballo se coloca en el centro y despeja la diagonal entre los alfiles de g5 y e7.'],
+    ['g5e7', 'El alfil captura en e7 y ataca a la dama de d8. Las negras pueden responder con la propia dama.'],
+    ['d8e7', 'Tras los cambios, mira d5: el caballo negro está protegido por dos peones, pero el alfil de c4 y el caballo de c3 lo atacan.']
+  ]),
+  studyLine('Defensa siciliana', 'Las negras van a disputar el centro sin imitar la primera jugada de las blancas.', [
+    ['e2e4', 'El peón blanco controla d5 y f5. Si las blancas también juegan d4, ocuparán el centro con dos peones.'],
+    ['c7c5', 'La siciliana empieza con …c5. Las negras controlan d4 desde un costado y reservan el peón de e7.'],
+    ['g1f3', 'El caballo de f3 ya puede recuperar en d4 si las negras cambian peones allí.'],
+    ['d7d6', 'El peón de d6 controla e5. Así, cuando el caballo negro salga a f6, será más difícil echarlo con e5.'],
+    ['d2d4', 'Las blancas abren el centro. El peón de d4 se ofrece al de c5, pero el caballo de f3 está listo para responder.'],
+    ['c5d4', 'Las negras cambian un peón lateral por uno central. La columna c queda sin peón negro, una vía para sus torres.'],
+    ['f3d4', 'El caballo recupera el peón. Desde d4 controla ocho casillas, entre ellas b5 y e6.'],
+    ['g8f6', 'El caballo negro ataca e4. ¿Cómo pueden las blancas defender el peón y sacar otra pieza a la vez?'],
+    ['b1c3', 'Desde c3, el caballo protege e4 y también controla d5.'],
+    ['a7a6', 'Esta es la variante Najdorf. El peón de a6 controla b5 y prepara el avance del peón de b7.'],
+    ['c1e3', 'El alfil refuerza al caballo de d4 y deja libre c1 para un posible enroque largo.'],
+    ['e7e5', 'El avance ataca al caballo de d4. El precio: ya ningún peón negro puede defender d5.'],
+    ['d4b3', 'El caballo se retira a b3 y despeja la diagonal del alfil de e3 hacia el flanco de dama.'],
+    ['c8e6', 'El alfil negro vigila d5, la casilla que el avance …e5 dejó sin defensa de peones.'],
+    ['f2f3', 'El peón de f3 defiende e4 y controla g4 para que el caballo negro no ataque allí al alfil de e3.'],
+    ['b8d7', 'El caballo sale sin tapar la columna c. Desde d7 puede saltar a c5 y atacar al caballo de b3.'],
+    ['d1d2', 'La dama despeja d1. Entre el rey blanco y la torre de a1 ya no queda ninguna pieza.'],
+    ['b7b5', 'Las negras ganan espacio con …b5. El peón de a6 sostiene el avance que prepararon hace cuatro jugadas.'],
+    ['e1c1', 'El rey blanco se instala en c1 y la torre ocupa d1. Ahora los peones de a6 y b5 están en el flanco de su rey.'],
+    ['f8e7', 'Las negras ya pueden enrocar en corto. Si lo hacen, cada bando podrá avanzar peones contra el rey rival sin descubrir al suyo.']
+  ]),
+  studyLine('Apertura española', 'Las blancas van a presionar un peón por una vía indirecta: atacando a su defensor.', [
+    ['e2e4', 'Se abre la diagonal del alfil de f1. En esta apertura recorrerá cuatro casillas de una vez.'],
+    ['e7e5', 'El peón negro ocupa el centro, pero todavía no lo defiende ninguna pieza.'],
+    ['g1f3', 'El caballo de f3 ataca e5. ¿Qué caballo negro puede salir a defenderlo?'],
+    ['b8c6', 'El caballo de c6 defiende e5. Ahora el alfil blanco tiene un objetivo en el flanco de dama.'],
+    ['f1b5', 'El alfil ataca al defensor de e5. A diferencia de la italiana, la presión se dirige al caballo, no a f7.'],
+    ['a7a6', '¿Y si las blancas juegan Axc6? Tras …dxc6 y Cxe5, la dama negra puede ir a d4 y atacar a la vez el caballo y el peón de e4.'],
+    ['b5a4', 'El alfil conserva la presión desde a4. Las negras necesitarían avanzar otro peón para echarlo de esa diagonal.'],
+    ['g8f6', 'El caballo de f6 ataca e4. Las blancas pueden enrocar antes de defender el peón.'],
+    ['e1g1', 'El rey queda a salvo. Si el caballo captura en e4, la torre de f1 puede ir a e1 y atacarlo.'],
+    ['f8e7', 'Las negras prefieren preparar el enroque antes de entrar en complicaciones en el centro.'],
+    ['f1e1', 'La torre protege e4. Como el peón blanco ya no está suelto, ahora sí importa la amenaza contra e5.'],
+    ['b7b5', 'El peón de b5 ataca al alfil. ¿A qué casilla puede retirarse para mirar hacia el rey negro?'],
+    ['a4b3', 'Desde b3, el alfil apunta a f7. Ha cambiado de objetivo sin dejar de participar en el ataque.'],
+    ['d7d6', 'El peón de d6 protege e5. El caballo de c6 ya no es su único defensor.'],
+    ['c2c3', 'Con una sola jugada, las blancas apoyan el avance d4 y dejan c2 libre para el alfil.'],
+    ['e8g8', 'Ambos reyes han enrocado. Antes de avanzar en el centro, las blancas pueden quitarle una casilla al alfil de c8.'],
+    ['h2h3', 'El peón controla g4. Allí el alfil negro podría clavar al caballo de f3 contra la dama.'],
+    ['c6a5', 'El caballo ataca al alfil de b3. ¿Recuerdas qué casilla le reservaron las blancas al jugar c3?'],
+    ['b3c2', 'El alfil se refugia en c2, desde donde defiende e4 y apunta hacia h7 por detrás de su propio peón.'],
+    ['c7c5', 'El peón de c5 controla d4. Las blancas han preparado ese avance con c3 y ahora pueden disputar el centro.']
+  ])
+];
+
+const legalExample = studyLine('Mate de Légal', 'Sigue a los dos caballos blancos. Para dar este mate, las blancas llegarán a entregar la dama.', [
+  ['e2e4', 'El peón de e4 abre paso al alfil de f1. Su objetivo está en f7.'],
+  ['e7e5', 'Las negras ocupan el centro. El peón de e5 será el cebo de la combinación.'],
+  ['g1f3', 'El caballo ya ataca e5. Por ahora, la dama blanca lo protege desde d1.'],
+  ['d7d6', 'El peón de d6 defiende e5 y abre la diagonal del alfil de c8.'],
+  ['f1c4', 'Desde c4, el alfil apunta a f7, un peón que solo defiende el rey.'],
+  ['c8g4', 'El caballo de f3 parece atado a la defensa de la dama. Si se mueve, el alfil negro podrá capturarla.'],
+  ['b1c3', 'El segundo caballo se acerca al centro. Fíjate en d5, una de las casillas que controla.'],
+  ['g7g6', 'Las negras preparan la salida del alfil de f8. ¿Qué pasaría si el caballo de f3 ignorara la clavada?'],
+  ['f3e5', 'El caballo captura en e5 y deja la dama al alcance del alfil. ¿Qué ocurre si las negras aceptan el regalo?'],
+  ['g4d1', 'Las blancas podrían tomar el alfil con el rey, pero tienen algo mejor. ¿Qué casilla atacan a la vez el caballo de e5 y el alfil de c4?'],
+  ['c4f7', '¡Jaque! El rey no puede capturar al alfil porque lo defiende el caballo. Solo queda e7.'],
+  ['e8e7', 'El rey está en e7. Busca un jaque con el caballo de c3 que cierre también la salida por f6.'],
+  ['c3d5', 'Jaque mate. El caballo de d5 da jaque y cubre f6. El otro caballo y el alfil cierran las demás salidas libres.']
+]);

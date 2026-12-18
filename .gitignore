@@ -1,0 +1,18 @@
+# Datos locales de jugadores, partidas y avatares; no publicar.
+/datos/
+
+# Configuración de herramientas y despliegues locales.
+/.claude/
+/.vercel/
+
+# Secretos y archivos temporales.
+.env
+.env.*
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+/prueba.html
+/prueba-en.html
+.DS_Store
+Thumbs.db

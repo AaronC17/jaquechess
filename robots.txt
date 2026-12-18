@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /codigo-fuente/
+Disallow: /datos/
+
+Sitemap: https://jaquechess.com/sitemap.xml

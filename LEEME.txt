@@ -1,0 +1,54 @@
+﻿JAQUECHESS · AJEDREZ QUE TE EXPLICA CADA JUGADA — CÓMO ABRIRLA
+
+1. Haz doble clic en «Iniciar ajedrez.bat».
+2. La primera vez descarga Stockfish 19 (unos 2 MB) en la carpeta «stockfish». Si no hay internet, la app usa su motor propio.
+3. Se abre una ventana negra (el servidor) y, a los dos segundos, tu navegador en http://localhost:8080/
+4. Deja la ventana negra abierta mientras juegas. Para apagar el servidor, ciérrala.
+
+Para jugar sin servidor, abre «index.html» directamente. El tablero, los retratos, los ejercicios y los estudios están incluidos en el archivo. Si ya tienes partidas guardadas en http://localhost:8080/, usa «Iniciar ajedrez.bat» para acceder a ellas.
+
+QUÉ HAY EN JAQUECHESS
+
+- Inicio: pulsa «Contra la computadora» para preparar la partida o «Continuar partida» para volver a la que dejaste pendiente. Pulsa el nombre de la apertura bajo el tablero para explorar sus jugadas y comentarios. La exhibición es silenciosa.
+- Jugar: elige la dificultad de la computadora (de Principiante a Maestro), el ritmo, el color y las ayudas. Pulsa «Jugar» para empezar. La variante elegida se aplica a una partida; la siguiente empieza en Estándar. También puedes jugar en línea o con un amigo.
+- Al dejar el tablero o cambiar de pestaña, se pausa una partida normal contra la computadora. Puedes resolver ejercicios o estudiar una partida y después volver desde Inicio. En las partidas con Elo y en línea el reloj sigue en marcha.
+- Aprender: prueba cómo se mueven las seis piezas y descubre el mate de Légal. Ejercicios incluye 16 mates en una o dos jugadas.
+- Analizar: elige una partida por su posición final. Usa las flechas o arrastra la barra y pulsa «Revisar partida» para abrir el análisis en esa jugada. Desde tres partidas puedes buscar por rival, nivel o apertura y filtrar por resultado.
+- En «Importar partida» puedes pegar un PGN o abrir un archivo. Si hay varias partidas en el historial, pulsa «Importar PGN». En «Practica tus errores» puedes ensayar otra jugada y volver al análisis original.
+- Clasificación: completa una partida de nivelación con al menos ocho jugadas tuyas para obtener tu Elo. Ordena la lista por Elo, busca tu puesto o elige entre 18 rivales. Antes de jugar verás cuántos puntos puedes ganar o perder.
+- Pulsa tu avatar para crear o editar el perfil. Elige una pieza o tus iniciales y un fondo, o pulsa «Subir foto» (JPG, PNG o WebP, hasta 12 MB). Ajusta el zoom, arrastra la imagen, pulsa «Usar foto» y guarda el perfil.
+- En Progreso puedes filtrar resultados por nivel o modalidad, revisar partidas, consultar la actividad semanal y continuar los ejercicios.
+- En el celular, toca una pieza y su destino o arrástrala. En horizontal el tablero queda a la izquierda y los controles a la derecha.
+- Toca una jugada o usa «Atrás» y «Adelante» para recorrer la partida. «Volver» te lleva a la posición actual. Toca el comentario o «Partida» para ver la explicación completa, la lista de jugadas y el análisis. Si juegas con reloj, sigue corriendo mientras consultas las jugadas.
+- En «Opciones» puedes girar el tablero, cambiar los ajustes o salir al inicio. En partidas normales contra la computadora también puedes deshacer una jugada.
+- En Ajustes puedes cambiar el tablero, desactivar las animaciones y regular el volumen. Al soltar el control oirás una pieza de muestra si tienes los sonidos activados.
+- Cuando termine una partida, pulsa el resultado en el panel de juego para volver a ver el resumen.
+
+ABRIRLA EN EL CELULAR O EN LA TABLETA
+
+1. Conecta el celular a la misma red wifi que el computador.
+2. Con «Iniciar ajedrez.bat» abierto, mira la ventana negra: muestra una dirección como http://192.168.1.20:8080
+3. Escribe esa dirección en el navegador del celular. Para tenerla a mano, usa «Añadir a la pantalla de inicio» del navegador.
+4. La primera vez, Windows puede preguntar si permites que Node.js use la red: acepta en «Redes privadas».
+Cada aparato guarda su propio progreso (estadísticas, historial y perfil).
+
+JUGAR EN LÍNEA CONTRA PERSONAS
+
+Necesita Node.js (gratis, versión LTS: https://nodejs.org). Con Node.js, el lanzador arranca servidor.js, que empareja a las personas que buscan el mismo ritmo y la misma variante, valida cada jugada, lleva los relojes y guarda el Elo. Sin Node.js, el lanzador usa Python o PowerShell: puedes jugar contra la computadora, pero no en línea.
+
+- En tu red (wifi de casa, club o escuela): abre en cada aparato la dirección que muestra la ventana negra (ver arriba).
+- Dos personas en el mismo computador: abre la dirección en dos navegadores distintos (por ejemplo Chrome y Edge, o una ventana de incógnito). Cada navegador cuenta como un jugador.
+- Con un amigo: en Jugar, elige «Amigo» y pulsa «Crear enlace». Envíale el enlace; la partida empieza cuando lo abra.
+- Por internet, con cualquier persona: publica esta carpeta en un servicio que ejecute Node.js (Render, Railway, Fly.io o un VPS) con el comando «node servidor.js». El servidor usa la variable PORT si el servicio la define. No necesita instalar nada más.
+- El Elo de cada ritmo (bala, relámpago, rápida y clásica) y de cada variante se guarda en la carpeta «datos». Las partidas terminadas quedan en datos/partidas.jsonl.
+- Al conectarte se comparte tu avatar en las partidas y la clasificación. De una foto solo se envía el recorte de 192 × 192 píxeles. Para retirarlo, pulsa «Quitar» y guarda el perfil.
+- En Clasificación → En línea puedes consultar la tabla de ajedrez estándar por ritmo. Si se corta la conexión, vuelve a abrir la misma dirección en el mismo navegador. El servidor puede recuperar la partida en curso o su resultado hasta dos minutos después del final.
+- Cada navegador tiene un identificador propio, sin contraseña. Antes de abrir el servidor al público conviene añadir cuentas con inicio de sesión y una base de datos.
+
+Tu progreso contra la computadora (estadísticas, historial, perfil) se guarda en el navegador, por dirección: http://localhost:8080 guarda el suyo.
+
+Si el puerto 8080 está ocupado, abre «Iniciar ajedrez.bat» con el Bloc de notas y cambia PORT=8080 por otro número, por ejemplo 8090.
+
+Stockfish es software libre con licencia GPLv3 (código fuente: https://github.com/official-stockfish/Stockfish y https://github.com/nmrugg/stockfish.js). Si publicas la web con Stockfish incluido, debes respetar esa licencia. Las fuentes Inter, Space Grotesk y Lora tienen licencia SIL Open Font License (codigo-fuente/fuentes).
+
+El entrenador local explica las jugadas con el análisis del motor. Las explicaciones y la evaluación están disponibles en Estándar y Chess960. En los retos con Elo y en línea, el análisis se muestra al terminar.

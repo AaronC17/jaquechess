@@ -1,0 +1,265 @@
+<!-- Club JaqueChess. Retratos a 96 unidades; comparten tintas y rasgos, no mapas de bits. -->
+<linearGradient id="rv-luz" x1="0" y1="0" x2=".8" y2="1">
+  <stop stop-color="#fff5ce" stop-opacity=".35"/><stop offset=".5" stop-color="#ffebba" stop-opacity=".04"/><stop offset="1" stop-color="#271629" stop-opacity=".24"/>
+</linearGradient>
+<g id="rv-fondo">
+  <path fill="var(--fondo)" d="M0 0h96v96H0z"/>
+  <path fill="url(#rv-luz)" d="M0 0h96v96H0z"/>
+</g>
+<g id="rv-busto">
+  <path fill="var(--ropa)" d="M-4 98Q1 84 16 80L36 73H60L84 82Q94 85 100 98Z"/>
+  <path fill="#201624" opacity=".35" d="M-2 98Q5 81 35 75L63 98Z"/>
+  <path fill="var(--piel)" d="M35 60H60L62 77Q58 85 49 89Q37 85 30 77L34 73Z"/>
+  <path fill="#712536" opacity=".45" d="M35 59H60L61 75Q50 82 40 80L49 89Q36 84 30 77L34 73Z"/>
+  <path fill="#fff9dc" opacity=".35" d="M69 80L84 84L91 90L76 85Z"/>
+</g>
+<g id="rv-cuello">
+  <path fill="var(--ropa)" d="M29 73Q42 80 64 74L65 90L31 94Z"/>
+  <path fill="#231725" opacity=".4" d="M29 73Q36 80 60 78L37 82L55 87Q36 87 30 83Z"/>
+</g>
+<g id="rv-solapa">
+  <path fill="#fff0ce" d="M32 70L48 88L60 72L66 77L62 92L55 87L51 97H45L39 86L33 91L26 77Z"/>
+  <path fill="#171624" opacity=".5" d="M32 70L38 82L48 88ZM60 72L56 82L48 88ZM24 78L33 91L39 86L32 97L19 88Z"/>
+</g>
+<g id="rv-cara">
+  <path fill="var(--piel)" d="M26 35Q27 14 51 14Q73 13 74 37L73 49L74 54Q73 64 62 73Q56 79 48 75Q32 69 28 57C18 58 14 38 24 42L27 44Z"/>
+  <path fill="#8a2834" opacity=".32" d="M27 43L26 27L42 17L62 19Q34 23 34 44L30 49L39 51L33 56Q38 70 57 76Q51 79 41 72Q32 66 28 57C18 58 14 38 24 42L27 44Z"/>
+  <path fill="#873130" d="M22 46Q26 45 26 52L23 50ZM52 45L50 56L56 59L60 55L55 56Z" opacity=".56"/>
+  <path fill="#fff0bc" opacity=".46" d="M55 44L59 54H55ZM61 51L72 48L65 53ZM40 31L58 23L65 27Z"/>
+  <path fill="#b13638" opacity=".18" d="M33 54Q40 49 47 54Q44 59 34 58ZM63 55L73 52L71 58L64 58Z"/>
+</g>
+<g id="rv-mandibula">
+  <path fill="var(--piel)" d="M23 29Q26 11 52 12Q73 12 75 31L74 49L72 64L63 76Q59 80 48 77L30 65L27 56C17 57 13 37 23 41L26 43Z"/>
+  <path fill="#732337" opacity=".32" d="M24 41L24 27L45 14Q33 27 36 43L31 49L43 53L35 55Q38 71 62 76Q60 80 48 77L30 65L27 56C17 57 13 37 23 41Z"/>
+  <path fill="#7c3031" opacity=".69" d="M20 44Q25 44 25 51L22 48ZM52 44L49 57L57 60L62 55L56 56Z"/>
+  <path fill="#fff0bd" opacity=".38" d="M55 44L60 54L55 55ZM61 51L73 47L66 53ZM44 29L64 20L69 28Z"/>
+</g>
+<g id="rv-ojos">
+  <path fill="#fff5dc" d="M32 45Q38 37 47 44Q43 51 32 45ZM60 44Q64 38 71 42Q68 49 60 44Z"/>
+  <g fill="#251b23">
+    <ellipse cx="40" cy="44.2" rx="3.7" ry="3.9"/><ellipse cx="65" cy="43" rx="3.3" ry="3.6"/>
+    <path d="M29 40L34 41Q42 36 48 45Q39 39 33 46ZM59 45Q62 37 69 40L73 38L70 43Q64 40 59 45Z"/>
+  </g>
+  <path fill="#fff" d="M41 42h2v2h-2ZM66 41h2v2h-2Z"/>
+</g>
+<g id="rv-cejas">
+  <path fill="#39202a" d="M29 37Q36 30 48 36L47 38Q36 34 29 37ZM59 36Q68 29 73 34Q68 32 60 38Z"/>
+</g>
+<g id="rv-mirada">
+  <path fill="#fff6de" d="M33 44Q40 40 47 45Q40 49 33 44ZM59 44Q64 38 71 42Q65 47 59 44Z"/>
+  <g fill="#211a1e">
+    <circle cx="40.5" cy="44" r="3.3"/><circle cx="64.7" cy="42.6" r="3.1"/>
+    <path d="M32 44Q39 37 48 45Q41 42 32 44ZM59 44Q65 37 72 42Q67 41 59 44Z"/>
+  </g>
+  <path fill="#fff6de" d="M41 42h1.6v1.6H41ZM65 41h1.5v1.5H65Z"/>
+  <path fill="var(--ceja,#2c1b1c)" d="M29 38Q32 32 38 33L49 36L47 40Q37 36 29 38ZM59 35L68 32Q72 31 74 36Q68 34 60 39Z"/>
+</g>
+<g id="rv-sonrisa">
+  <path fill="#702127" d="M41 61Q52 65 65 60Q55 76 41 61Z"/>
+  <path fill="#fff6dd" d="M44 62.5Q54 64 63 61Q55 69 44 62.5Z"/>
+</g>
+<path id="rv-boca" fill="#5c2323" d="M43 62Q53 64 64 61Q53 68 43 62Z"/>
+<g id="rv-labios">
+  <path fill="#a12c35" d="M43 62L51 61L54 62L57 60L64 61Q54 72 43 62Z"/>
+  <path fill="#5b2126" d="M43 62Q53 64 64 61Q56 66 43 62Z"/>
+</g>
+<g id="rv-gafas" fill="none" stroke="#241c26" stroke-width="2.5">
+  <circle cx="39" cy="45" r="10"/><ellipse cx="66" cy="43" rx="8.5" ry="9.6"/>
+  <path d="M49 43Q53 40 57 42M30 43L21 40M74 40L77 39"/>
+  <path stroke="#fff1c8" stroke-width="1.6" d="M32 43L36 39M60 42L63 38"/>
+</g>
+<g id="rv-barba">
+  <path fill="var(--pelo)" d="M26 39L32 44Q31 56 39 60L49 56L54 59L61 56L69 60L74 49L74 64L62 80L48 80L30 68Z"/>
+  <path fill="var(--piel)" d="M43 63L53 60L65 62L60 69L48 69Z"/>
+  <use href="#rv-boca"/>
+  <path fill="#fff3db" opacity=".22" d="M32 58L41 70L34 65ZM47 71L50 76L44 72ZM67 68L63 75L68 71Z"/>
+</g>
+<g id="rv-peloCorto">
+  <path fill="var(--pelo)" d="M18 42Q11 22 25 17L22 13L30 14Q41 1 67 9L75 6L74 13L82 15L76 23L75 37L68 24Q55 30 36 26L33 36L30 35L29 48L24 41Z"/>
+  <path fill="#ffdfab" opacity=".21" d="M26 21Q41 5 67 14L51 15L59 18L35 19ZM20 37L20 28L29 23Z"/>
+</g>
+<g id="rv-peloLargo">
+  <path fill="var(--pelo)" d="M11 84Q17 71 14 47Q9 3 52 6Q85 4 82 48Q80 75 91 87L57 97Z"/>
+</g>
+<g id="rv-ondas">
+  <path fill="var(--pelo)" d="M14 49Q6 2 55 7Q79 8 81 31L76 65L72 66Q79 37 60 22Q55 32 28 41L29 47L24 43Q21 58 29 65L18 65Q12 59 14 49Z"/>
+  <path fill="#fff0cb" opacity=".24" d="M16 41Q19 14 49 13L37 20L50 17L22 34L31 32ZM64 14Q78 18 78 35L73 23L73 28Z"/>
+</g>
+<g id="rv-aro">
+  <circle cx="24" cy="57" r="4.5" fill="none" stroke="#ffda7e" stroke-width="2.5"/>
+</g>
+<symbol id="rv-coco" viewBox="0 0 96 96">
+  <g style="--fondo:#5ca595;--piel:#e6995e;--pelo:#291d25;--ropa:#f3b03c">
+    <use href="#rv-fondo"/><use href="#rv-busto"/>
+    <path fill="#fbbd40" d="M7 87Q5 65 29 70L51 90L64 72Q89 71 86 85L59 92L54 96Z"/>
+    <path fill="#904724" d="M16 76L47 91L30 78ZM65 77L55 91L77 78Z"/>
+    <g transform="rotate(6 48 58)">
+      <use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-sonrisa"/>
+      <path fill="#291d25" d="M21 42L10 39L15 34L9 26L20 25L14 16L29 17L27 9L38 12Q45 0 58 9L70 6L68 12Q85 14 80 32L72 28L75 35L62 26L56 32L44 27L32 36L29 47Z"/>
+      <path fill="#60413a" d="M19 28L37 20L27 20L49 12L43 19L60 16L44 23L32 23Z"/>
+    </g>
+  </g>
+</symbol>
+<symbol id="rv-lupita" viewBox="0 0 96 96">
+  <g style="--fondo:#e2a357;--piel:#d98b5e;--pelo:#271d28;--ropa:#fff1d7">
+    <use href="#rv-fondo"/><use href="#rv-peloLargo"/><use href="#rv-busto"/>
+    <use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-sonrisa"/><use href="#rv-ondas"/><use href="#rv-aro"/>
+    <path fill="#ba3531" d="M14 42Q14 4 48 4Q71 3 78 20Q65 7 43 13Q20 19 14 42Z"/>
+    <path fill="#e95836" d="M23 19Q4 20 6 5Q20 5 23 19Q19 3 34 1L31 13Z"/>
+    <path fill="#231b27" d="M17 56Q36 59 28 68Q39 72 29 81Q39 86 30 96H19Q9 87 19 81Q7 75 16 66Z"/>
+    <path fill="#544047" d="M15 69L29 81Q17 79 15 69M18 85L30 94Q22 96 18 85"/>
+  </g>
+</symbol>
+<symbol id="rv-andres" viewBox="0 0 96 96">
+  <g style="--fondo:#d37d54;--piel:#a55436;--ropa:#287b7b" transform="translate(96 0) scale(-1 1)">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-mandibula"/>
+    <use href="#rv-mirada"/><use href="#rv-sonrisa"/>
+    <path fill="#211b21" d="M18 41Q5 37 12 29Q4 18 18 17Q16 6 29 10Q32 0 45 6Q56 -1 63 7Q78 5 77 15Q90 22 76 34L71 26Q63 32 54 25Q48 31 38 27L30 33L28 47L23 42Z"/>
+    <path fill="#433039" d="M14 25Q15 13 29 20Q29 9 43 12Q57 4 66 16Q49 12 44 19L37 17L30 24L25 22Z"/>
+    <circle cx="23" cy="54" r="2" fill="#ffe29d"/>
+    <path fill="#f4d893" d="M17 80Q36 89 40 96H34L13 82ZM69 78L56 96H62L73 80Z"/>
+  </g>
+</symbol>
+<symbol id="rv-sofia" viewBox="0 0 96 96">
+  <g style="--fondo:#82b4b1;--piel:#ffc79d;--pelo:#81382c;--ropa:#2d414e">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-cuello"/>
+    <g transform="rotate(-6 48 53)">
+      <path fill="#622932" d="M12 76L11 39Q12 8 48 7Q86 6 83 47L75 80L58 75L28 83Z"/>
+      <use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-labios"/><use href="#rv-ondas"/>
+      <path fill="#b65a34" d="M13 46Q6 14 42 7Q15 19 19 48L22 68L13 65ZM27 29Q32 17 57 14Z"/>
+      <path fill="#9e4e34" d="M37 52h2v2h-2ZM43 54h2v2h-2ZM46 50h2v2h-2ZM63 51h2v2h-2ZM68 52h2v2h-2Z"/>
+    </g>
+  </g>
+</symbol>
+<symbol id="rv-mateo" viewBox="0 0 96 96">
+  <g style="--fondo:#93a97b;--piel:#cf8453;--pelo:#24202b;--ropa:#bb4230">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-mandibula"/>
+    <use href="#rv-mirada"/><use href="#rv-boca"/><use href="#rv-peloCorto"/><use href="#rv-gafas"/>
+    <path fill="#24202b" d="M65 17L27 38L43 19Z"/><use href="#rv-solapa"/>
+  </g>
+</symbol>
+<symbol id="rv-valentina" viewBox="0 0 96 96">
+  <g style="--fondo:#c98d85;--piel:#efad79;--pelo:#422128;--ropa:#175c59" transform="translate(96 0) scale(-1 1)">
+    <use href="#rv-fondo"/><use href="#rv-peloLargo"/><use href="#rv-busto"/>
+    <use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-sonrisa"/><use href="#rv-ondas"/>
+    <path fill="#422128" d="M19 25C-8 40 17 61 4 71Q-3 82 15 94L41 88C17 77 44 68 24 58ZM78 39Q83 59 70 65Q62 78 89 79Q79 72 88 64Q95 49 78 39"/>
+    <path fill="#95503a" d="M17 57Q7 86 33 84Q14 82 17 57ZM78 42Q84 58 76 67Q89 60 78 42"/>
+    <use href="#rv-aro"/>
+  </g>
+</symbol>
+<symbol id="rv-diego" viewBox="0 0 96 96">
+  <g style="--fondo:#7193af;--piel:#edab76;--pelo:#382329;--ropa:#a64033" transform="translate(96 0) scale(-1 1)">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-mandibula"/><use href="#rv-peloCorto"/>
+    <use href="#rv-mirada"/><use href="#rv-barba"/>
+    <path fill="#382329" d="M34 20Q27 -1 69 7L74 4Q83 16 62 21Z"/>
+    <path fill="#765042" d="M43 14L70 9L55 14Z"/>
+  </g>
+</symbol>
+<symbol id="rv-camila" viewBox="0 0 96 96">
+  <g style="--fondo:#dea558;--piel:#f3ac7f;--pelo:#352128;--ropa:#633b54">
+    <use href="#rv-fondo"/>
+    <path fill="#45262c" d="M42 17Q19 -9 9 13Q5 25 12 43Q14 55 3 71Q28 65 25 42Z"/>
+    <use href="#rv-busto"/><use href="#rv-cuello"/>
+    <g transform="rotate(5 48 58)">
+      <use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-labios"/>
+      <path fill="#352128" d="M19 42Q7 5 46 7Q78 4 77 39L69 26L51 18Q53 31 30 33L29 48L25 42Z"/>
+      <path fill="#7b433a" d="M18 34Q23 14 47 13L34 20L45 19L28 25Z"/>
+      <path fill="#ffd986" d="M16 26Q12 9 35 8L23 16Z"/><circle fill="#ffedba" cx="24" cy="55" r="3"/>
+    </g>
+  </g>
+</symbol>
+<symbol id="rv-javier" viewBox="0 0 96 96">
+  <g style="--fondo:#cca271;--piel:#d6895b;--pelo:#392325;--ropa:#31536b">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-solapa"/>
+    <use href="#rv-mandibula"/><use href="#rv-peloCorto"/><use href="#rv-mirada"/><use href="#rv-sonrisa"/>
+    <path fill="#392325" d="M36 65Q43 55 54 58Q66 54 71 63L55 61Z"/>
+    <path fill="#c09477" d="M17 31L29 26L20 38ZM34 27L25 38L29 45Z"/>
+  </g>
+</symbol>
+<symbol id="rv-isabela" viewBox="0 0 96 96">
+  <g style="--fondo:#58a79e;--piel:#b6603f;--ropa:#ec963b">
+    <use href="#rv-fondo"/>
+    <path fill="#241926" d="M20 88Q3 89 6 71Q-3 66 4 53Q-3 40 6 34Q2 17 20 18Q23 4 34 8Q42 -3 55 6Q69 1 73 13Q89 12 87 29Q100 36 91 50Q101 61 90 69Q94 83 76 88Z"/>
+    <use href="#rv-busto"/>
+    <g transform="rotate(-5 45 60)">
+      <use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-sonrisa"/>
+      <path fill="#241926" d="M17 43V21L45 8L75 15L79 39L70 33L68 25L55 21Q54 32 36 28Q39 35 29 37L29 48L24 42Z"/>
+      <path fill="#573041" d="M9 44Q9 26 26 33Q16 29 23 20Q28 14 34 18Q45 7 55 16Q42 13 38 23L29 22L32 27L24 28L20 36Z"/>
+      <circle cx="23" cy="60" r="7" fill="none" stroke="#ffd874" stroke-width="2.6"/>
+    </g>
+  </g>
+</symbol>
+<symbol id="rv-hugo" viewBox="0 0 96 96">
+  <g style="--fondo:#966553;--piel:#e4a781;--pelo:#d5caba;--ceja:#5d4b47;--ropa:#243343" transform="translate(96 0) scale(-1 1)">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-cuello"/>
+    <use href="#rv-mandibula"/><use href="#rv-peloCorto"/><use href="#rv-mirada"/>
+    <use href="#rv-barba"/><use href="#rv-gafas"/>
+    <path fill="#766865" d="M17 28L37 19L27 29L32 30L28 45L24 40L18 40ZM29 48L34 58L34 64L47 77L40 66L53 80L46 79L30 68Z"/>
+    <path fill="#fff2d7" d="M22 20Q38 6 56 11L40 14L55 15L34 17Z"/>
+  </g>
+</symbol>
+<symbol id="rv-elena" viewBox="0 0 96 96">
+  <g style="--fondo:#789e9a;--piel:#f9be92;--ropa:#bb4234;--pelo:#241c26">
+    <use href="#rv-fondo"/><use href="#rv-peloLargo"/><use href="#rv-busto"/><use href="#rv-cuello"/>
+    <use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-labios"/>
+    <path fill="#241c26" d="M9 77L14 34Q16 6 50 6Q84 5 81 49L86 71L72 73L74 33L62 33L60 25L59 33L33 34L32 68L20 78Z"/>
+    <path fill="#58404a" d="M16 43Q17 17 43 13L33 24L38 23L25 31L25 51L23 41L21 60ZM47 15L45 27L42 22ZM66 15Q78 21 77 32Z"/>
+    <circle fill="#461e25" cx="38" cy="54" r="1.3"/>
+  </g>
+</symbol>
+<symbol id="rv-tomas" viewBox="0 0 96 96">
+  <g style="--fondo:#c58e58;--piel:#be7148;--pelo:#2b1f24;--ropa:#245857" transform="translate(96 0) scale(-1 1)">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-solapa"/>
+    <use href="#rv-mandibula"/><use href="#rv-peloCorto"/><use href="#rv-mirada"/><use href="#rv-boca"/>
+    <path fill="#291b22" d="M33 24Q45 20 70 23L58 31L60 27Q54 33 38 34L42 29L29 36ZM46 74L51 70L59 70L66 74L60 79L50 79Z"/>
+  </g>
+</symbol>
+<symbol id="rv-nadia" viewBox="0 0 96 96">
+  <g style="--fondo:#d89753;--piel:#d98d58;--pelo:#163740;--ropa:#277c76" transform="translate(96 0) scale(-1 1)">
+    <use href="#rv-fondo"/>
+    <path fill="#173640" d="M5 96L15 42Q17 5 50 5Q80 6 81 39L90 96Z"/>
+    <use href="#rv-busto"/><use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-labios"/>
+    <path fill="#1c4e55" d="M6 96L11 75Q10 4 49 5Q78 1 83 37L87 81L66 96ZM58 18Q19 33 32 57Q43 76 61 77Q88 45 58 18Z" fill-rule="evenodd"/>
+    <path fill="#307975" d="M4 96L14 48Q16 31 29 20Q7 65 67 83L85 76L54 96ZM30 26Q47 0 67 16L58 13Z"/>
+    <path fill="#76b1a0" d="M13 65L29 80L54 90L28 85ZM19 30Q29 9 54 8L37 14Z"/>
+    <circle cx="28" cy="61" r="3.5" fill="#f8c767"/>
+  </g>
+</symbol>
+<symbol id="rv-viktor" viewBox="0 0 96 96">
+  <g style="--fondo:#7696a2;--piel:#e3a67f;--pelo:#fff3d1;--ceja:#6d5250;--ropa:#292c40">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-solapa"/>
+    <use href="#rv-mandibula"/><use href="#rv-mirada"/>
+    <path fill="#908480" d="M17 41L14 21L34 10L37 19L27 33L29 46L24 41ZM36 69L48 58L57 61L63 58L73 67L57 64Z"/>
+    <path fill="#f5e7cc" d="M16 35Q5 12 38 9L31 5Q59 -1 75 16L82 16L75 34L66 20L59 23L31 21L26 34L24 26ZM34 68Q41 56 52 58L56 60L61 57Q68 56 74 66L62 64L55 63L44 67L45 65Z"/>
+    <path fill="#ac6048" d="M39 26L63 27L47 28ZM34 31L58 30L47 32ZM33 48L45 50L38 51ZM46 70L61 68L56 71Z"/>
+    <path fill="#a8462d" d="M44 89L49 86L54 89L51 96H45Z"/>
+  </g>
+</symbol>
+<symbol id="rv-mei" viewBox="0 0 96 96">
+  <g style="--fondo:#b99796;--piel:#ffca95;--ropa:#a33031" transform="translate(96 0) scale(-1 1)">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-cuello"/>
+    <g transform="rotate(-3 47 60)">
+      <use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-labios"/>
+      <path fill="#251e29" d="M19 42Q9 32 20 21C-1 13 28 -10 37 10Q73 -1 78 32L70 28L56 20Q44 33 30 33L28 49L24 42Z"/>
+      <path fill="#584452" d="M19 28L47 14L41 22L32 23L28 29ZM14 17Q11 2 32 9L21 10L26 13Z"/>
+      <use href="#rv-gafas"/><circle fill="#fff2bf" cx="24" cy="55" r="2.6"/>
+    </g>
+  </g>
+</symbol>
+<symbol id="rv-arjun" viewBox="0 0 96 96">
+  <g style="--fondo:#8fa77d;--piel:#c2784b;--pelo:#271923;--ropa:#863d42">
+    <use href="#rv-fondo"/><use href="#rv-busto"/><use href="#rv-mandibula"/>
+    <use href="#rv-mirada"/><use href="#rv-barba"/><use href="#rv-sonrisa"/>
+    <path fill="#271923" d="M19 41Q8 34 17 24Q11 13 31 14Q37 0 49 7Q59 -1 69 9Q85 9 81 25L75 35L71 23Q63 30 45 23L37 28L34 24L29 44L25 41Z"/>
+    <path fill="#604037" d="M22 23Q26 15 33 19Q38 10 52 12L45 17L58 15L54 20L36 18L31 24Z"/>
+  </g>
+</symbol>
+<symbol id="rv-ingrid" viewBox="0 0 96 96">
+  <g style="--fondo:#528199;--piel:#ffcca0;--pelo:#df9e55;--ropa:#263447" transform="translate(96 0) scale(-1 1)">
+    <use href="#rv-fondo"/><use href="#rv-peloLargo"/><use href="#rv-busto"/><use href="#rv-cuello"/>
+    <use href="#rv-cara"/><use href="#rv-ojos"/><use href="#rv-cejas"/><use href="#rv-labios"/><use href="#rv-ondas"/>
+    <path fill="#f8d891" d="M16 83L9 85Q16 67 11 40Q9 5 52 5Q74 3 81 31L86 85L73 76Q87 25 62 15L73 35L58 20Q42 39 28 39L36 34L24 39Q16 74 41 87L26 87L19 71L23 85Z"/>
+    <path fill="#fff2bd" d="M12 57Q6 7 54 8L41 14L52 13L30 23L43 21L23 33L26 24Q15 30 12 57ZM63 10Q85 15 80 62L78 33Z"/>
+    <circle fill="#307783" cx="25" cy="55" r="3"/>
+  </g>
+</symbol>

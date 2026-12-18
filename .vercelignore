@@ -1,0 +1,9 @@
+# Vercel sirve las páginas ya compiladas; el backend local no es un servicio persistente.
+/codigo-fuente/
+/datos/
+/.claude/
+/servidor.js
+/servidor.py
+/servidor.ps1
+/Iniciar ajedrez.bat
+/LEEME.txt

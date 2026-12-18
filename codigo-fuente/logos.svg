@@ -1,0 +1,22 @@
+<!-- Alternativas que se probaron para el logo. El caballo quedó como marca definitiva en pwa/icono.svg; este archivo ya no se incluye en la página. -->
+<symbol id="jcCaballo" viewBox="0 0 96 96">
+  <path fill="var(--jc-stem,#efb45f)" d="M48 10C73 14 88 34 88 60L76 48Q89 67 80 85H49C69 67 73 45 61 26Z"/>
+  <path fill="var(--jc-head,#fff3d9)" fill-rule="evenodd" d="M27 5l13 10 3-11c20 19 28 48-3 81H15c3-20 27-25 31-47L33 52l-9-1-7 8-11-6 1-11 18-21ZM20 37l13-4 2-7-9 3ZM10 48l5 1 1-6Z"/>
+  <path fill="var(--jc-stem,#efb45f)" d="M13 89h68l4 5H9Z"/>
+</symbol>
+<symbol id="jcTorre" viewBox="0 0 96 96">
+  <path fill="var(--jc-stem,#efb45f)" d="M11 7h17v13h11V7h18v13h11V7h17v20l-9 8H20l-9-8Z"/>
+  <path fill="var(--jc-head,#fff3d9)" fill-rule="evenodd" d="M24 40h48l3 31 7 7v4H14v-4l7-7ZM42 46v4h7v13c0 6-2 9-7 9-2 0-4-1-5-3a5.5 5.5 0 1 0-7-5c0 7 6 12 14 12 11 0 16-4 16-13V50h6v-4Z"/>
+  <path fill="var(--jc-stem,#efb45f)" d="M12 87h72l4 6H8Z"/>
+</symbol>
+<symbol id="jcRey" viewBox="0 0 96 96">
+  <path fill="var(--jc-stem,#efb45f)" d="M43 2h10v9h10v9H53v8l-5 5-5-5v-8H33v-9h10ZM48 38l10 11-10 22-10-22Z"/>
+  <path fill="var(--jc-head,#fff3d9)" d="M39 40C23 19 2 27 6 45c2 10 14 19 16 28h18L28 49c-5-11 1-14 11-9ZM57 40C73 19 94 27 90 45c-2 10-14 19-16 28H56l12-24c5-11-1-14-11-9Z"/>
+  <path fill="var(--jc-stem,#efb45f)" d="M21 78h54v5H21ZM20 87h56l5 6H15Z"/>
+</symbol>
+<symbol id="jcIniciales" viewBox="0 0 96 96">
+  <g transform="translate(6) skewX(-7)">
+    <path fill="var(--jc-head,#fff3d9)" d="M89 15v23h-6c-2-11-6-17-14-17-11 0-15 11-15 26 0 17 5 26 16 26 8 0 14-6 17-17h5l-2 21c-6 3-14 5-22 5-20 0-31-11-31-34 0-21 12-35 32-35 8 0 13 1 20 2Z"/>
+    <path fill="var(--jc-stem,#efb45f)" d="M8 5h49v6q-13 0-13 8C36 25 32 36 32 49s4 23 11 29Q37 93 20 93C7 93 0 85 0 75a9 9 0 0 1 18 0q0 5-5 8c2 3 5 4 7 4q7 0 7-19V21Q27 11 8 11Z"/>
+  </g>
+</symbol>
