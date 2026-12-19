@@ -76,8 +76,11 @@ class Conn {
       if (op === 9) { this.frame(10, payload); continue; }
       if (op === 10) continue;
       if (op === 1 || op === 0) {
+        // Un mensaje troceado tampoco puede pasar de 64 KB en total: si no, se podría llenar la memoria.
+        this.fragBytes = (this.fragBytes || 0) + payload.length;
+        if (this.fragBytes > 65536) return this.close();
         this.frags.push(payload);
-        if (fin) { const text = Buffer.concat(this.frags).toString('utf8'); this.frags = []; this.onText(text); }
+        if (fin) { const text = Buffer.concat(this.frags).toString('utf8'); this.frags = []; this.fragBytes = 0; this.onText(text); }
       }
     }
   }
@@ -571,6 +574,13 @@ const server = http.createServer((req, res) => {
 function notFound(res) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('No encontrado'); }
 server.on('upgrade', (req, socket) => {
   if ((req.url || '').split('?')[0] !== '/ws' || !req.headers['sec-websocket-key']) { socket.destroy(); return; }
+  // Solo la propia página puede abrir el juego en línea: otra web abierta en el navegador no.
+  const origin = req.headers.origin;
+  if (origin) { let host = ''; try { host = new URL(origin).host; } catch (e) {} if (host !== req.headers.host) { socket.destroy(); return; } }
+  // Límite de conexiones por dirección, para que un solo equipo no agote el servidor.
+  const ip = socket.remoteAddress || '';
+  let open = 0; for (const c of CONNS) if (c.socket.remoteAddress === ip) open++;
+  if (open >= 20) { socket.destroy(); return; }
   const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + GUID).digest('base64');
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
   socket.setNoDelay(true);
