@@ -572,6 +572,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
 .evNum { position: absolute; left: 0; right: 0; z-index: 1; text-align: center; font: 700 12px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
 .evNum.w { bottom: 5px; color: #2a1d13; }
 .evNum.b { top: 5px; color: #f3ebdf; }
+.evNum.long { font-size: 9.5px; letter-spacing: -.07em; } /* «100» o «M12» caben dentro de la barra */
 .evbar.off { visibility: hidden; }
 .arena.noev .evbar { display: none; }
 
@@ -1022,6 +1023,13 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .fig[data-empty=true] > svg { cursor: default; }
 .gt { font: 500 12px var(--text); fill: var(--mute); }
+.gGrid { stroke: color-mix(in srgb, var(--ink) 9%, transparent); stroke-width: 1; }
+.gMid { stroke: color-mix(in srgb, var(--ink) 26%, transparent); stroke-width: 1; stroke-dasharray: 4 4; }
+.gLine { fill: none; stroke: var(--brass); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.gUp { fill: color-mix(in srgb, var(--brass) 20%, transparent); }
+.gDown { fill: color-mix(in srgb, var(--clay) 20%, transparent); }
+.gDot { fill: var(--brass); }
+.gCur { stroke: color-mix(in srgb, var(--brass) 70%, transparent); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .ga { font: 600 13px var(--text); fill: var(--red); paint-order: stroke; stroke: var(--pan); stroke-width: 4px; }
 .gSeal { filter: drop-shadow(0 1px 1.2px #1a0b0359); }
 .graphEmpty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 16px 0 44px; color: var(--mute); font-size: 13px; text-align: center; background: color-mix(in srgb, var(--pan) 80%, transparent); }
@@ -3360,8 +3368,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 #gameSheet :is(.cTx,.cNote,.gtab) { font-size: 15px; }
 #gameSheet .cRe { font-size: 14px; }
 #gameSheet :is(.mstrip,.gActions,.navRow,#coachMore) { display: none; }
-#gameSheet .moves { display: flex; flex: 1 0 auto; min-height: 100px; }
-#gameSheet .sheetW { flex: auto; max-height: max(200px, 38dvh); }
+/* La planilla ocupa el alto que queda y se desplaza por dentro: los mandos de abajo siempre se ven enteros. */
+#gameSheet .moves { display: flex; flex: 1 1 0; min-height: 150px; }
+#gameSheet .sheetW { flex: 1 1 auto; min-height: 0; max-height: none; }
 #gameSheet .mv, #gameSheet .btn { min-height: 44px; }
 #gameSheet .ctl { flex: none; border-top: 1px solid var(--line); }
 #gameSheet .tools { padding: 4px 8px; }
@@ -6426,6 +6435,16 @@ function engineFor(e) {
   for (let i = 1; i < WEAK.length; i++) if (e <= WEAK[i][0]) { const [e0, r0] = WEAK[i - 1], [e1, r1] = WEAK[i]; r = r0 + (r1 - r0) * Math.max(0, e - e0) / (e1 - e0); break; } else r = WEAK[i][1];
   return { depth: 2, noise: 75, random: Math.round(r * 1000) / 1000, bookPlies: 4, time: 2500 };
 }
+// «Nivel de juego ≈» de una partida (análisis y tarjeta final): estimación orientativa a partir de la
+// precisión y el resultado. No cambia el Elo, que solo mueve glickoStep().
+function estimateElo(acc, res, n) {
+  const P = [[0, 400], [40, 450], [55, 700], [65, 900], [75, 1200], [82, 1450], [88, 1700], [93, 2000], [97, 2300], [100, 2400]];
+  let e = 600;
+  if (acc != null) for (let i = 1; i < P.length; i++) if (acc <= P[i][0]) { const [a0, e0] = P[i - 1], [a1, e1] = P[i]; e = e0 + (e1 - e0) * (acc - a0) / (a1 - a0); break; }
+  e += res === 'w' ? 120 : res === 'd' ? 40 : -60;
+  if (n < 8 && res === 'l') e = Math.min(e, 700);
+  return Math.max(400, Math.min(2400, Math.round(e / 10) * 10));
+}
 const nearestLevel = e => (e < 700 ? 'principiante' : e < 1000 ? 'facil' : e < 1500 ? 'medio' : e < 2050 ? 'dificil' : 'maestro');
 // Elo contra la computadora (Glicko, como chess.com): empiezas en el nivel que eliges y cada partida
 // mueve tu Elo según el Elo del rival y el resultado, no según la precisión. La incertidumbre (rd)
@@ -7278,7 +7297,8 @@ function drawGraph() {
   if (!graphDirty) { cursor(); return; }
   graphDirty = false;
   let h = '';
-  [0, 50, 100].forEach(p => { h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="var(--line)" stroke-width="1"' + (p === 50 ? ' stroke-dasharray="4 4"' : '') + '/><text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="gt">' + p + '%</text>'; });
+  // Marco completo: líneas a 0, 25, 50, 75 y 100 % de lado a lado; la del 50 % (igualdad) se marca más.
+  [0, 25, 50, 75, 100].forEach(p => { h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" class="' + (p === 50 ? 'gMid' : 'gGrid') + '"/>' + (p % 50 ? '' : '<text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="gt">' + p + '%</text>'); });
   const empty = $('graphEmpty');
   empty.textContent = hide ? 'The evaluation is shown when the game ends.' : 'The chart is drawn as you play.';
   empty.hidden = !hide && n > 0;
@@ -7286,15 +7306,24 @@ function drawGraph() {
   if (!empty.hidden) { svg.innerHTML = h; return; }
   const pts = [];
   for (let i = 0; i <= n; i++) if (G.an[i] && !G.an[i].failed) pts.push([i, winPct(G.an[i].score * me)]);
-  if (pts.length > 1) {
-    const line = pts.map(([i, p], j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1)).join(' ');
-    h += '<defs><linearGradient id="graphArea" x2="0" y2="1"><stop stop-color="var(--teal)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--teal)" stop-opacity="0"/></linearGradient></defs>';
-    h += '<path d="' + line + ' L' + x(pts[pts.length - 1][0]).toFixed(1) + ' ' + y(0) + ' L' + x(pts[0][0]).toFixed(1) + ' ' + y(0) + ' Z" fill="url(#graphArea)"/>';
-    h += '<path d="' + line + '" fill="none" stroke="var(--brass)" stroke-width="2.2" stroke-linejoin="round"/>';
+  // Mientras se analiza, cada tramo seguido se dibuja aparte: nunca se unen con una recta posiciones
+  // que aún no tienen evaluación. El área va desde el 50 %: dorada si vas ganando, roja si vas perdiendo.
+  const runs = [];
+  for (const pt of pts) { const run = runs[runs.length - 1]; if (run && pt[0] - run[run.length - 1][0] === 1) run.push(pt); else runs.push([pt]); }
+  const mid = y(50).toFixed(1);
+  h += '<defs><clipPath id="gUp"><rect x="0" y="0" width="' + W + '" height="' + mid + '"/></clipPath><clipPath id="gDown"><rect x="0" y="' + mid + '" width="' + W + '" height="' + Hh + '"/></clipPath></defs>';
+  for (const run of runs) {
+    const line = run.map(([i, p], j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1)).join(' ');
+    if (run.length > 1) {
+      const area = line + ' L' + x(run[run.length - 1][0]).toFixed(1) + ' ' + mid + ' L' + x(run[0][0]).toFixed(1) + ' ' + mid + ' Z';
+      h += '<path d="' + area + '" class="gUp" clip-path="url(#gUp)"/><path d="' + area + '" class="gDown" clip-path="url(#gDown)"/>';
+      h += '<path d="' + line + '" class="gLine"/>';
+    } else h += '<circle cx="' + x(run[0][0]).toFixed(1) + '" cy="' + y(run[0][1]).toFixed(1) + '" r="2" class="gDot"/>';
   }
-  const step = Math.max(1, Math.ceil(n / 2 / (small ? 4 : 8)));
-  for (let mv = 1; mv * 2 - 1 <= n; mv += step) { const i = mv * 2 - 1; h += '<text x="' + x(i).toFixed(1) + '" y="' + (Hh - 8) + '" text-anchor="middle" class="gt">' + (G.full0 + mv - 1) + '</text>'; }
-  h += '<line id="graphCursor" y1="' + T + '" y2="' + (Hh - B) + '" stroke="var(--clay)" stroke-width="2"/>';
+  // Números de jugada redondos (1, 5, 10, 20…), sin pasarse del ancho.
+  const moves = Math.ceil(n / 2), room = small ? 5 : 9, step = [1, 2, 5, 10, 20, 25, 50, 100].find(s => moves / s <= room) || 200;
+  for (let mv = 1; mv * 2 - 1 <= n; mv = mv === 1 && step > 1 ? step : mv + step) { const i = mv * 2 - 1; h += '<text x="' + x(i).toFixed(1) + '" y="' + (Hh - 8) + '" text-anchor="middle" class="gt">' + (G.full0 + mv - 1) + '</text>'; }
+  h += '<line id="graphCursor" y1="' + T + '" y2="' + (Hh - B) + '" class="gCur"/>';
   let worst = null, seals = '';
   for (let i = 0; i < n; i++) {
     const r = shownCls(i), b = G.an[i + 1];
@@ -9587,7 +9616,7 @@ function renderHeaderChip() {
   const name = PROF ? PROF.alias : 'Guest';
   const action = PROF ? 'Edit profile' : 'Create profile';
   $('bProf').innerHTML = profAvatar('xs') + '<span class="pcT"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>';
-  $('bProf').setAttribute('aria-label', name + '. ' + action);
+  $('bProf').setAttribute('aria-label', name + (sub === action ? '' : ' ' + sub) + '. ' + action);
   $('bProf').dataset.tip = action;
   $('bProfTop').innerHTML = profAvatar('xs');
   $('bProfTop').setAttribute('aria-label', name + '. ' + action);
@@ -10022,7 +10051,7 @@ function renderWin() {
   $('wFill').style.transform = 'scaleX(' + mine / 100 + ')';
   ev.style.transform = 'scaleY(' + wpW / 100 + ')';
   const lead = wpW >= 50 ? 'w' : 'b', leadV = Math.round(Math.max(wpW, 100 - wpW));
-  num.textContent = leadV; num.className = 'evNum ' + ((lead === 'w') !== !!G.flip ? 'w' : 'b');
+  num.textContent = leadV; num.className = 'evNum ' + ((lead === 'w') !== !!G.flip ? 'w' : 'b') + (String(leadV).length > 2 ? ' long' : '');
   const lbl = 'White\'s winning chances: ' + Math.round(wpW) + '%';
   $('evbar').setAttribute('aria-label', lbl); $('evbar').title = lbl;
   let e, note;
@@ -10190,7 +10219,7 @@ function renderGameBar() {
   $('gbHint').hidden = past || !hintOk;
   $('gbFlip').hidden = past || hintOk;
   $('gbNow').hidden = !past;
-  setText('mGameT', past ? 'Reviewing moves' : E.turn() === G.me ? 'Your turn' : 'Opponent\'s turn');
+  setText('mGameT', G.over || G.mode === 'review' || G.study ? (past ? 'Reviewing moves' : 'Review') : past ? 'Reviewing moves' : E.turn() === G.me ? 'Your turn' : 'Opponent\'s turn');
   $('myTime').hidden = !G.clock;
   const onl = G.kind === 'online';
   if (!$('oResign').classList.contains('confirm')) setText('oResignL', onl && G.ucis.length < 2 ? 'Abort game' : 'Resign');
@@ -11278,7 +11307,7 @@ function rankSummary(pos) {
   }
   const started = game?.type === 'rated';
   const chart = RT.hist.length > 1 ? '<div class="rkChart"><svg id="eloChart" role="img" aria-label="Rating over the last ' + RT.hist.length + ' games: from ' + RT.hist[0].e + ' to ' + RT.elo + '"></svg><span>Best rating: ' + RT.peak + '</span></div>' : '';
-  return '<div class="rankIdentity">' + profAvatar('lg') + '<div><b>' + esc(PROF?.alias || 'Your profile') + '</b><span>' + tierOf(RT.elo) + ' · Rank ' + pos + '</span></div></div>' +
+  return '<div class="rankIdentity">' + profAvatar('lg') + '<div><b>' + esc(PROF?.alias || 'Your profile') + '</b><span>' + tierOf(RT.elo) + ' · Rank ' + pos + '</span></div></div>' +
     '<div class="rankElo"><strong>' + eloTx(RT) + '</strong> Elo<span>' + (provisional(RT) ? 'Provisional · ' + RT.games + (RT.games === 1 ? ' game' : ' games') : RT.games + ' games') + '</span></div>' + chart +
     '<button type="button" class="btn pri" ' + (started ? 'data-home="resume"' : 'data-act="find"') + '>' + ic('play') + (started ? 'Continue challenge' : 'Opponent at my level') + '</button>';
 }
@@ -11941,7 +11970,7 @@ function netToken() {
 function wsUrl() { return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'; }
 function acceptChallenge() {
   if (!NET.code) return;
-  if (NET.probed && !NET.ok) { toast('To accept the challenge, open JaqueChess with its server (“Iniciar ajedrez.bat”).'); return; }
+  if (NET.probed && !NET.ok) { toast(NET.none ? 'Online challenges aren\'t available here yet.' : 'To accept the challenge, open JaqueChess with its server (“Iniciar ajedrez.bat”).'); return; }
   if (!netReady()) return;
   if (!compBusy()) netSend({ t: 'accept', code: NET.code });
   NET.code = '';
@@ -11953,8 +11982,10 @@ async function netProbe() {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 3000);
     const r = await fetch('/api/estado', { cache: 'no-store', signal: ctl.signal });
     clearTimeout(t);
-    const j = await r.json();
-    if (j && j.servidor === 'casilla') { NET.ok = true; netConnect(); }
+    let j = null;
+    try { j = await r.json(); } catch (e) {}
+    // La página respondió pero no tiene servidor de partidas (por ejemplo, alojada como sitio estático).
+    if (j && j.servidor === 'casilla') { NET.ok = true; netConnect(); } else NET.none = true;
   } catch (e) {}
   NET.probed = true;
   acceptChallenge();
@@ -12134,6 +12165,7 @@ function netStatHTML() {
   return '<span class="onDot on"></span><span>' + (others ? '<b>' + others + '</b> ' + (others === 1 ? 'more person online' : 'more people online') : 'Nobody else is online right now') + (games ? ' · <b>' + games + '</b> ' + (games === 1 ? 'game' : 'games') + ' in progress' : '') + '</span>';
 }
 function netHowHTML(what) {
+  if (NET.none && location.protocol !== 'file:') return '<div class="netHow">' + ic('wifi') + '<span><b>' + what + ' isn\'t available here yet.</b> In the meantime, you can play the computer or the rivals on the leaderboard.</span></div><button type="button" class="btn" data-go="cpu">' + ic('cpu') + 'Play the computer</button>';
   const help = location.protocol === 'file:' ? 'Open <b>Iniciar ajedrez.bat</b> on the computer and use the address shown in the window. On your phone, connect to the same Wi-Fi network.' : 'Couldn\'t connect to the server. Reload the page when you\'re back online.';
   return '<div class="netHow">' + ic('wifi') + '<span><b>' + what + ' requires a connection to the server.</b> ' + help + '</span></div><button type="button" class="btn" data-go="cpu">' + ic('cpu') + 'Play the computer</button>';
 }

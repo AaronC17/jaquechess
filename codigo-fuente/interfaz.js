@@ -207,7 +207,7 @@ function renderHeaderChip() {
   const name = PROF ? PROF.alias : 'Invitado';
   const action = PROF ? 'Editar perfil' : 'Crear perfil';
   $('bProf').innerHTML = profAvatar('xs') + '<span class="pcT"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>';
-  $('bProf').setAttribute('aria-label', name + '. ' + action);
+  $('bProf').setAttribute('aria-label', name + (sub === action ? '' : ' ' + sub) + '. ' + action);
   $('bProf').dataset.tip = action;
   $('bProfTop').innerHTML = profAvatar('xs');
   $('bProfTop').setAttribute('aria-label', name + '. ' + action);
@@ -642,7 +642,7 @@ function renderWin() {
   $('wFill').style.transform = 'scaleX(' + mine / 100 + ')';
   ev.style.transform = 'scaleY(' + wpW / 100 + ')';
   const lead = wpW >= 50 ? 'w' : 'b', leadV = Math.round(Math.max(wpW, 100 - wpW));
-  num.textContent = leadV; num.className = 'evNum ' + ((lead === 'w') !== !!G.flip ? 'w' : 'b');
+  num.textContent = leadV; num.className = 'evNum ' + ((lead === 'w') !== !!G.flip ? 'w' : 'b') + (String(leadV).length > 2 ? ' long' : '');
   const lbl = 'Probabilidad de ganar de las blancas: ' + Math.round(wpW) + ' %';
   $('evbar').setAttribute('aria-label', lbl); $('evbar').title = lbl;
   let e, note;
@@ -810,7 +810,7 @@ function renderGameBar() {
   $('gbHint').hidden = past || !hintOk;
   $('gbFlip').hidden = past || hintOk;
   $('gbNow').hidden = !past;
-  setText('mGameT', past ? 'Revisando jugadas' : E.turn() === G.me ? 'Tu turno' : 'Turno del rival');
+  setText('mGameT', G.over || G.mode === 'review' || G.study ? (past ? 'Revisando jugadas' : 'Revisión') : past ? 'Revisando jugadas' : E.turn() === G.me ? 'Tu turno' : 'Turno del rival');
   $('myTime').hidden = !G.clock;
   const onl = G.kind === 'online';
   if (!$('oResign').classList.contains('confirm')) setText('oResignL', onl && G.ucis.length < 2 ? 'Anular partida' : 'Rendirse');
@@ -1898,7 +1898,7 @@ function rankSummary(pos) {
   }
   const started = game?.type === 'rated';
   const chart = RT.hist.length > 1 ? '<div class="rkChart"><svg id="eloChart" role="img" aria-label="Elo en las últimas ' + RT.hist.length + ' partidas: de ' + RT.hist[0].e + ' a ' + RT.elo + '"></svg><span>Mejor Elo: ' + RT.peak + '</span></div>' : '';
-  return '<div class="rankIdentity">' + profAvatar('lg') + '<div><b>' + esc(PROF?.alias || 'Tu perfil') + '</b><span>' + tierOf(RT.elo) + ' · Puesto ' + pos + '</span></div></div>' +
+  return '<div class="rankIdentity">' + profAvatar('lg') + '<div><b>' + esc(PROF?.alias || 'Tu perfil') + '</b><span>' + tierOf(RT.elo) + ' · Puesto\u00a0' + pos + '</span></div></div>' +
     '<div class="rankElo"><strong>' + eloTx(RT) + '</strong> Elo<span>' + (provisional(RT) ? 'Provisional · ' + RT.games + (RT.games === 1 ? ' partida' : ' partidas') : RT.games + ' partidas') + '</span></div>' + chart +
     '<button type="button" class="btn pri" ' + (started ? 'data-home="resume"' : 'data-act="find"') + '>' + ic('play') + (started ? 'Continuar reto' : 'Rival de mi nivel') + '</button>';
 }

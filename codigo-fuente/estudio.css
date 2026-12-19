@@ -471,6 +471,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
 .evNum { position: absolute; left: 0; right: 0; z-index: 1; text-align: center; font: 700 12px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
 .evNum.w { bottom: 5px; color: #2a1d13; }
 .evNum.b { top: 5px; color: #f3ebdf; }
+.evNum.long { font-size: 9.5px; letter-spacing: -.07em; } /* «100» o «M12» caben dentro de la barra */
 .evbar.off { visibility: hidden; }
 .arena.noev .evbar { display: none; }
 
@@ -921,6 +922,13 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .fig[data-empty=true] > svg { cursor: default; }
 .gt { font: 500 12px var(--text); fill: var(--mute); }
+.gGrid { stroke: color-mix(in srgb, var(--ink) 9%, transparent); stroke-width: 1; }
+.gMid { stroke: color-mix(in srgb, var(--ink) 26%, transparent); stroke-width: 1; stroke-dasharray: 4 4; }
+.gLine { fill: none; stroke: var(--brass); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.gUp { fill: color-mix(in srgb, var(--brass) 20%, transparent); }
+.gDown { fill: color-mix(in srgb, var(--clay) 20%, transparent); }
+.gDot { fill: var(--brass); }
+.gCur { stroke: color-mix(in srgb, var(--brass) 70%, transparent); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .ga { font: 600 13px var(--text); fill: var(--red); paint-order: stroke; stroke: var(--pan); stroke-width: 4px; }
 .gSeal { filter: drop-shadow(0 1px 1.2px #1a0b0359); }
 .graphEmpty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 16px 0 44px; color: var(--mute); font-size: 13px; text-align: center; background: color-mix(in srgb, var(--pan) 80%, transparent); }

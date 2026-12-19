@@ -253,8 +253,9 @@
 #gameSheet :is(.cTx,.cNote,.gtab) { font-size: 15px; }
 #gameSheet .cRe { font-size: 14px; }
 #gameSheet :is(.mstrip,.gActions,.navRow,#coachMore) { display: none; }
-#gameSheet .moves { display: flex; flex: 1 0 auto; min-height: 100px; }
-#gameSheet .sheetW { flex: auto; max-height: max(200px, 38dvh); }
+/* La planilla ocupa el alto que queda y se desplaza por dentro: los mandos de abajo siempre se ven enteros. */
+#gameSheet .moves { display: flex; flex: 1 1 0; min-height: 150px; }
+#gameSheet .sheetW { flex: 1 1 auto; min-height: 0; max-height: none; }
 #gameSheet .mv, #gameSheet .btn { min-height: 44px; }
 #gameSheet .ctl { flex: none; border-top: 1px solid var(--line); }
 #gameSheet .tools { padding: 4px 8px; }

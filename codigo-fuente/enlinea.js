@@ -20,7 +20,7 @@ function netToken() {
 function wsUrl() { return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'; }
 function acceptChallenge() {
   if (!NET.code) return;
-  if (NET.probed && !NET.ok) { toast('Para aceptar el reto, abre JaqueChess con su servidor («Iniciar ajedrez.bat»).'); return; }
+  if (NET.probed && !NET.ok) { toast(NET.none ? 'Los retos en línea todavía no están disponibles aquí.' : 'Para aceptar el reto, abre JaqueChess con su servidor («Iniciar ajedrez.bat»).'); return; }
   if (!netReady()) return;
   if (!compBusy()) netSend({ t: 'accept', code: NET.code });
   NET.code = '';
@@ -32,8 +32,10 @@ async function netProbe() {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 3000);
     const r = await fetch('/api/estado', { cache: 'no-store', signal: ctl.signal });
     clearTimeout(t);
-    const j = await r.json();
-    if (j && j.servidor === 'casilla') { NET.ok = true; netConnect(); }
+    let j = null;
+    try { j = await r.json(); } catch (e) {}
+    // La página respondió pero no tiene servidor de partidas (por ejemplo, alojada como sitio estático).
+    if (j && j.servidor === 'casilla') { NET.ok = true; netConnect(); } else NET.none = true;
   } catch (e) {}
   NET.probed = true;
   acceptChallenge();
@@ -213,6 +215,7 @@ function netStatHTML() {
   return '<span class="onDot on"></span><span>' + (others ? '<b>' + others + '</b> ' + (others === 1 ? 'persona más conectada' : 'personas más conectadas') : 'Nadie más conectado ahora mismo') + (games ? ' · <b>' + games + '</b> ' + (games === 1 ? 'partida' : 'partidas') + ' en curso' : '') + '</span>';
 }
 function netHowHTML(what) {
+  if (NET.none && location.protocol !== 'file:') return '<div class="netHow">' + ic('wifi') + '<span><b>' + what + ' todavía no está disponible aquí.</b> Mientras tanto, puedes jugar contra la computadora o con los rivales de la clasificación.</span></div><button type="button" class="btn" data-go="cpu">' + ic('cpu') + 'Jugar contra la computadora</button>';
   const help = location.protocol === 'file:' ? 'Abre <b>Iniciar ajedrez.bat</b> en el computador y usa la dirección que aparece en la ventana. En el celular, conéctate a la misma red wifi.' : 'No se pudo conectar con el servidor. Vuelve a cargar la página cuando tengas conexión.';
   return '<div class="netHow">' + ic('wifi') + '<span><b>' + what + ' requiere conexión al servidor.</b> ' + help + '</span></div><button type="button" class="btn" data-go="cpu">' + ic('cpu') + 'Jugar contra la computadora</button>';
 }

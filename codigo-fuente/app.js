@@ -167,6 +167,16 @@ function engineFor(e) {
   for (let i = 1; i < WEAK.length; i++) if (e <= WEAK[i][0]) { const [e0, r0] = WEAK[i - 1], [e1, r1] = WEAK[i]; r = r0 + (r1 - r0) * Math.max(0, e - e0) / (e1 - e0); break; } else r = WEAK[i][1];
   return { depth: 2, noise: 75, random: Math.round(r * 1000) / 1000, bookPlies: 4, time: 2500 };
 }
+// «Nivel de juego ≈» de una partida (análisis y tarjeta final): estimación orientativa a partir de la
+// precisión y el resultado. No cambia el Elo, que solo mueve glickoStep().
+function estimateElo(acc, res, n) {
+  const P = [[0, 400], [40, 450], [55, 700], [65, 900], [75, 1200], [82, 1450], [88, 1700], [93, 2000], [97, 2300], [100, 2400]];
+  let e = 600;
+  if (acc != null) for (let i = 1; i < P.length; i++) if (acc <= P[i][0]) { const [a0, e0] = P[i - 1], [a1, e1] = P[i]; e = e0 + (e1 - e0) * (acc - a0) / (a1 - a0); break; }
+  e += res === 'w' ? 120 : res === 'd' ? 40 : -60;
+  if (n < 8 && res === 'l') e = Math.min(e, 700);
+  return Math.max(400, Math.min(2400, Math.round(e / 10) * 10));
+}
 const nearestLevel = e => (e < 700 ? 'principiante' : e < 1000 ? 'facil' : e < 1500 ? 'medio' : e < 2050 ? 'dificil' : 'maestro');
 // Elo contra la computadora (Glicko, como chess.com): empiezas en el nivel que eliges y cada partida
 // mueve tu Elo según el Elo del rival y el resultado, no según la precisión. La incertidumbre (rd)
@@ -1019,7 +1029,8 @@ function drawGraph() {
   if (!graphDirty) { cursor(); return; }
   graphDirty = false;
   let h = '';
-  [0, 50, 100].forEach(p => { h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="var(--line)" stroke-width="1"' + (p === 50 ? ' stroke-dasharray="4 4"' : '') + '/><text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="gt">' + p + '%</text>'; });
+  // Marco completo: líneas a 0, 25, 50, 75 y 100 % de lado a lado; la del 50 % (igualdad) se marca más.
+  [0, 25, 50, 75, 100].forEach(p => { h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" class="' + (p === 50 ? 'gMid' : 'gGrid') + '"/>' + (p % 50 ? '' : '<text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="gt">' + p + '%</text>'); });
   const empty = $('graphEmpty');
   empty.textContent = hide ? 'La evaluación se muestra al terminar la partida.' : 'La gráfica se dibuja mientras juegas.';
   empty.hidden = !hide && n > 0;
@@ -1027,15 +1038,24 @@ function drawGraph() {
   if (!empty.hidden) { svg.innerHTML = h; return; }
   const pts = [];
   for (let i = 0; i <= n; i++) if (G.an[i] && !G.an[i].failed) pts.push([i, winPct(G.an[i].score * me)]);
-  if (pts.length > 1) {
-    const line = pts.map(([i, p], j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1)).join(' ');
-    h += '<defs><linearGradient id="graphArea" x2="0" y2="1"><stop stop-color="var(--teal)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--teal)" stop-opacity="0"/></linearGradient></defs>';
-    h += '<path d="' + line + ' L' + x(pts[pts.length - 1][0]).toFixed(1) + ' ' + y(0) + ' L' + x(pts[0][0]).toFixed(1) + ' ' + y(0) + ' Z" fill="url(#graphArea)"/>';
-    h += '<path d="' + line + '" fill="none" stroke="var(--brass)" stroke-width="2.2" stroke-linejoin="round"/>';
+  // Mientras se analiza, cada tramo seguido se dibuja aparte: nunca se unen con una recta posiciones
+  // que aún no tienen evaluación. El área va desde el 50 %: dorada si vas ganando, roja si vas perdiendo.
+  const runs = [];
+  for (const pt of pts) { const run = runs[runs.length - 1]; if (run && pt[0] - run[run.length - 1][0] === 1) run.push(pt); else runs.push([pt]); }
+  const mid = y(50).toFixed(1);
+  h += '<defs><clipPath id="gUp"><rect x="0" y="0" width="' + W + '" height="' + mid + '"/></clipPath><clipPath id="gDown"><rect x="0" y="' + mid + '" width="' + W + '" height="' + Hh + '"/></clipPath></defs>';
+  for (const run of runs) {
+    const line = run.map(([i, p], j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1)).join(' ');
+    if (run.length > 1) {
+      const area = line + ' L' + x(run[run.length - 1][0]).toFixed(1) + ' ' + mid + ' L' + x(run[0][0]).toFixed(1) + ' ' + mid + ' Z';
+      h += '<path d="' + area + '" class="gUp" clip-path="url(#gUp)"/><path d="' + area + '" class="gDown" clip-path="url(#gDown)"/>';
+      h += '<path d="' + line + '" class="gLine"/>';
+    } else h += '<circle cx="' + x(run[0][0]).toFixed(1) + '" cy="' + y(run[0][1]).toFixed(1) + '" r="2" class="gDot"/>';
   }
-  const step = Math.max(1, Math.ceil(n / 2 / (small ? 4 : 8)));
-  for (let mv = 1; mv * 2 - 1 <= n; mv += step) { const i = mv * 2 - 1; h += '<text x="' + x(i).toFixed(1) + '" y="' + (Hh - 8) + '" text-anchor="middle" class="gt">' + (G.full0 + mv - 1) + '</text>'; }
-  h += '<line id="graphCursor" y1="' + T + '" y2="' + (Hh - B) + '" stroke="var(--clay)" stroke-width="2"/>';
+  // Números de jugada redondos (1, 5, 10, 20…), sin pasarse del ancho.
+  const moves = Math.ceil(n / 2), room = small ? 5 : 9, step = [1, 2, 5, 10, 20, 25, 50, 100].find(s => moves / s <= room) || 200;
+  for (let mv = 1; mv * 2 - 1 <= n; mv = mv === 1 && step > 1 ? step : mv + step) { const i = mv * 2 - 1; h += '<text x="' + x(i).toFixed(1) + '" y="' + (Hh - 8) + '" text-anchor="middle" class="gt">' + (G.full0 + mv - 1) + '</text>'; }
+  h += '<line id="graphCursor" y1="' + T + '" y2="' + (Hh - B) + '" class="gCur"/>';
   let worst = null, seals = '';
   for (let i = 0; i < n; i++) {
     const r = shownCls(i), b = G.an[i + 1];
