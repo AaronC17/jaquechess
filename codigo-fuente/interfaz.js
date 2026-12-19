@@ -1365,11 +1365,16 @@ function endAgain() {
 }
 function endNew() { closeEnd(); if (G.kind === 'online') openNew('net'); else openNew(G.comp ? 'cpu' : PP.mode); }
 function endReview() {
-  closeEnd();
-  setTab('analisis');
+  closeEnd(!isPhone());
+  // En el celular la revisión es la pantalla del entrenador (tablero, comentario y Atrás/Adelante):
+  // se queda en «Partida» para que el entrenador comente el momento clave. El análisis completo
+  // sigue a un toque en «Partida». En pantallas grandes se abre la pestaña Análisis.
+  const coach = $('shell').classList.contains('live');
+  setTab(coach ? 'partida' : 'analisis');
   const km = keyMoments().find(x => x[1].mover === G.me);
   setView(km ? km[0] + 1 : 0, false);
-  if (isPhone()) $('gtabs').scrollIntoView({ block: 'start', behavior: 'auto' });
+  if (coach) { window.scrollTo(0, 0); pump(); }
+  else if (isPhone()) $('gtabs').scrollIntoView({ block: 'start', behavior: 'auto' });
 }
 
 // ───── Inicio

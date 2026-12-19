@@ -1484,9 +1484,18 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
   #stWeek i { max-width: 48px; }
   #stRecords { padding-top: 14px; }
   .stMain { border-top: 1px solid var(--line2); padding-top: 16px; }
-  .phTx { padding: 20px; }
+  /* En el celular el perfil y la actividad son más compactos, así Resultados se ve sin desplazarse. */
+  .phTx { padding: 14px 16px; gap: 14px; }
+  .phTx .avt { width: 54px; font-size: 22px; }
+  .phTx b { font-size: 20px; }
+  .phTx small { margin-top: 2px; }
+  .phEdit { margin-top: 5px; }
   #stEmpty { padding: 2px 0; }
-  #stElo { padding-block: 11px; }
+  #stElo { padding-block: 10px; }
+  .stSpread, .stSpread:has(#stEmpty:not([hidden])) { gap: 16px; }
+  #stWeek { gap: 5px; }
+  #stWeek span { gap: 4px; }
+  #stWeek i { max-width: 40px; }
 }
 #dataTools { margin-top: 32px; }
 #dataTools summary { cursor: pointer; width: fit-content; padding-block: 10px; font-size: 14px; color: var(--mute); }
@@ -1751,7 +1760,13 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   #ppResume .mini { width: 40px; }
   .paneBody:has(#ppResume:not([hidden])) { gap: 9px; padding-block: 10px; }
   #ppResume:not([hidden]) ~ #ppCpu, #ppCpu:has(#ppVarHelp:not([hidden])) { row-gap: 8px; }
-  #ppResume:not([hidden]) ~ #ppCpu #ppLevelDesc { min-height: 0; }
+  #ppResume:not([hidden]) ~ #ppCpu #ppLevelDesc { min-height: 0; font-size: 13px; line-height: 1.3; margin-top: 4px; }
+  /* Con una partida pendiente el formulario cabe sin desplazarse en un iPhone con la barra de Safari:
+     botones de nivel más bajos y «Color» solo para lectores de pantalla (Blancas · Al azar · Negras se explica solo). */
+  #ppResume:not([hidden]) ~ #ppCpu .lvO { padding-block: 4px; gap: 2px; }
+  #ppResume:not([hidden]) ~ #ppCpu .lvO .mp { width: 30px; height: 30px; }
+  #ppResume:not([hidden]) ~ #ppCpu #ppColL { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  #ppResumeW { margin-top: 4px; }
 }
 @container panel (max-height: 607px) {
   #ppResume:not([hidden]) ~ #ppCpu #ppLevelDesc, #ppCpu:has(#ppVarHelp:not([hidden])) #ppLevelDesc { display: none; }
@@ -2025,7 +2040,13 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   #ppResume:not([hidden]) ~ #ppCpu { row-gap: 12px; }
   #ppResume:not([hidden]) ~ #ppCpu :is(#ppAidL,.aid small) { display: none; }
   #ppResume:not([hidden]) ~ #ppCpu .aid { align-items: center; }
-  #ppResume:not([hidden]) ~ #ppCpu #ppLevelDesc { min-height: 0; }
+  #ppResume:not([hidden]) ~ #ppCpu #ppLevelDesc { min-height: 0; font-size: 13px; line-height: 1.3; margin-top: 4px; }
+  /* Con una partida pendiente el formulario cabe sin desplazarse en un iPhone con la barra de Safari:
+     botones de nivel más bajos y «Color» solo para lectores de pantalla (Blancas · Al azar · Negras se explica solo). */
+  #ppResume:not([hidden]) ~ #ppCpu .lvO { padding-block: 4px; gap: 2px; }
+  #ppResume:not([hidden]) ~ #ppCpu .lvO .mp { width: 30px; height: 30px; }
+  #ppResume:not([hidden]) ~ #ppCpu #ppColL { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  #ppResumeW { margin-top: 4px; }
 }
 @container preparacion (max-height: 690px) {
   .setupHead { padding-top: 12px; }
@@ -2048,6 +2069,10 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   .aid { align-items: center; }
   .paneJugar .paneFoot { padding-block: 6px 10px; }
   #ppResume:not([hidden]) ~ #ppCpu { row-gap: 8px; }
+}
+@container preparacion (max-height: 568px) {
+  /* Pantallas aún más bajas: la descripción del nivel queda para lectores de pantalla (aria-describedby). */
+  #ppResume:not([hidden]) ~ #ppCpu #ppLevelDesc { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 }
 @container preparacion (max-height: 554px) {
   .setupHead { display: none; }
@@ -10776,11 +10801,16 @@ function endAgain() {
 }
 function endNew() { closeEnd(); if (G.kind === 'online') openNew('net'); else openNew(G.comp ? 'cpu' : PP.mode); }
 function endReview() {
-  closeEnd();
-  setTab('analisis');
+  closeEnd(!isPhone());
+  // En el celular la revisión es la pantalla del entrenador (tablero, comentario y Atrás/Adelante):
+  // se queda en «Partida» para que el entrenador comente el momento clave. El análisis completo
+  // sigue a un toque en «Partida». En pantallas grandes se abre la pestaña Análisis.
+  const coach = $('shell').classList.contains('live');
+  setTab(coach ? 'partida' : 'analisis');
   const km = keyMoments().find(x => x[1].mover === G.me);
   setView(km ? km[0] + 1 : 0, false);
-  if (isPhone()) $('gtabs').scrollIntoView({ block: 'start', behavior: 'auto' });
+  if (coach) { window.scrollTo(0, 0); pump(); }
+  else if (isPhone()) $('gtabs').scrollIntoView({ block: 'start', behavior: 'auto' });
 }
 
 // ───── Inicio
