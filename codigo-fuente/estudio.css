@@ -1949,7 +1949,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   #ppLevelDesc { margin-top: 6px; min-height: 2.7em; }
   .setupHead:has(~ .paneJugar #ppResume:not([hidden])) { display: none; }
   #ppResume .mini { width: 40px; }
-  .paneJugar .paneBody:has(#ppResume:not([hidden])) { gap: 9px; padding-block: 8px; }
+  .paneJugar .paneBody:has(#ppResume:not([hidden])) { gap: clamp(9px, 25cqh - 136px, 12px); padding-block: 8px; }
 }
 @container preparacion (max-height: 644px) {
   .paneJugar .paneBody { gap: 10px; padding-block: 10px; }
@@ -1961,7 +1961,8 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   #ppAidL, .aid small { display: none; }
   .aid { align-items: center; }
   .paneJugar .paneFoot { padding-block: 6px 10px; }
-  #ppResume:not([hidden]) ~ #ppCpu { row-gap: 8px; }
+  /* Con una partida pendiente: el espacio entre bloques crece con el alto disponible (8 a 14 px). */
+  #ppResume:not([hidden]) ~ #ppCpu { row-gap: clamp(8px, 25cqh - 134px, 14px); }
 }
 @container preparacion (max-height: 568px) {
   /* Pantallas aún más bajas: la descripción del nivel queda para lectores de pantalla (aria-describedby). */
