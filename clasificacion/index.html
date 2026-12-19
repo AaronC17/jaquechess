@@ -1761,9 +1761,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   #ppResume:not([hidden]) ~ #ppCpu, #ppCpu:has(#ppVarHelp:not([hidden])) { row-gap: 8px; }
   #ppResume:not([hidden]) ~ #ppCpu #ppLevelDesc { min-height: 0; font-size: 13px; line-height: 1.3; margin-top: 4px; }
   /* Con una partida pendiente el formulario cabe sin desplazarse en un iPhone con la barra de Safari:
-     botones de nivel más bajos y «Color» solo para lectores de pantalla (Blancas · Al azar · Negras se explica solo). */
-  #ppResume:not([hidden]) ~ #ppCpu .lvO { padding-block: 4px; gap: 2px; }
-  #ppResume:not([hidden]) ~ #ppCpu .lvO .mp { width: 30px; height: 30px; }
+     «Color» solo para lectores de pantalla (Blancas · Al azar · Negras se explica solo). */
   #ppResume:not([hidden]) ~ #ppCpu #ppColL { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   #ppResumeW { margin-top: 4px; }
 }
@@ -2041,9 +2039,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   #ppResume:not([hidden]) ~ #ppCpu .aid { align-items: center; }
   #ppResume:not([hidden]) ~ #ppCpu #ppLevelDesc { min-height: 0; font-size: 13px; line-height: 1.3; margin-top: 4px; }
   /* Con una partida pendiente el formulario cabe sin desplazarse en un iPhone con la barra de Safari:
-     botones de nivel más bajos y «Color» solo para lectores de pantalla (Blancas · Al azar · Negras se explica solo). */
-  #ppResume:not([hidden]) ~ #ppCpu .lvO { padding-block: 4px; gap: 2px; }
-  #ppResume:not([hidden]) ~ #ppCpu .lvO .mp { width: 30px; height: 30px; }
+     «Color» solo para lectores de pantalla (Blancas · Al azar · Negras se explica solo). */
   #ppResume:not([hidden]) ~ #ppCpu #ppColL { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   #ppResumeW { margin-top: 4px; }
 }
@@ -2062,8 +2058,8 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   #ppCpu { row-gap: clamp(9px, 25cqh - 130px, 16px); }
   .levelTop, .paneJugar .lbl { margin-bottom: 6px; }
   .levelTop .lbl { margin-bottom: 0; }
-  .lvO { padding-block: 4px; }
-  .lvO .mp { width: 34px; height: 34px; }
+  .lvO { padding-block: 8px 9px; }
+  .lvO .mp { width: 36px; height: 36px; }
   #ppAidL, .aid small { display: none; }
   .aid { align-items: center; }
   .paneJugar .paneFoot { padding-block: 6px 10px; }
@@ -2075,6 +2071,8 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 }
 @container preparacion (max-height: 554px) {
   .setupHead { display: none; }
+  .lvO { padding-block: 4px; }
+  .lvO .mp { width: 34px; height: 34px; }
   .paneJugar .paneBody { padding-block: 8px; }
   #ppCpu { row-gap: clamp(8px, 25cqh - 117px, 19px); }
 }
