@@ -1415,7 +1415,10 @@ function reviewStart() {
   const km = keyMoments(), mine = km.find(x => x[1].mover === G.me);
   if (mine) return [mine[0] + 1, true];
   const done = !fullAnalysis(G) || allAnalyzed();
-  return [done && km.length ? km[0][0] + 1 : G.ucis.length, done];
+  // Sin un momento clave tuyo, la revisión abre en tu última jugada y no en la respuesta del rival.
+  let last = G.ucis.length - 1;
+  while (last >= 0 && G.snaps[last]?.t !== G.me) last--;
+  return [done && km.length ? km[0][0] + 1 : last >= 0 ? last + 1 : G.ucis.length, done];
 }
 function reviewRetarget() {
   const w = REVIEW_WAIT;
