@@ -19,7 +19,7 @@ function archiveRow(g) {
     date.toLocaleDateString('es', { day: 'numeric', month: 'short', year: today.getFullYear() === date.getFullYear() ? undefined : 'numeric' });
   const hour = isNaN(date) ? '' : date.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
   const acc = typeof g.acc === 'number' ? '<b>' + g.acc + ' %</b><small>Precisión</small>' : '';
-  const delta = typeof g.d === 'number' ? (g.d >= 0 ? '+' : '') + g.d + ' Elo' :
+  const delta = typeof g.d === 'number' ? (g.d >= 0 ? '+' : '−') + Math.abs(g.d) + ' Elo' :
     typeof g.est === 'number' ? 'Elo ' + g.est : '';
   const id = esc(g.id), title = esc(opening || who);
   return '<div class="archiveRow">' +

@@ -4,7 +4,7 @@
 // copia guardada de su idioma (la app saca la vista de la dirección).
 const SCOPE = new URL(self.registration.scope).pathname;
 const PREFIX = SCOPE === '/' ? 'jaquechess-' : 'jaquechess:' + SCOPE + ':';
-const VERSION = PREFIX + '99f9ce99fae1';
+const VERSION = PREFIX + '9f7bf22d3d3e';
 const MOTOR = PREFIX + 'motor';
 const INDEX = SCOPE + 'index.html', INDEX_EN = SCOPE + 'en/index.html';
 const SHELL = ['index.html', 'manifest.webmanifest', 'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-maskable-512.png', 'iconos/apple-touch-icon.png'];
@@ -18,6 +18,8 @@ self.addEventListener('activate', e => {
     .then(keys => Promise.all(keys.filter(k => (k.startsWith(PREFIX) || (SCOPE === '/' && k.startsWith('casilla-'))) && k !== VERSION && k !== MOTOR).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// La página pregunta la versión al cambiar de service worker: si ya es la suya, no avisa de recargar.
+self.addEventListener('message', e => { if (e.data === 'version' && e.ports[0]) e.ports[0].postMessage(VERSION); });
 
 async function serve(e, store, key, navigation) {
   let cache, hit;

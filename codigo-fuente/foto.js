@@ -40,6 +40,7 @@ function drawCrop() {
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(image, crop.x - edge, crop.y - edge, size, size, 0, 0, n, n);
   $('pfZoom').value = zoom;
+  $('pfZoom').style.setProperty('--played', (zoom - 100) / 3 + '%');
   $('pfZoomVal').value = zoom + ' %';
 }
 function startCrop(state) {

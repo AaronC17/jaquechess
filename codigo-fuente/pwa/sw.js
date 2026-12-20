@@ -18,6 +18,8 @@ self.addEventListener('activate', e => {
     .then(keys => Promise.all(keys.filter(k => (k.startsWith(PREFIX) || (SCOPE === '/' && k.startsWith('casilla-'))) && k !== VERSION && k !== MOTOR).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// La página pregunta la versión al cambiar de service worker: si ya es la suya, no avisa de recargar.
+self.addEventListener('message', e => { if (e.data === 'version' && e.ports[0]) e.ports[0].postMessage(VERSION); });
 
 async function serve(e, store, key, navigation) {
   let cache, hit;

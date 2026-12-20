@@ -12,7 +12,11 @@ import base64, hashlib, json, os, re, shutil, sys, wave
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, '..')
 leer = lambda n: open(os.path.join(AQUI, n), encoding='utf-8').read()
-escribir = lambda ruta, texto: open(ruta, 'w', encoding='utf-8', newline='\n').write(texto)
+PAGINAS_HTML = []   # páginas escritas: al final reciben la versión de la compilación (__JC_BUILD__)
+def escribir(ruta, texto):
+    if ruta.endswith('.html') and ruta not in PAGINAS_HTML:
+        PAGINAS_HTML.append(ruta)
+    open(ruta, 'w', encoding='utf-8', newline='\n').write(texto)
 
 # Audio PCM corto: sin peticiones de red ni espera de un decodificador al jugar.
 sonidos = {}
@@ -265,6 +269,13 @@ sw = leer(os.path.join('pwa', 'sw.js'))
 huella.update(sw.encode())
 version = huella.hexdigest()[:12]
 escribir(os.path.join(RAIZ, 'sw.js'), sw.replace('__VERSION__', version))
+# La página sabe de qué compilación es (la versión del service worker que la guarda): tras publicar,
+# «Hay una versión nueva» solo se avisa si la página abierta vino de la copia vieja (ver pwaInit).
+for ruta in PAGINAS_HTML:
+    texto = open(ruta, encoding='utf-8').read()
+    if texto.count('__JC_BUILD__') != 1:
+        raise ValueError(ruta + ': falta la marca __JC_BUILD__ de pwaInit (app.js).')
+    escribir(ruta, texto.replace('__JC_BUILD__', version))
 # ── Buscadores: qué rastrear y el mapa del sitio, con cada página enlazada a su versión en el otro idioma.
 escribir(os.path.join(RAIZ, 'robots.txt'),
     'User-agent: *\nAllow: /\nDisallow: /codigo-fuente/\nDisallow: /datos/\n\nSitemap: https://jaquechess.com/sitemap.xml\n')

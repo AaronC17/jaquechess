@@ -75,6 +75,11 @@
   border-radius: 8px; border: 1px solid var(--line2); background: light-dark(#fffdf9,#191410); box-shadow: inset 0 2px 3px #230f0312;
 }
 #anaSearch::placeholder, #impTxt::placeholder { color: var(--mute); opacity: .83; }
+/* La equis para borrar la búsqueda, en el tono del texto (Chrome y Android la pintaban azul). */
+#anaSearch::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none; width: 13px; height: 13px; margin: 0 4px 0 8px; cursor: pointer;
+  background: linear-gradient(45deg, transparent 44.5%, var(--mute) 44.5% 55.5%, transparent 55.5%), linear-gradient(-45deg, transparent 44.5%, var(--mute) 44.5% 55.5%, transparent 55.5%);
+}
 #anaFilters { display: flex; align-items: stretch; gap: clamp(18px,5.2cqi,36px); }
 #anaFilters button {
   display: inline-flex; gap: 7px; align-items: center; min-height: 44px; margin-bottom: -1px; z-index: 1; color: var(--mute);
@@ -148,7 +153,7 @@
 @container partidas (max-width: 494px) {
   .archivePick { grid-template-columns: auto minmax(0,1fr) auto; gap: 11px; }
   .archiveAcc { display: none; }
-  .archiveRow { grid-template-columns: 1fr 38px; }
+  .archiveRow { grid-template-columns: 1fr 44px; }
   .archiveResult { min-width: 0; }
   .archiveTitle b { font-size: 15px; }
   #anaFilters { justify-content: space-between; gap: 4px; }
@@ -159,7 +164,7 @@
 }
 @container partidas (max-width: 384px) {
   .archivePick { gap: 9px; padding: 11px 0 11px 8px; }
-  .archiveRow { grid-template-columns: 1fr 34px; }
+  .archiveRow { grid-template-columns: 1fr 44px; }
   .archiveTitle > span:not(.sr-only), .archiveRow small, .archiveResult span { font-size: 12px; }
   .archiveResult b { font-size: 13px; }
   .archiveTitle b { font-size: 14px; }
@@ -175,7 +180,9 @@
   #anaQuery { width: 52%; }
   #anaLibT { font-size: 19px; }
   #anaFilters span { display: none; }
-  .archiveRow .archiveOpen { width: 30px; justify-self: end; }
+  .archiveRow { grid-template-columns: 1fr 40px; }
+  .archivePick { gap: 8px; padding-left: 6px; }
+  .anaCollection .mini { width: 42px; }
   .archiveTitle small { gap: 4px; font-size: 11px; }
   .archiveResult > * { max-width: 64px; }
   #anaLines { grid-template-columns: minmax(0,1fr); }
@@ -229,6 +236,19 @@
   #anaLast { position: static; }
   #impTxt { min-height: 96px; height: 100px; }
   #importCard .impRow { margin: 10px 0; }
+  /* Toques de 44 px. El buscador con letra de 16 px (con menos, iOS acerca la página al tocarlo)
+     ocupa el ancho libre junto al título, así el texto de ayuda cabe también en inglés. */
+  .anaSteps .iconBtn, #anaPages .iconBtn { height: 44px; }
+  /* En iPhone la barra no salta al tocarla: hay que arrastrar el botón, así que es más grande. */
+  #anaRange { height: 30px; }
+  #anaRange::-webkit-slider-thumb { width: 20px; height: 20px; box-shadow: 0 0 0 3px var(--bg), var(--sh1); }
+  #anaRange::-moz-range-thumb { width: 20px; height: 20px; box-shadow: 0 0 0 3px var(--bg), var(--sh1); }
+  #anaPages .iconBtn { width: 44px; }
+  #anaReview { min-height: 44px; }
+  .anaLibHead { gap: 14px; }
+  #anaLibT { flex: none; }
+  #anaQuery { flex: 1 1 auto; width: auto; max-width: 280px; }
+  #anaSearch { height: 44px; font-size: 16px; text-overflow: ellipsis; }
 }
 @media (min-width: 768px) and (max-height: 650px) {
   .vAnalizar .wrap { padding-top: 12px; }

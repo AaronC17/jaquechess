@@ -412,7 +412,10 @@ function loadImportPosition(replay, fen, variant) {
   if (replay.attackedBy(king, replay.turn())) throw new Error('FEN');
 }
 function parsePGN(txt) {
-  const source = String(txt || '').trim();
+  let source = String(txt || '').trim();
+  // Una posición sola (el FEN que copian otras webs) vale como un PGN con su etiqueta [FEN "…"];
+  // antes daba «No reconocí la jugada 1».
+  if (/^[1-8pnbrqk]+(?:\/[1-8pnbrqk]+){7}\s+[wb](?:\s|$)/i.test(source) && !source.includes('"')) source = '[FEN "' + source.replace(/\s+/g, ' ') + '"]';
   if (source.length > 512 * 1024) return { ok: false, err: 'Pega el PGN de una sola partida, de hasta 512 KB.' };
   const headers = new Map(), toks = [];
   const endToken = /^(1-0|0-1|1\/2-1\/2|½-½|\*)$/;
@@ -923,19 +926,20 @@ function renderCoach() {
     title = !live() ? 'Revisando jugadas' : mine ? 'Turno de ' + lb().opp : 'Tu turno';
     sub = fig(moveLabel(k - 1)) + ' · ' + (mine ? 'tu jugada' : 'jugada ' + lb().de);
     text = live() ? 'Al terminar podrás revisar las jugadas y ver tu precisión.' : 'El reloj sigue en marcha. Vuelve a la posición actual para jugar.';
-  } else if (G.mode === 'play' && !live() && i < 0) {
+  } else if (G.mode === 'play' && !G.over && !live() && i < 0) {
     title = 'Posición inicial';
     sub = 'Revisando la partida';
     text = 'Toca el tablero para volver al juego.';
   } else if (i < 0) {
-    if (G.comp && G.mode === 'play') {
+    // Una partida terminada ya no vuelve «al juego» ni le toca a nadie: se revisa como las demás.
+    if (G.comp && G.mode === 'play' && !G.over) {
       const rival = G.comp.rival;
       title = G.me === 1 ? 'Te toca mover' : 'Empieza ' + (rival?.name || 'la computadora');
       sub = 'Juegas con ' + colName(G.me);
       text = (rival ? rival.style : 'Haz al menos ' + PLACEMENT_MOVES + ' jugadas para calcular tu Elo.') + ' Sin pistas ni opción de deshacer.';
     }
-    else if (G.mode === 'play' && G.kind === 'online') { title = E.turn() === G.me ? 'Te toca mover' : 'Juegan las blancas'; sub = 'Juegas con ' + colName(G.me); text = 'Partida contra ' + lb().opp + '. El reloj empieza cuando ambos hayan movido.'; }
-    else if (G.mode === 'play') {
+    else if (G.mode === 'play' && G.kind === 'online' && !G.over) { title = E.turn() === G.me ? 'Te toca mover' : 'Juegan las blancas'; sub = 'Juegas con ' + colName(G.me); text = 'Partida contra ' + lb().opp + '. El reloj empieza cuando ambos hayan movido.'; }
+    else if (G.mode === 'play' && !G.over) {
       title = E.turn() === G.me ? 'Te toca mover' : 'Empieza la computadora';
       sub = VARS[G.variant].name + ' · ' + (G.tc === 'none' ? 'Sin reloj' : tcObj(G.tc).name);
       text = 'Toca una pieza y su destino, o arrástrala. Si necesitas ayuda, pulsa «Pista».';
@@ -1013,7 +1017,7 @@ function drawGraph() {
   const n = G.ucis.length, me = G.me, small = W < 520, L = 44, R = 14, T = 12, B = 28, hide = liveHidden();
   const x = i => L + (n ? i / n : 0) * (W - L - R), y = p => T + (1 - p / 100) * (Hh - T - B);
   const selected = G.an[G.view], label = G.view ? fig(moveLabel(G.view - 1)) : 'Posición inicial';
-  setText('graphPosition', hide || !n ? '' : label + ' · ' + (selected && !selected.failed ? Math.round(winPct(selected.score * me)) + ' % de probabilidad de ganar' : selected?.failed ? 'Sin evaluación para esta posición' : 'Calculando…'));
+  setText('graphPosition', hide || !n ? '' : label + ' · ' + (selected && !selected.failed ? Math.round(winPct(selected.score * me)) + '\u00a0% de probabilidad de ganar' : selected?.failed ? 'Sin evaluación para esta posición' : 'Calculando…'));
   function cursor() {
     const line = $('graphCursor'), dot = $('graphPoint');
     if (!line || !dot) return;
@@ -1030,7 +1034,7 @@ function drawGraph() {
   graphDirty = false;
   let h = '';
   // Marco completo: líneas a 0, 25, 50, 75 y 100 % de lado a lado; la del 50 % (igualdad) se marca más.
-  [0, 25, 50, 75, 100].forEach(p => { h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" class="' + (p === 50 ? 'gMid' : 'gGrid') + '"/>' + (p % 50 ? '' : '<text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="gt">' + p + '%</text>'); });
+  [0, 25, 50, 75, 100].forEach(p => { h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" class="' + (p === 50 ? 'gMid' : 'gGrid') + '"/>' + (p % 50 ? '' : '<text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="gt">' + p + '\u00a0%</text>'); });
   const empty = $('graphEmpty');
   empty.textContent = hide ? 'La evaluación se muestra al terminar la partida.' : 'La gráfica se dibuja mientras juegas.';
   empty.hidden = !hide && n > 0;
@@ -1348,7 +1352,7 @@ function audioInit() {
   } catch (e) {}
 }
 let TOASTT = 0;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(TOASTT); TOASTT = setTimeout(() => { t.hidden = true; }, 3400); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.toggle('top', ROUTE === 'jugar' && G?.mode === 'puzzle'); t.hidden = false; clearTimeout(TOASTT); TOASTT = setTimeout(() => { t.hidden = true; }, 3400); }
 // El aviso anterior deja de ser útil al empezar otra acción, sobre todo si tapa una hoja.
 document.addEventListener('pointerdown', () => { $('toast').hidden = true; }, { capture: true, passive: true });
 function note(text) { NOTE = text; NOTEK = G.view; renderCoach(); }
@@ -1428,11 +1432,13 @@ function pump() {
   if (!hinting) {
     if (ROUTE !== 'jugar' && !(G.recorded && !G.accDone) && !G.comp) return;
     // Mientras piensa la computadora solo se analiza si sobran núcleos (su búsqueda va en otro).
-    if (playing && E.turn() !== G.me && (NOWORKER || SF_MAX < 3)) return;
+    if (playing && E.turn() !== G.me && (NOWORKER || !SF_PAR)) return;
     const rest = moveRemaining();
     if (rest || DRAG) { analysisTimer = setTimeout(pump, Math.max(rest, 35)); return; }
   }
-  if (playing && live() && !liveHidden() && n) {
+  // La jugada que comenta el entrenador va primero: al revisar en la última posición es la tuya (focusIdx),
+  // que no es la última jugada si la última fue del rival.
+  if ((playing ? live() && !liveHidden() : true) && n) {
     const [focus] = focusIdx();
     order.push(focus, focus + 1);
   }
@@ -1479,6 +1485,7 @@ function onAnalyzed(i) {
   }
   maybeFinalize();
   if (!$('mEnd').hidden) fillEnd();
+  if (REVIEW_WAIT) reviewRetarget();
   saveGame(true);
 }
 
@@ -2661,11 +2668,19 @@ function leavePractice() {
   scrollToBoard();
 }
 let SF = { w: null, ok: false, queue: [], cur: null, pv: [], ver: '', startTimer: 0, extra: [] };
-// Cuántos Stockfish pueden trabajar a la vez al revisar: uno por núcleo libre, hasta cuatro (uno con poca memoria).
+// Safari en iPhone y iPad informa como mucho 2 núcleos (por privacidad) aunque el aparato tenga 6.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Cuántos Stockfish pueden trabajar a la vez al revisar: uno por núcleo libre, hasta cuatro (uno con poca memoria;
+// cada uno reserva 128 MB). Safari no dice la memoria: dos solo en los iPhone de pantalla alargada (desde el X,
+// todos con 3 GB o más, sus dos núcleos rápidos); en los anteriores, de 2 GB, y en el iPad, uno.
 const SF_MAX = (() => {
-  const cores = navigator.hardwareConcurrency || 2, mem = navigator.deviceMemory || 4;
+  const two = /iPhone/.test(navigator.userAgent) && Math.max(screen.width, screen.height) >= 812;
+  const cores = Math.max(navigator.hardwareConcurrency || 2, two ? 3 : 0), mem = navigator.deviceMemory || 4;
   return Math.max(1, Math.min(cores - 1, mem <= 2 ? 1 : 4));
 })();
+// Mientras piensa la computadora también se analiza si sobran núcleos (desde cuatro, y en iPhone y iPad):
+// así la nota de tu jugada llega antes, sin esperar a su respuesta.
+const SF_PAR = SF_MAX >= 3 || IOS;
 // Tope de profundidad: en posiciones sencillas la búsqueda acaba antes del tiempo y no cambia la nota.
 const SF_DEPTH = 16;
 let stockfishStarted = false;
@@ -2692,7 +2707,7 @@ function sfInit() {
   try { w = new Worker(siteUrl('/*STOCKFISH_PATH*/stockfish/stockfish-19-lite-single.js')); } catch (e) { return; }
   SF.w = w;
   let stage = 0;
-  SF.startTimer = setTimeout(sfFail, 15000);
+  sfWatch(SF, 'startTimer', 15000, sfFail);
   w.onerror = ev => { ev.preventDefault(); sfFail(); };
   w.onmessage = e => {
     const line = String(e.data || '').trim();
@@ -2710,6 +2725,13 @@ function sfInit() {
   };
   try { w.postMessage('uci'); } catch (e) { sfFail(); }
 }
+// Plazo de Stockfish que no vence mientras el celular tiene la página suspendida (pantalla bloqueada u
+// otra app en el iPhone): el aviso llega entonces tarde y no significa que Stockfish haya fallado, así que
+// se vuelve a esperar el plazo entero. Antes se apagaba y el resto de la sesión analizaba el motor propio.
+function sfWatch(owner, key, ms, fail) {
+  const due = performance.now() + ms;
+  owner[key] = setTimeout(() => { if (performance.now() - due > 1000) sfWatch(owner, key, ms, fail); else fail(); }, ms);
+}
 function sfRun(q) { return new Promise((res, rej) => { if (!SF.w) { rej(new Error('sf')); return; } SF.queue.push({ q, res, rej }); sfPump(); }); }
 // Reparte la cola entre el Stockfish principal y los ayudantes libres.
 function sfPump() {
@@ -2724,7 +2746,7 @@ function sfPump() {
 function sfStart(slot, job) {
   slot.cur = job; slot.pv = [];
   const time = Math.max(80, Math.round(job.q.time)), fail = () => (slot === SF ? sfFail() : sfDrop(slot));
-  job.timer = setTimeout(fail, time + 5000);
+  sfWatch(job, 'timer', time + 5000, fail);
   try {
     const chess960 = !!job.q.chess960;
     if (chess960 !== slot.chess960) {
@@ -3034,7 +3056,16 @@ function pwaInit() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register(siteUrl('sw.js')).catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const sw = navigator.serviceWorker.controller;
+    if (!had || !sw) return;
+    // La página se pide a la red al abrirla, así que tras publicar casi siempre ya es la versión que trae el
+    // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
+    // página vino de la copia vieja (sin conexión o con la red muy lenta).
+    const ch = new MessageChannel();
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('__JC_BUILD__')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
+    try { sw.postMessage('version', [ch.port2]); } catch (e) {}
+  });
 }
 /*EN_LINEA*/
 const RO = new ResizeObserver(() => sizeBoard());
@@ -3078,7 +3109,7 @@ function start(hot) {
   render();
   try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ game: parkedGame() || (idle() ? savedSession : serialize()) })); } catch (e) {}
   initCaps();
-  netProbe();
+  netStart();
   pwaInit();
   window.__ajz = { get G() { return G; }, E, setView, render, startPuzzle, um: u => userMove(findUci(u)), get RT() { return RT; }, get PROF() { return PROF; } };
 }

@@ -26,9 +26,23 @@ function acceptChallenge() {
   NET.code = '';
   history.replaceState(null, '', WEB_PATHS ? routeUrl('jugar') + location.search : location.pathname + location.search + '#jugar');
 }
+// ¿Hay servidor de partidas? En casa («Iniciar ajedrez.bat», la red local) se pregunta al abrir. En una
+// dirección pública que puede ser un alojamiento estático (Vercel: /api/estado no existe y cada consulta
+// deja un 404 en la consola) se pregunta solo cuando hace falta: En línea, Amigo, Clasificación, un reto o
+// una partida en línea pendiente; y un 404 se recuerda un día (ajz-srv) para no volver a preguntar.
+const NET_HOME = !/^https?:$/.test(location.protocol) || !!location.port || /^(localhost|\[::1\]|127(\.\d+){3}|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[^.]+|.+\.local)$/i.test(location.hostname);
+const srvNone = () => { const t = load('ajz-srv'); return !NET_HOME && typeof t === 'number' && Date.now() - t < 864e5; };
+function netStart() {
+  if (NET_HOME || NET.code || load('ajz-online')) netProbe();
+  else if (srvNone()) { NET.none = NET.probed = true; renderNet(); }
+}
+function netNeed() { if (!NET.probed && !NET.probing) netProbe(); }
 async function netProbe() {
+  if (NET.probing) return;
+  NET.probing = true;
   if (!/^https?:$/.test(location.protocol)) { NET.probed = true; renderNet(); acceptChallenge(); return; }
-  try {
+  if (srvNone()) NET.none = true;
+  else try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 3000);
     const r = await fetch('/api/estado', { cache: 'no-store', signal: ctl.signal });
     clearTimeout(t);
@@ -36,6 +50,7 @@ async function netProbe() {
     try { j = await r.json(); } catch (e) {}
     // La página respondió pero no tiene servidor de partidas (por ejemplo, alojada como sitio estático).
     if (j && j.servidor === 'casilla') { NET.ok = true; netConnect(); } else NET.none = true;
+    if (r.status === 404 && !NET_HOME) save('ajz-srv', Date.now());
   } catch (e) {}
   NET.probed = true;
   acceptChallenge();
@@ -228,6 +243,7 @@ function netVariants(id, value, locked) {
 function renderNetPanel() {
   const m = PP.mode, live = netReady();
   if (!$('ppNet')) return;
+  if (m !== 'cpu') netNeed();
   // En línea
   $('ppNetOff').hidden = NET.ok || !NET.probed;
   $('ppNetOn').hidden = !NET.ok;
