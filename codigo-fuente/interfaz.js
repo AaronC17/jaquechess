@@ -858,9 +858,9 @@ let AVA_SAID = '', AVA_T = 0;
 // La cara va desde tu lado: un error del rival le alegra y su buena jugada o su mate lo preocupan.
 function setCoachMood(grade, mine = true, mate = false) {
   const ava = $('cAva'), c = grade?.c;
-  const mood = !c ? 'neutro' : !mine ? (mate ? 'mal' : c === 'malo' ? 'feliz' : c === 'maestra' || c === 'excelente' ? 'duda' : 'neutro')
+  const mood = !c ? 'neutro' : !mine ? (mate ? 'mal' : c === 'malo' ? 'feliz' : c === 'impreciso' ? 'bien' : c === 'maestra' || c === 'excelente' ? 'duda' : 'neutro')
     : c === 'maestra' || c === 'excelente' ? 'feliz'
-    : c === 'muybueno' || c === 'bueno' ? 'bien' : c === 'malo' ? 'mal' : 'neutro';
+    : c === 'muybueno' || c === 'bueno' ? 'bien' : c === 'impreciso' ? 'duda' : c === 'malo' ? 'mal' : 'neutro';
   if (!ava.classList.contains('m-' + mood)) {
     ava.classList.remove('m-neutro', 'm-bien', 'm-feliz', 'm-duda', 'm-mal');
     ava.classList.add('m-' + mood);
@@ -1003,18 +1003,22 @@ function renderAnalysis() {
   $('accOppL').textContent = 'Precisión ' + L.de;
   $('counts').innerHTML = '<thead><tr><th scope="col">Nota</th><th scope="col" title="' + esc(L.meCard) + '">' + esc(L.meCard) + '</th><th scope="col" title="' + esc(L.oppCard) + '">' + esc(L.oppCard) + '</th></tr></thead><tbody>' + CORDER.map(c => '<tr><td><span class="lab">' + gradeMark({ c }) + CLS[c].label + '</span></td><td>' + (hide ? '–' : sm.cnt[c]) + '</td><td>' + (hide ? '–' : so.cnt[c]) + '</td></tr>').join('') + '</tbody>';
   const km = keyMoments();
+  // Con la partida decidida la probabilidad apenas cambia: entonces se dice qué pasó (material o mate).
+  const what = (r, mine) => r.mat === 'hang' ? (mine ? 'regalas material' : 'regala material') : r.mat === 'miss' ? (mine ? 'no tomas material gratis' : 'no toma material gratis') : r.why === 'missed' ? (mine ? 'se te pasó un mate' : 'se le pasó un mate') : '';
   $('keys').innerHTML = km.length ? km.map(([i, r]) => {
-    const mine = r.mover === G.me, d = Math.round(r.wloss);
-    const desc = r.c === 'maestra' ? (mine ? 'Tu jugada brillante' : 'Jugada brillante ' + L.de) : mine ? (d >= 8 ? clsLabel(r) + ' · −' + d + ' puntos para ti' : clsLabel(r)) : 'Error ' + L.de + (d >= 8 ? ' · +' + d + ' para ti' : '');
+    const mine = r.mover === G.me, d = Math.round(r.wloss), w = d >= 8 ? '' : what(r, mine);
+    const desc = r.c === 'maestra' ? (mine ? 'Tu jugada brillante' : 'Jugada brillante ' + L.de) : mine ? clsLabel(r) + (d >= 8 ? ' · −' + d + ' puntos para ti' : w ? ' · ' + w : '') : clsLabel(r) + ' ' + L.de + (d >= 8 ? ' · +' + d + ' para ti' : w ? ' · ' + w : '');
     return '<button type="button" class="km" data-v="' + (i + 1) + '">' + gradeMark(r) + '<span class="kmT">' + figHTML(moveLabel(i)) + '</span><span class="kmD">' + esc(desc) + '</span><span class="kmGo">Ver</span></button>';
   }).join('') : '<p class="empty">' + (hide ? 'Aparecerán al terminar la partida.' : n && done < n + 1 ? 'Aparecerán cuando termine el análisis.' : n ? 'Sin errores graves ni jugadas brillantes.' : 'Juega unas jugadas para ver aquí tus aciertos y errores más importantes.') + '</p>';
   $('bNextKey').hidden = !km.length;
   let find = 'Juega o importa una partida para revisar tus decisiones jugada a jugada.';
   if (n && !hide) {
-    const worst = km.filter(x => x[1].c === 'malo' && x[1].mover === G.me && x[1].wloss >= 8).sort((x, y) => y[1].wloss - x[1].wloss)[0];
+    // Primero el error que más cambió la partida; si ninguno la cambió (ya estaba decidida), el más claro.
+    const errs = km.filter(x => x[1].c === 'malo' && x[1].mover === G.me), worst = errs.filter(x => x[1].wloss >= 8).sort((x, y) => y[1].wloss - x[1].wloss)[0] || errs.sort((x, y) => y[1].loss - x[1].loss)[0];
     const mae = sm.cnt.maestra;
     if (G.mode === 'puzzle') find = 'En los ejercicios cuenta encontrar el mate.';
-    else if (worst) find = 'Tras ' + fig(moveLabel(worst[0])) + ', tu probabilidad de ganar bajó del ' + Math.round(worst[1].before) + '\u00a0% al ' + Math.round(worst[1].after) + '\u00a0%.';
+    else if (worst && worst[1].wloss >= 8) find = 'Tras ' + fig(moveLabel(worst[0])) + ', tu probabilidad de ganar bajó del ' + Math.round(worst[1].before) + '\u00a0% al ' + Math.round(worst[1].after) + '\u00a0%.';
+    else if (worst) find = 'Tu error más claro fue ' + fig(moveLabel(worst[0])) + (worst[1].mat === 'hang' ? ': regalaste material.' : worst[1].mat === 'miss' ? ': no tomaste material gratis.' : worst[1].why === 'missed' ? ': se te pasó un mate.' : '.');
     else if (mae) find = 'Encontraste ' + mae + (mae === 1 ? ' jugada brillante.' : ' jugadas brillantes.');
     else if (done >= n + 1) find = 'Una partida sin errores graves de tu parte.';
     else find = 'Analizando la partida jugada a jugada…';

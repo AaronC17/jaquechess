@@ -593,8 +593,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
   animation: sealLight .45s var(--arrival) both;
 }
 .bdg.pop[data-grade=maestra]::after { width: 66%; height: 66%; top: -11%; right: -9%; background: #f8eeff; animation-duration: .58s; animation-iteration-count: 2; }
-.bdg.pop:is([data-grade=malo],[data-grade=grave]) { animation-name: sealError; }
-.bdg.pop:is([data-grade=forzada],[data-grade=malo],[data-grade=grave])::before { display: none; }
+.bdg.pop:is([data-grade=impreciso],[data-grade=malo],[data-grade=grave]) { animation-name: sealError; }
+.bdg.pop:is([data-grade=forzada],[data-grade=impreciso],[data-grade=malo],[data-grade=grave])::before { display: none; }
 :root[data-motion=off] .bdg.pop::before, :root[data-motion=off] .bdg.pop::after { display: none; }
 /* Rebotes suaves: la insignia llega con un pequeño salto, sin exagerar. */
 @keyframes sealLand {

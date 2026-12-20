@@ -3,8 +3,8 @@
 
 Estilo «chapa»: cara plana de color con un canto inferior del mismo tono (sin bordes de otro
 color) y signo blanco grande con sombra del mismo color. Excelente lleva una estrella propia de
-puntas redondeadas; la brillante es morada con rayos que giran despacio. Los signos «!!», «?»
-y «??» salen de Inter Display Black (licencia OFL).
+puntas redondeadas; la brillante es morada con rayos que giran despacio. Los signos «!!», «?!»,
+«?» y «??» salen de Inter Display Black (licencia OFL).
 
 Uso (desde codigo-fuente/):
   python3 herramientas/generar_notas.py [ruta de InterDisplay-Black.otf]
@@ -52,11 +52,12 @@ GRADES = {
     'excelente': ('#7ce8a2', '#22b35e', '#14803f', '#0a4f26'),
     'muybueno':  ('#78e0ee', '#13a3b9', '#0b7384', '#06464f'),
     'bueno':     ('#a9bfdd', '#5677a4', '#37547a', '#1f3149'),
+    'impreciso': ('#ffe58a', '#e8b416', '#b8860b', '#6b4b02'),
     'malo':      ('#ffb35f', '#f27a22', '#c0550f', '#7d3307'),
     'grave':     ('#ff7d6d', '#de3326', '#a31d16', '#66110d'),
     'forzada':   ('#bcb5ad', '#857c74', '#5e564f', '#38322e'),
 }
-ORDER = ('maestra', 'excelente', 'muybueno', 'bueno', 'malo', 'grave', 'forzada')
+ORDER = ('maestra', 'excelente', 'muybueno', 'bueno', 'impreciso', 'malo', 'grave', 'forzada')
 CY = 22.9   # centro de la cara (el canto asoma abajo)
 FR = 21.2   # radio de la cara
 
@@ -67,8 +68,12 @@ def _glyphs():
     e1, _ = letra('!', 24, CY, 25.5)
     we = letra('!', 0, 0, 22)[1]
     e2 = letra('!', 24 - we / 2 - 1.9, CY, 22)[0] + letra('!', 24 + we / 2 + 1.9, CY, 22)[0]
+    # «?!» (imprecisión): los dos signos a la altura del doble, centrados como pareja.
+    wi = letra('!', 0, 0, 21.5)[1]
+    izq = 24 - (wq + 1.2 + wi) / 2
+    qe = letra('?', izq + wq / 2, CY + .1, 21.5)[0] + letra('!', izq + wq + 1.2 + wi / 2, CY, 21.5)[0]
     return {
-        'excelente': ('f', e1), 'maestra': ('f', e2), 'malo': ('f', q1), 'grave': ('f', q2),
+        'excelente': ('f', e1), 'maestra': ('f', e2), 'malo': ('f', q1), 'grave': ('f', q2), 'impreciso': ('f', qe),
         'bueno':   ('s', 'M14.2 %sl6.3 6.3 13-13.2' % f(CY + .9), 5.8),
         'forzada': ('s', 'M12.4 %sh20.4M25.4 %sl7.4 7.4-7.4 7.4' % (f(CY), f(CY - 7.4)), 5.3),
     }

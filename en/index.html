@@ -696,8 +696,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
   animation: sealLight .45s var(--arrival) both;
 }
 .bdg.pop[data-grade=maestra]::after { width: 66%; height: 66%; top: -11%; right: -9%; background: #f8eeff; animation-duration: .58s; animation-iteration-count: 2; }
-.bdg.pop:is([data-grade=malo],[data-grade=grave]) { animation-name: sealError; }
-.bdg.pop:is([data-grade=forzada],[data-grade=malo],[data-grade=grave])::before { display: none; }
+.bdg.pop:is([data-grade=impreciso],[data-grade=malo],[data-grade=grave]) { animation-name: sealError; }
+.bdg.pop:is([data-grade=forzada],[data-grade=impreciso],[data-grade=malo],[data-grade=grave])::before { display: none; }
 :root[data-motion=off] .bdg.pop::before, :root[data-motion=off] .bdg.pop::after { display: none; }
 /* Rebotes suaves: la insignia llega con un pequeño salto, sin exagerar. */
 @keyframes sealLand {
@@ -3929,6 +3929,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <linearGradient id="nt-excelente" x2="0" y2="1"><stop stop-color="#44c778"/><stop offset=".55" stop-color="#22b35e"/><stop offset="1" stop-color="#1ea656"/></linearGradient>
 <linearGradient id="nt-muybueno" x2="0" y2="1"><stop stop-color="#39bacd"/><stop offset=".55" stop-color="#13a3b9"/><stop offset="1" stop-color="#1197ac"/></linearGradient>
 <linearGradient id="nt-bueno" x2="0" y2="1"><stop stop-color="#7692ba"/><stop offset=".55" stop-color="#5677a4"/><stop offset="1" stop-color="#4e6e9a"/></linearGradient>
+<linearGradient id="nt-impreciso" x2="0" y2="1"><stop stop-color="#f1c742"/><stop offset=".55" stop-color="#e8b416"/><stop offset="1" stop-color="#dca813"/></linearGradient>
 <linearGradient id="nt-malo" x2="0" y2="1"><stop stop-color="#f79039"/><stop offset=".55" stop-color="#f27a22"/><stop offset="1" stop-color="#e6711d"/></linearGradient>
 <linearGradient id="nt-grave" x2="0" y2="1"><stop stop-color="#eb4f41"/><stop offset=".55" stop-color="#de3326"/><stop offset="1" stop-color="#cf2e22"/></linearGradient>
 <linearGradient id="nt-forzada" x2="0" y2="1"><stop stop-color="#9a928a"/><stop offset=".55" stop-color="#857c74"/><stop offset="1" stop-color="#7b726b"/></linearGradient>
@@ -3956,6 +3957,12 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-bueno)"/>
   <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-luz)"/>
   <g stroke="#1f3149" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.8" transform="translate(0 1.6)" opacity=".5"><path d="M14.2 23.8l6.3 6.3 13-13.2"/></g><g stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.8"><path d="M14.2 23.8l6.3 6.3 13-13.2"/></g>
+</symbol>
+<symbol id="nota-impreciso" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="22.5" fill="#b8860b"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-impreciso)"/>
+  <circle cx="24" cy="22.9" r="21.2" fill="url(#nt-luz)"/>
+  <g fill="#6b4b02" transform="translate(0 1.6)" opacity=".5"><path d="M17.64 26.85H22.45V26.34C22.45 24.92 23.77 24.08 25.41 23.02C27.21 21.87 28.07 20.19 28.07 18.02C28.07 14.64 24.96 12.25 20.51 12.25C15.81 12.25 12.69 15.17 12.69 19.17H17.92C17.92 17.65 18.92 16.64 20.42 16.64C21.77 16.64 22.7 17.48 22.7 18.69C22.7 19.67 22.09 20.55 20.8 21.18C18.37 22.37 17.64 23.5 17.64 26.03ZM20.13 33.75C21.74 33.75 23.05 32.44 23.05 30.83C23.05 29.21 21.74 27.9 20.13 27.9C18.51 27.9 17.2 29.21 17.2 30.83C17.2 32.44 18.51 33.75 20.13 33.75ZM29.81 26.65H34.77L35.31 12.15H29.27ZM32.29 33.65C33.93 33.65 35.26 32.32 35.26 30.69C35.26 29.05 33.93 27.72 32.29 27.72C30.65 27.72 29.33 29.05 29.33 30.69C29.33 32.32 30.65 33.65 32.29 33.65Z"/></g><g fill="#fff"><path d="M17.64 26.85H22.45V26.34C22.45 24.92 23.77 24.08 25.41 23.02C27.21 21.87 28.07 20.19 28.07 18.02C28.07 14.64 24.96 12.25 20.51 12.25C15.81 12.25 12.69 15.17 12.69 19.17H17.92C17.92 17.65 18.92 16.64 20.42 16.64C21.77 16.64 22.7 17.48 22.7 18.69C22.7 19.67 22.09 20.55 20.8 21.18C18.37 22.37 17.64 23.5 17.64 26.03ZM20.13 33.75C21.74 33.75 23.05 32.44 23.05 30.83C23.05 29.21 21.74 27.9 20.13 27.9C18.51 27.9 17.2 29.21 17.2 30.83C17.2 32.44 18.51 33.75 20.13 33.75ZM29.81 26.65H34.77L35.31 12.15H29.27ZM32.29 33.65C33.93 33.65 35.26 32.32 35.26 30.69C35.26 29.05 33.93 27.72 32.29 27.72C30.65 27.72 29.33 29.05 29.33 30.69C29.33 32.32 30.65 33.65 32.29 33.65Z"/></g>
 </symbol>
 <symbol id="nota-malo" viewBox="0 0 48 48">
   <circle cx="24" cy="24" r="22.5" fill="#c0550f"/>
@@ -6390,7 +6397,8 @@ const CLS = {
   excelente: { label: 'Excellent', col: 'light-dark(#178a47,#22b35e)', desc: 'The engine\'s best move, an equivalent alternative or a mate.' },
   muybueno: { label: 'Very good', col: 'light-dark(#0c8597,#13a3b9)', desc: 'Almost the best: you lose very little.' },
   bueno: { label: 'Good', col: 'light-dark(#45648e,#5677a4)', desc: 'Correct, but there was a stronger move.' },
-  malo: { label: 'Mistake', col: '#af3933', desc: 'Loses material, an advantage or the game. With two signs (??) it\'s a blunder.' },
+  impreciso: { label: 'Inaccuracy', col: 'light-dark(#946c00,#d9a514)', desc: 'You give up part of your advantage or miss something better, but it isn\'t a mistake.' },
+  malo: { label: 'Mistake', col: '#af3933', desc: 'Loses material, an advantage or the game, even if you were already far ahead or far behind. With two signs (??) it\'s a blunder.' },
   forzada: { label: 'Forced', col: '#625c57', desc: 'It was the only legal move. It doesn\'t count toward accuracy.' }
 };
 const CORDER = Object.keys(CLS);
@@ -6775,8 +6783,9 @@ function snap() { return { b: E.boardCopy(), chk: E.inCheck(), k: E.king(), t: E
 function findUci(u) { const lm = E.legal(); for (let i = 0; i < lm.length; i++) if (E.uci(lm[i]) === u) return lm[i]; return 0; }
 function moveMeta(engine, m) {
   const from = m & 127, to = (m >> 7) & 127;
-  const drop = (m >> 17) === 4;
-  return { cap: (m >> 17) < 3 && (!!engine.piece(to) || (m >> 17) === 2), chk: engine.inCheck(), esc: !drop && engine.attackedBy(from, -engine.turn()), pc: drop ? from : Math.abs(engine.piece(from)), drop };
+  const drop = (m >> 17) === 4, cap = (m >> 17) < 3 && (!!engine.piece(to) || (m >> 17) === 2);
+  // ct: tipo de la pieza capturada (1 al paso), para saber cuánto material recupera la jugada.
+  return { cap, ct: cap ? ((m >> 17) === 2 ? 1 : Math.abs(engine.piece(to))) : 0, chk: engine.inCheck(), esc: !drop && engine.attackedBy(from, -engine.turn()), pc: drop ? from : Math.abs(engine.piece(from)), drop };
 }
 function pushMove(m) {
   G.meta.push(moveMeta(E, m));
@@ -6950,7 +6959,24 @@ function classify(i) {
   const recap = G.meta[i - 1]?.cap && landingSquare(G.moves[i - 1]) === landingSquare(G.moves[i]);
   return (G.cls[i] = gradeMove(a, b, G.ucis[i], G.snaps[i].t, G.meta[i], recap));
 }
+// Material que la jugada regala o deja de ganar frente a la mejor, según el intercambio estático (SEE):
+// hang, lo que puede ganar el rival: la pieza que llega a una casilla atacada (b.lastSac, neto de lo que
+// capturó) u otra que su mejor respuesta captura; miss, lo que ganaba tu mejor jugada si era una captura.
+// Al coronar, la pieza nueva solo arriesga el peón.
+function materialAtStake(a, b, uci, meta) {
+  const promo = uci.length > 4 ? VALS['nbrq'.indexOf(uci[4]) + 2] - 100 : 0, took = VALS[meta.ct || 0] + promo, dest = uci.slice(2, 4);
+  let hang = Math.max((b.lastSac || 0) - promo, b.cap && b.gain >= 200 && b.capSq !== dest ? b.gain - took : 0);
+  // Si el rival hace la misma captura que contra la mejor jugada (a.reply), se comparan los dos cambios
+  // completos (bl): lo que también se perdía con la mejor no es culpa de esta.
+  if (a.reply && b.best === a.reply && a.bl != null && b.bl != null) hang = Math.min(hang, a.bl - (took - b.bl));
+  const miss = a.cap && a.gain >= 200 && uci !== a.best && a.capSq !== dest ? a.gain - took : 0;
+  return { hang, miss, took };
+}
 // Tanto la exhibición como el entrenador puntúan desde el lado que acaba de mover.
+// La pérdida se mide en puntos de probabilidad de ganar (como lichess y chess.com): Muy buena ≤ 1,6 ·
+// Buena ≤ 5 · Imprecisión ≤ 8 · Error > 8 (grave desde 25). Esa probabilidad casi no se mueve cuando la
+// partida ya está decidida (de +12 a +3, o de −11 a −20, sigue cerca del 100 % o del 0 %), así que
+// regalar material se mide aparte, con su valor confirmado por la evaluación: una pieza nunca sale como Buena.
 function gradeMove(a, b, uci, mover, meta, recap) {
   const before = winPct(a.score * mover), after = winPct(b.score * mover);
   const mate = b.over === 'mate', isBest = uci === a.best;
@@ -6959,25 +6985,43 @@ function gradeMove(a, b, uci, mover, meta, recap) {
   // Evitar que las oscilaciones del motor al comparar dos mates o dos posiciones
   // ya decididas se conviertan en errores de cien o más centipeones.
   const cpLoss = Math.max(0, (a.score - b.score) * mover);
-  let loss = wloss, why = '';
+  const hadMate = a.mate * mover > 0, keptMate = b.mate * mover > 0, allowsMate = b.mate * mover < 0, matedAnyway = a.mate * mover < 0;
+  let loss = wloss, why = '', mat = '';
   if (!isBest && !mate && !forced) {
     if (!a.mate && !b.mate && after > 10 && after < 90) loss = Math.max(loss, (winPct(cpLoss) - 50) * .5);
-    if (b.mate * mover < 0 && !(a.mate * mover < 0)) loss = Math.max(loss, before >= 25 ? 25 : 10);
-    if (a.mate * mover > 0 && !(b.mate * mover > 0)) { loss = Math.max(loss, 5); why = 'missed'; }
+    // Permitir mate: error grave si no ibas perdiendo (25 % o más) y error si ya ibas perdiendo; solo es una
+    // imprecisión si perdías de mucho (−10 o menos) y el mate es largo (más de 3 jugadas): con más tiempo
+    // el motor suele verlo ya antes de la jugada.
+    if (allowsMate && !matedAnyway) loss = Math.max(loss, before >= 25 ? 25 : before > 2.5 || Math.abs(b.mate) <= 3 ? 10 : 6);
+    // Dejar pasar un mate: error si era corto (mate en 4 o menos) y tras la jugada ya no ganas por +10 o
+    // más; si no, imprecisión.
+    if (hadMate && !keptMate) { loss = Math.max(loss, after >= 97.5 || a.mate * mover > 4 ? 6 : 8.5); why = 'missed'; }
+    // Material regalado o no tomado (desde dos peones), si la evaluación confirma al menos la mitad. No
+    // cuenta si conservas tu mate o si el rival ya tenía mate antes de tu jugada.
+    if (!keptMate && !matedAnyway) {
+      const { hang, miss } = materialAtStake(a, b, uci, meta);
+      const cost = v => v < 200 || !(hadMate || (!a.mate && cpLoss >= v / 2)) ? 0 : (winPct(Math.min(v, hadMate ? 900 : cpLoss, 900)) - 50) * .5;
+      // Lo que regalas cuenta entero. Lo que no tomas, como mucho una imprecisión si la partida ya estaba
+      // decidida (sigues ganando por +10 o más, o perdías por −10 o más incluso tomándolo).
+      const mh = cost(hang), mm = after >= 97.5 || before <= 2.5 ? Math.min(cost(miss), 7.5) : cost(miss);
+      if (Math.max(mh, mm) > loss) { loss = Math.max(mh, mm); mat = mh >= mm ? 'hang' : 'miss'; }
+    }
   }
   // Contrastar con la segunda línea: un cambio de evaluación tras buscar un
   // turno más no significa que dos movimientos fueran equivalentes.
   const tied = a.second != null && Math.abs(a.score - a.second) <= 8 && cpLoss <= 8 && loss <= .4;
   let c = forced ? 'forzada' : (isBest || mate || tied) ? 'excelente' :
-    loss <= 1.6 ? 'muybueno' : loss <= 8 ? 'bueno' : 'malo';
-  // Una recaptura, un cambio equivalente o un mate inmediato no son sacrificios.
+    loss <= 1.6 ? 'muybueno' : loss <= 5 ? 'bueno' : loss <= 8 ? 'impreciso' : 'malo';
+  // Una recaptura, un cambio equivalente o un mate inmediato no son sacrificios. Tampoco la pieza atacada que
+  // captura antes de caer y recupera lo dado al momento (lo capturado menos b.bl, tras la respuesta y la tuya).
   if (c === 'excelente' && isBest && !mate && !recap && after >= 38 && a.n > 1) {
     const second = a.second == null ? null : winPct(a.second * mover);
-    const sac = meta.pc >= 2 && meta.pc <= 5 && b.lastSac >= 200 && (before < 96 || (second != null && second < 85));
+    const regained = meta.esc && meta.cap && b.bl != null && materialAtStake(a, b, uci, meta).took - b.bl > -200;
+    const sac = meta.pc >= 2 && meta.pc <= 5 && b.lastSac >= 200 && !regained && (before < 96 || (second != null && second < 85));
     const only = second != null && second < 30 && before - second >= 22 && !meta.cap && !meta.chk && !meta.esc && after <= 93;
     if (sac || only) { c = 'maestra'; why = sac ? 'sac' : 'only'; }
   }
-  return { c, loss, wloss, before, after, isBest, why, best: a.bestSan, bestUci: a.best, mover };
+  return { c, loss, wloss, before, after, isBest, why, mat, best: a.bestSan, bestUci: a.best, mover };
 }
 const liveHidden = () => G.mode === 'play' && !G.over && (!S.live || !!G.comp || G.kind === 'online');
 const shownCls = i => (liveHidden() ? null : classify(i));
@@ -7015,21 +7059,22 @@ function coachText(i, r, rIdx) {
     if (r.c === 'excelente') { const p = purposeOf(G.ucis[i], i, 'your'); return (r.isBest ? 'It\'s exactly the move the engine chooses' : 'As good as the engine\'s best move') + (p ? ': it ' + p + '.' : '.'); }
     if (r.c === 'muybueno') return 'Very good move. The engine preferred ' + best + ', but the difference is minimal.';
     if (r.c === 'bueno') { const p = purposeOf(r.bestUci, i, 'your'); return 'Correct move, although ' + best + ' was stronger' + (p ? ': it ' + p + '.' : '.'); }
-    if (r.c === 'malo') return whyText(i, r, rIdx);
-    let t = r.wloss >= 8 ? 'This move costs you ' + Math.round(r.wloss) + ' points of winning chances.' : 'Your position was already difficult, and this move makes it much worse.';
-    const replied = rIdx >= 0 && b && G.ucis[rIdx] === b.best;
-    if (b && b.mate && Math.sign(b.mate) === -G.me) t += ' It allows mate in ' + Math.abs(b.mate) + '.';
-    else if (b && b.cap && b.gain >= 200) t += replied ? ' ' + cap1(L.opp) + ' replied ' + fig(b.bestSan) + ' and won your ' + PNAME[b.cap] + ' on ' + b.capSq + '.' : ' ' + cap1(L.opp) + ' can reply ' + fig(b.bestSan) + ' and win your ' + PNAME[b.cap] + ' on ' + b.capSq + '.';
-    else if (b && b.bestSan) t += replied ? ' ' + cap1(L.opp) + ' took advantage with ' + fig(b.bestSan) + '.' : ' The strong reply ' + L.de + ' is ' + fig(b.bestSan) + '.';
-    if (best) t += ' A better move was ' + best + '.';
-    return t;
+    if (r.c === 'impreciso') {
+      // Imprecisión: se pierde parte de la ventaja, o no se toma material cuando la partida ya estaba decidida.
+      const f = r.mat === 'miss' ? moveFacts(i) : null;
+      if (f && f.missCap) return 'You missed a chance to win material: with ' + fig(f.missCap.san) + ' you would have captured their ' + PNAME[f.missCap.t] + ' on ' + f.missCap.sq + '.' + (r.after >= 90 ? ' You\'re still well ahead, but it was free.' : ' The game was already very hard, but it was free.');
+      const p = purposeOf(r.bestUci, i, 'your');
+      return (r.after >= 90 ? 'You\'re still winning, but you give up part of your advantage.' : r.before <= 10 ? 'Your position was already difficult, and it gets a little worse.' : r.before >= 55 ? 'You give up part of your advantage.' : 'Your position gets a little worse.') + (best ? ' A better move was ' + best + (p ? ', which ' + p : '') + '.' : '');
+    }
+    return whyText(i, r, rIdx);
   }
   const Opp = cap1(L.opp);
   if (r.c === 'maestra') return Opp + ' found a brilliant move' + (r.why === 'sac' ? ': it sacrifices material and the position justifies it.' : ': it was the only move that held the position.');
   if (r.c === 'excelente') return Opp + ' played ' + (r.isBest ? 'the best move.' : 'one of the best moves.');
   if (r.c === 'muybueno') return 'Good decision ' + L.de + ', although ' + best + ' was slightly better.';
   if (r.c === 'bueno') return 'Correct move ' + L.de + '; ' + best + ' was stronger.';
-  let t = r.wloss >= 8 ? 'Mistake ' + L.de + ': your chances go up ' + Math.round(r.wloss) + ' points.' : 'Mistake ' + L.de + ': it makes their position much worse.';
+  if (r.c === 'impreciso') return r.mat === 'miss' ? Opp + ' missed ' + best + ', which won material.' : 'Inaccurate move ' + L.de + ': ' + best + ' was much better.';
+  let t = r.wloss >= 8 ? 'Mistake ' + L.de + ': your chances go up ' + Math.round(r.wloss) + ' points.' : r.mat === 'hang' ? 'Mistake ' + L.de + ': gives away material.' : r.mat === 'miss' ? 'Mistake ' + L.de + ': missed ' + best + ', which won material.' : 'Mistake ' + L.de + ': it makes their position much worse.';
   if (b && b.mate && Math.sign(b.mate) === G.me) t += ' You have mate in ' + Math.abs(b.mate) + ': ' + fig(b.bestSan) + '.';
   else if (b && b.bestSan) t += ' Take advantage with ' + fig(b.bestSan) + (b.cap && b.gain >= 200 ? ', which wins their ' + PNAME[b.cap] + '.' : '.');
   return t;
@@ -7316,7 +7361,7 @@ function rivalTitle(i, r) {
   const L = lb();
   if (G.an[i + 1]?.over === 'mate') return 'Checkmate';
   if (r.c === 'forzada') return clsLabel(r);
-  if (r.c === 'malo') return cap1(clsLabel(r).toLowerCase()) + ' ' + L.de;
+  if (r.c === 'malo' || r.c === 'impreciso') return clsLabel(r) + ' ' + L.de;
   return (r.c === 'maestra' ? 'Brilliant move ' : 'Good move ') + L.de;
 }
 function renderCoachNote() {
@@ -7341,6 +7386,7 @@ function briefComment(i, r) {
     if (f?.hang) return 'In danger: your ' + PNAME[f.hang.t] + ' on ' + f.hang.sq + '.';
     if (f?.missCap) return 'You could have won material with ' + fig(f.missCap.san) + '.';
   }
+  if (r.c === 'impreciso' && r.mat === 'miss') return 'You could have won material with ' + fig(r.best) + '.';
   return r.best ? 'The engine preferred ' + fig(r.best) + '.' : '';
 }
 function renderVariantCoach() {
@@ -7418,7 +7464,7 @@ function renderCoach() {
     } else if (liveHidden()) { title = 'Move recorded'; text = G.comp ? 'Grades and analysis will be available when the game ends.' : 'You chose to see the grades at the end. You\'ll see them when the game is over.'; }
     else if (G.an[i]?.failed || G.an[i + 1]?.failed) { title = 'No evaluation'; text = 'The engine couldn\'t evaluate this move. You can retry from the Analysis tab.'; }
     else { title = 'Analizando…'; text = 'The engine is evaluating this move.'; }
-    if (rIdx >= 0) { const rr = shownCls(rIdx); reply = cap1(lb().opp) + ' replied ' + fig(G.sans[rIdx]) + (!rr ? '.' : G.an[rIdx + 1]?.over === 'mate' ? ' and checkmated you.' : rr.c === 'malo' ? ': ' + clsLabel(rr).toLowerCase() + '.' : rr.c === 'maestra' ? ': a brilliant move.' : ': a good reply.'); }
+    if (rIdx >= 0) { const rr = shownCls(rIdx); reply = cap1(lb().opp) + ' replied ' + fig(G.sans[rIdx]) + (!rr ? '.' : G.an[rIdx + 1]?.over === 'mate' ? ' and checkmated you.' : rr.c === 'malo' ? ': ' + clsLabel(rr).toLowerCase() + '.' : rr.c === 'impreciso' ? ': an inaccuracy.' : rr.c === 'maestra' ? ': a brilliant move.' : ': a good reply.'); }
   }
   show.here = canPlayFromHere();
   setCoachMood(grade, i < 0 || G.snaps[i]?.t === G.me, i >= 0 && G.an[i + 1]?.over === 'mate');
@@ -8472,7 +8518,7 @@ function pgnText() {
     else if (i === 0) mv += G.full0 + '... ';
     if (G.study) { mv += G.sans[i] + ' {' + G.study[i + 1] + '}\n'; continue; }
     const r = shownCls(i);
-    mv += G.sans[i] + (r && r.c === 'maestra' ? '!!' : r && r.c === 'malo' ? (r.loss >= 25 ? '??' : '?') : '') + ' ';
+    mv += G.sans[i] + (!r ? '' : r.c === 'maestra' ? '!!' : r.c === 'impreciso' ? '?!' : r.c === 'malo' ? (gradeId(r) === 'grave' ? '??' : '?') : '') + ' ';
   }
   return h + '\n' + mv + res + '\n';
 }
@@ -8586,7 +8632,7 @@ function buildPrompt(kind) {
   if (kind === 'move' && fi >= 0) {
     const i = fi, r = classify(i), mine = G.snaps[i].t === G.me, b = G.an[i + 1];
     l.push('Move to explain: ' + moveLabel(i) + (mine ? ' (the student\'s move).' : ' (the opponent\'s move).'));
-    if (r) l.push('The engine classified it as "' + CLS[r.c].label + '". Winning chances of the player who moved: ' + Math.round(r.before) + '% before and ' + Math.round(r.after) + '% after. Best move according to the engine: ' + r.best + '.');
+    if (r) l.push('The engine classified it as "' + clsLabel(r) + '". Winning chances of the player who moved: ' + Math.round(r.before) + '% before and ' + Math.round(r.after) + '% after. Best move according to the engine: ' + r.best + '.');
     if (b && b.bestSan) l.push('The other side\'s best reply according to the engine: ' + b.bestSan + '.');
     l.push('Position after the move (FEN): ' + fenAt(i + 1));
     l.push('Explain the idea behind the move, why it deserves that classification and what the student should learn. If it was bad, point out the concrete threat they missed.');
@@ -8598,8 +8644,8 @@ function buildPrompt(kind) {
   } else {
     const sm = statsFor(G.me);
     l.push('Estado: ' + (G.over ? (G.over.winner ? (G.over.winner === G.me ? 'the student won ' : 'the student lost ') : 'draw ') + reasonText(G.over) : 'game not finished') + '.');
-    if (sm.acc != null) l.push('Student\'s accuracy according to the engine: ' + Math.round(sm.acc) + '%. Mistakes: ' + sm.cnt.malo + '. Brilliant moves: ' + sm.cnt.maestra + '.');
-    const km = keyMoments().map(([i, r]) => moveLabel(i) + ' (' + CLS[r.c].label + (r.c === 'malo' ? ', better was ' + r.best : '') + ')');
+    if (sm.acc != null) l.push('Student\'s accuracy according to the engine: ' + Math.round(sm.acc) + '%. Mistakes: ' + sm.cnt.malo + '. Inaccuracies: ' + sm.cnt.impreciso + '. Brilliant moves: ' + sm.cnt.maestra + '.');
+    const km = keyMoments().map(([i, r]) => moveLabel(i) + ' (' + clsLabel(r) + (r.c === 'malo' ? ', better was ' + r.best : '') + ')');
     if (km.length) l.push('Key moments according to the engine: ' + km.join('; ') + '.');
     l.push('Summarize the game in two sentences and give three concrete lessons numbered 1., 2. and 3.');
   }
@@ -8888,6 +8934,17 @@ function moveFacts(i) {
     }
     f.hang = { t: b.cap, sq: b.capSq, kind, defended: defAfter, by: b.bestSan, byUci: b.best };
   }
+  // La pieza que acaba de moverse y queda al alcance (b.lastSac) se nombra antes que otra que el rival
+  // también podía capturar, si vale al menos lo mismo: es lo que la jugada regaló.
+  const pt = Math.abs(G.snaps[i + 1].b[to] || 0);
+  if ((m >> 17) < 3 && pt >= 2 && pt <= 5 && b.lastSac >= 200 && (!f.hang || (f.hang.kind !== 'moved' && b.lastSac >= b.gain))) {
+    const take = atPos(i + 1, () => {
+      let best = 0, bv = 1e9;
+      for (const x of E.legal()) if (((x >> 7) & 127) === to && (x >> 17) < 3) { const v = VALS[Math.abs(E.piece(x & 127))]; if (v < bv) { bv = v; best = x; } }
+      return best ? { san: E.san(best), uci: E.uci(best), def: E.attackedBy(to, mover) } : null;
+    });
+    if (take) f.hang = { t: pt, sq: E.sqName(to), kind: 'moved', defended: take.def, by: take.san, byUci: take.uci };
+  }
   if (G.ucis[i] !== a.best && a.cap && a.gain >= 200 && a.capSq) f.missCap = { t: a.cap, sq: a.capSq, san: a.bestSan };
   f.replyChk = b.best ? atPos(i + 1, () => { const r = findUci(b.best); if (!r) return false; E.make(r); const c = E.inCheck(); E.unmake(); return c; }) : false;
   return (G.facts[i] = f);
@@ -8936,20 +8993,25 @@ function purposeOf(u, k, own) {
 function whyText(i, r, rIdx) {
   const f = moveFacts(i), b = G.an[i + 1], L = lb(), Opp = cap1(L.opp);
   const replied = rIdx >= 0 && b && G.ucis[rIdx] === b.best;
-  let t = r.wloss >= 8 ? 'It costs you ' + Math.round(r.wloss) + ' points of winning chances.' : 'Your position was already difficult and this move makes it worse.';
-  let named = false;
-  if (f && f.allowsMate) t += f.allowsMate === 1 ? ' Careful: it allows checkmate in one, ' + fig(b.bestSan) + '.' : ' Careful: it allows mate in ' + f.allowsMate + ' moves, starting with ' + fig(b.bestSan) + '.';
-  else if (f && f.hadMate && !f.keptMate) { t += ' You had mate in ' + f.hadMate + (f.hadMate === 1 ? '' : ' moves') + ': ' + fig(r.best) + '.'; named = true; }
-  else if (f && f.hang) {
-    const h = f.hang, P = PNAME[h.t], cap = replied ? 'captured it' : 'can capture it', how = h.defended ? ' and win material in the exchange' : ' for free', by = fig(h.by);
-    if (h.kind === 'moved') t += ' You put your ' + P + ' on ' + h.sq + ', where ' + L.opp + ' ' + cap + (replied ? (h.defended ? ' winning material in the exchange' : ' for free') : how) + ' with ' + by + '.';
-    else if (h.kind === 'undefended') t += ' Your move took the defense away from your ' + P + ' on ' + h.sq + ': ' + L.opp + ' ' + cap + ' with ' + by + '.';
-    else if (h.kind === 'ignored') t += ' Your ' + P + ' on ' + h.sq + ' was under attack' + oaT(h.t) + ' and you didn\'t move ' + loT(h.t) + ' to safety: ' + L.opp + ' ' + cap + ' with ' + by + '.';
-    else t += ' Your move exposes' + oaT(h.t) + ' your ' + P + ' on ' + h.sq + ': ' + L.opp + ' ' + cap + ' with ' + by + '.';
-  } else if (f && f.missCap) { t += ' You missed a chance to win material: with ' + fig(f.missCap.san) + ' you would have captured their ' + PNAME[f.missCap.t] + ' on ' + f.missCap.sq + '.'; named = f.missCap.san === r.best; }
-  else if (b && b.cap && b.gain >= 60 && b.capSq) t += ' ' + Opp + (replied ? ' replied ' : ' replies ') + fig(b.bestSan) + ' and wins your ' + PNAME[b.cap] + ' on ' + b.capSq + (f && f.replyChk ? ' with check' : '') + '.';
-  else if (b && b.bestSan && f && f.replyChk) t += ' ' + Opp + (replied ? ' took advantage with a check: ' : ' has a strong check: ') + fig(b.bestSan) + '.';
-  else if (b && b.bestSan) t += replied ? ' ' + Opp + ' took advantage with ' + fig(b.bestSan) + '.' : ' ' + Opp + ' has a strong reply: ' + fig(b.bestSan) + '.';
+  // Con la partida decidida la probabilidad casi no cambia: se dice qué pasa con la ventaja.
+  let t = r.wloss >= 8 ? 'It costs you ' + Math.round(r.wloss) + ' points of winning chances.' : r.after >= 90 ? 'You\'re still winning, but this move gives away part of your advantage.' : r.before <= 10 ? 'Your position was already difficult and this move makes it worse.' : 'This move makes your position worse.';
+  let named = false, why = '';
+  if (f && f.allowsMate) why = f.allowsMate === 1 ? ' Careful: it allows checkmate in one, ' + fig(b.bestSan) + '.' : ' Careful: it allows mate in ' + f.allowsMate + ' moves, starting with ' + fig(b.bestSan) + '.';
+  else if (f && f.hadMate && !f.keptMate) { why = ' You had mate in ' + f.hadMate + (f.hadMate === 1 ? '' : ' moves') + ': ' + fig(r.best) + '.'; named = true; }
+  // Tras un mate perdido, la pieza regalada también se explica cuando es lo que convierte la jugada en un error.
+  if (f && f.hang && !f.allowsMate && (!named || r.mat === 'hang')) {
+    const h = f.hang, took = rIdx >= 0 && G.ucis[rIdx] === h.byUci, P = PNAME[h.t], cap = took ? 'captured it' : 'can capture it', how = h.defended ? ' and win material in the exchange' : ' for free', by = fig(h.by);
+    if (h.kind === 'moved') why += ' You put your ' + P + ' on ' + h.sq + ', where ' + L.opp + ' ' + cap + (took ? (h.defended ? ' winning material in the exchange' : ' for free') : how) + ' with ' + by + '.';
+    else if (h.kind === 'undefended') why += ' Your move took the defense away from your ' + P + ' on ' + h.sq + ': ' + L.opp + ' ' + cap + ' with ' + by + '.';
+    else if (h.kind === 'ignored') why += ' Your ' + P + ' on ' + h.sq + ' was under attack' + oaT(h.t) + ' and you didn\'t move ' + loT(h.t) + ' to safety: ' + L.opp + ' ' + cap + ' with ' + by + '.';
+    else why += ' Your move exposes' + oaT(h.t) + ' your ' + P + ' on ' + h.sq + ': ' + L.opp + ' ' + cap + ' with ' + by + '.';
+  } else if (!why) {
+    if (f && f.missCap) { why = ' You missed a chance to win material: with ' + fig(f.missCap.san) + ' you would have captured their ' + PNAME[f.missCap.t] + ' on ' + f.missCap.sq + '.'; named = f.missCap.san === r.best; }
+    else if (b && b.cap && b.gain >= 60 && b.capSq) why = ' ' + Opp + (replied ? ' replied ' : ' replies ') + fig(b.bestSan) + ' and wins your ' + PNAME[b.cap] + ' on ' + b.capSq + (f && f.replyChk ? ' with check' : '') + '.';
+    else if (b && b.bestSan && f && f.replyChk) why = ' ' + Opp + (replied ? ' took advantage with a check: ' : ' has a strong check: ') + fig(b.bestSan) + '.';
+    else if (b && b.bestSan) why = replied ? ' ' + Opp + ' took advantage with ' + fig(b.bestSan) + '.' : ' ' + Opp + ' has a strong reply: ' + fig(b.bestSan) + '.';
+  }
+  t += why;
   if (r.best && !named) { const p = purposeOf(r.bestUci, i, 'your'); t += ' A better move was ' + fig(r.best) + (p ? ', which ' + p : '') + '.'; }
   return t;
 }
@@ -8986,13 +9048,14 @@ function lessonsList() {
     done++;
     if (r.c === 'excelente' || r.c === 'maestra') good++;
     if (r.c === 'maestra') mae++;
-    if (r.c !== 'malo' && r.c !== 'bueno') continue;
+    if (r.c !== 'malo' && r.c !== 'impreciso' && r.c !== 'bueno') continue;
     const f = moveFacts(i);
     if (!f) continue;
     if (f.allowsMate) A.mate.push(i);
-    else if (f.hadMate && !f.keptMate) A.missMate.push(i);
+    // Un mate largo (más de 4 jugadas) que se pasa no es una lección de «busca el mate».
+    else if (f.hadMate && !f.keptMate && f.hadMate <= 4) A.missMate.push(i);
     else if (f.hang && r.c === 'malo') A.hang.push(i);
-    else if (f.missCap && r.loss >= 8) A.missCap.push(i);
+    else if (f.missCap && (r.loss >= 8 || r.mat === 'miss')) A.missCap.push(i);
     else if (r.c === 'malo' && (f.replyChk || (G.an[i + 1] && G.an[i + 1].cap))) A.forcing.push(i);
   }
   if (!mine || done < mine) return null;
@@ -9067,15 +9130,20 @@ function practiceLoad() {
   G.an = an.slice(0, k + 1);
   render(); saveGame(); scrollToBoard();
 }
+// La jugada nueva se juzga como en la revisión: el mismo motor que analizó la partida (Stockfish si
+// está) y la misma nota. Vale si no pierde más que una jugada «Buena»; así regalar otra pieza en una
+// posición ya decidida no cuenta como corrección aunque la probabilidad de ganar casi no cambie.
 function practiceCheck() {
-  const P = G.puz, k = G.ucis.length, u = G.ucis[k - 1], game = G;
+  const P = G.puz, k = G.ucis.length, u = G.ucis[k - 1], game = G, a = G.an[k - 1];
   if (u === P.best) { practiceGood(true); return; }
   PZBUSY = true; note('Checking your move…'); renderCards();
-  ana.call({ type: 'analyze', variant: G.variant, fen0: G.fen0, ucis: G.ucis.slice(), time: 650 }).then(res => {
+  const local = () => ana.call({ type: 'analyze', variant: G.variant, fen0: G.fen0, ucis: G.ucis.slice(), time: 650 });
+  (a?.sf && SF.ok ? sfAnalyze(k, 650).catch(local) : local()).then(res => {
     if (G !== game || G.ucis.length !== k) return;
     PZBUSY = false;
-    const me = G.me, best = winPct(P.score * me), now = winPct(res.score * me);
-    if (best - now <= 4) practiceGood(false); else practiceBad(k);
+    const r = a && !a.failed ? gradeMove(a, res, u, G.me, G.meta[k - 1], false) : null;
+    const ok = r ? r.c === 'maestra' || r.c === 'excelente' || r.c === 'muybueno' || r.c === 'bueno' : winPct(P.score * G.me) - winPct(res.score * G.me) <= 4;
+    if (ok) practiceGood(false); else practiceBad(k);
   }, () => { if (G === game) { PZBUSY = false; practiceBad(k); } });
 }
 function practiceGood(exact) {
@@ -9252,7 +9320,7 @@ function sfLine(slot, line) {
     if (/ (upperbound|lowerbound)/.test(line)) return;
     const mp = line.match(/ multipv (\d+)/), sc = line.match(/ score (cp|mate) (-?\d+)/), pv = line.match(/ pv (.+)$/);
     if (!sc) return;
-    slot.pv[mp ? +mp[1] : 1] = { t: sc[1], v: +sc[2], first: pv ? pv[1].split(' ')[0] : '' };
+    slot.pv[mp ? +mp[1] : 1] = { t: sc[1], v: +sc[2], first: pv ? pv[1].split(' ')[0] : '', line: pv ? pv[1].split(' ', 6) : [] };
   } else if (line.startsWith('bestmove')) {
     slot.cur = null;
     clearTimeout(c.timer);
@@ -9282,14 +9350,32 @@ function sfAnalyze(k, time, cached) {
   const result = cached ? Promise.resolve(cached) : sfRun({ fen, time, chess960: game.variant === 'chess960' }).then(o => {
     const t = base.turn, conv = l => (l.t === 'mate' ? (l.v > 0 ? MATEV - (2 * l.v - 1) : -MATEV + 2 * -l.v) : l.v) * t;
     if (!o.best || !o.l1) throw new Error('sf empty');
-    return { best: o.best, score: conv(o.l1), mate: o.l1.t === 'mate' ? o.l1.v * t : 0, second: o.l2 ? conv(o.l2) : null };
+    return { best: o.best, score: conv(o.l1), mate: o.l1.t === 'mate' ? o.l1.v * t : 0, second: o.l2 ? conv(o.l2) : null, line: o.l1.line };
   });
   return result.then(o => {
     Object.assign(base, o);
+    delete base.line;
     if (G === game && G.snaps[k] === position) atPos(k, () => {
       const m = findUci(o.best);
       if (!m) throw new Error('Stockfish returned an invalid move');
       base.bestSan = E.san(m);
+      // bl: material que gana (o pierde, si es negativo) el bando que mueve en la línea del motor: su jugada,
+      // la respuesta y las capturas que sigan hasta que el cambio termine. Sirve para no culpar a una jugada
+      // de una pérdida que también llegaba con la mejor y para distinguir un sacrificio de un cambio.
+      if (o.line && o.line[0] === o.best) {
+        let bl = 0, made = 0, took = true;
+        try {
+          for (const u of o.line) {
+            const x = findUci(u);
+            if (!x || (made >= 2 && !took)) break;
+            const fl = x >> 17, pr = (x >> 14) & 7, v = (fl === 2 ? 100 : fl < 3 ? VALS[Math.abs(E.piece((x >> 7) & 127))] : 0) + (pr ? VALS[pr] - 100 : 0);
+            bl += made % 2 ? -v : v;
+            took = v > 0;
+            E.make(x); made++;
+          }
+        } finally { while (made--) E.unmake(); }
+        base.bl = bl; base.reply = o.line[1] || '';
+      }
       if ((m >> 17) === 3) return;
       const to = (m >> 7) & 127, cp = E.piece(to);
       if (cp || (m >> 17) === 2) { base.cap = (m >> 17) === 2 ? 1 : Math.abs(cp); base.capSq = E.sqName(to); base.gain = (m >> 17) === 2 ? 100 : E.seeAt(to); }
@@ -10477,9 +10563,9 @@ let AVA_SAID = '', AVA_T = 0;
 // La cara va desde tu lado: un error del rival le alegra y su buena jugada o su mate lo preocupan.
 function setCoachMood(grade, mine = true, mate = false) {
   const ava = $('cAva'), c = grade?.c;
-  const mood = !c ? 'neutro' : !mine ? (mate ? 'mal' : c === 'malo' ? 'feliz' : c === 'maestra' || c === 'excelente' ? 'duda' : 'neutro')
+  const mood = !c ? 'neutro' : !mine ? (mate ? 'mal' : c === 'malo' ? 'feliz' : c === 'impreciso' ? 'bien' : c === 'maestra' || c === 'excelente' ? 'duda' : 'neutro')
     : c === 'maestra' || c === 'excelente' ? 'feliz'
-    : c === 'muybueno' || c === 'bueno' ? 'bien' : c === 'malo' ? 'mal' : 'neutro';
+    : c === 'muybueno' || c === 'bueno' ? 'bien' : c === 'impreciso' ? 'duda' : c === 'malo' ? 'mal' : 'neutro';
   if (!ava.classList.contains('m-' + mood)) {
     ava.classList.remove('m-neutro', 'm-bien', 'm-feliz', 'm-duda', 'm-mal');
     ava.classList.add('m-' + mood);
@@ -10622,18 +10708,22 @@ function renderAnalysis() {
   $('accOppL').textContent = cap1(L.opp) + '\'s accuracy';
   $('counts').innerHTML = '<thead><tr><th scope="col">Grade</th><th scope="col" title="' + esc(L.meCard) + '">' + esc(L.meCard) + '</th><th scope="col" title="' + esc(L.oppCard) + '">' + esc(L.oppCard) + '</th></tr></thead><tbody>' + CORDER.map(c => '<tr><td><span class="lab">' + gradeMark({ c }) + CLS[c].label + '</span></td><td>' + (hide ? '–' : sm.cnt[c]) + '</td><td>' + (hide ? '–' : so.cnt[c]) + '</td></tr>').join('') + '</tbody>';
   const km = keyMoments();
+  // Con la partida decidida la probabilidad apenas cambia: entonces se dice qué pasó (material o mate).
+  const what = (r, mine) => r.mat === 'hang' ? (mine ? 'you give away material' : 'gives away material') : r.mat === 'miss' ? (mine ? 'you don\'t take free material' : 'doesn\'t take free material') : r.why === 'missed' ? (mine ? 'you missed a mate' : 'missed a mate') : '';
   $('keys').innerHTML = km.length ? km.map(([i, r]) => {
-    const mine = r.mover === G.me, d = Math.round(r.wloss);
-    const desc = r.c === 'maestra' ? (mine ? 'Your brilliant move' : 'Brilliant move ' + L.de) : mine ? (d >= 8 ? clsLabel(r) + ' · −' + d + ' points for you' : clsLabel(r)) : 'Mistake ' + L.de + (d >= 8 ? ' · +' + d + ' for you' : '');
+    const mine = r.mover === G.me, d = Math.round(r.wloss), w = d >= 8 ? '' : what(r, mine);
+    const desc = r.c === 'maestra' ? (mine ? 'Your brilliant move' : 'Brilliant move ' + L.de) : mine ? clsLabel(r) + (d >= 8 ? ' · −' + d + ' points for you' : w ? ' · ' + w : '') : clsLabel(r) + ' ' + L.de + (d >= 8 ? ' · +' + d + ' for you' : w ? ' · ' + w : '');
     return '<button type="button" class="km" data-v="' + (i + 1) + '">' + gradeMark(r) + '<span class="kmT">' + figHTML(moveLabel(i)) + '</span><span class="kmD">' + esc(desc) + '</span><span class="kmGo">View</span></button>';
   }).join('') : '<p class="empty">' + (hide ? 'They\'ll appear when the game ends.' : n && done < n + 1 ? 'They\'ll appear when the analysis finishes.' : n ? 'No blunders and no brilliant moves.' : 'Play a few moves to see your key hits and mistakes here.') + '</p>';
   $('bNextKey').hidden = !km.length;
   let find = 'Play or import a game to review your decisions move by move.';
   if (n && !hide) {
-    const worst = km.filter(x => x[1].c === 'malo' && x[1].mover === G.me && x[1].wloss >= 8).sort((x, y) => y[1].wloss - x[1].wloss)[0];
+    // Primero el error que más cambió la partida; si ninguno la cambió (ya estaba decidida), el más claro.
+    const errs = km.filter(x => x[1].c === 'malo' && x[1].mover === G.me), worst = errs.filter(x => x[1].wloss >= 8).sort((x, y) => y[1].wloss - x[1].wloss)[0] || errs.sort((x, y) => y[1].loss - x[1].loss)[0];
     const mae = sm.cnt.maestra;
     if (G.mode === 'puzzle') find = 'In puzzles, what counts is finding the mate.';
-    else if (worst) find = 'After ' + fig(moveLabel(worst[0])) + ', your winning chances dropped from ' + Math.round(worst[1].before) + '% to ' + Math.round(worst[1].after) + '%.';
+    else if (worst && worst[1].wloss >= 8) find = 'After ' + fig(moveLabel(worst[0])) + ', your winning chances dropped from ' + Math.round(worst[1].before) + '% to ' + Math.round(worst[1].after) + '%.';
+    else if (worst) find = 'Your clearest mistake was ' + fig(moveLabel(worst[0])) + (worst[1].mat === 'hang' ? ': you gave away material.' : worst[1].mat === 'miss' ? ': you didn\'t take free material.' : worst[1].why === 'missed' ? ': you missed a mate.' : '.');
     else if (mae) find = 'You found ' + mae + (mae === 1 ? ' brilliant move.' : ' brilliant moves.');
     else if (done >= n + 1) find = 'A game without any blunders from you.';
     else find = 'Analyzing the game move by move…';
@@ -12214,7 +12304,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('9f7bf22d3d3e')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('79c5e4312d67')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }
