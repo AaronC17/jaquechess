@@ -728,10 +728,15 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
   65% { transform: translateX(1.5%) rotate(1.2deg); }
   to { transform: none; }
 }
-.kb { position: absolute; display: grid; place-items: center; width: var(--bz); height: var(--bz); border-radius: 50%; font: 700 max(11px, calc(var(--bz) * .48))/1 var(--display); box-shadow: 0 2px 6px rgba(0, 0, 0, .4), 0 0 0 2px #fff; animation: kingSeal 340ms var(--ease) var(--impact, 0ms) backwards; }
-@keyframes kingSeal { from { opacity: 0; transform: scale(.5); } 65% { transform: scale(1.08); } }
-.kb svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.kb.w { background: light-dark(#875111, #2f8a56); color: #fff; } .kb.l { background: #8c3a32; color: #fff; } .kb.d { background: #7b6d5c; color: #fff; }
+.kb { position: absolute; display: grid; place-items: center; width: var(--bz); height: var(--bz); border-radius: 50%; font: 800 max(11px, calc(var(--bz) * .5))/1 var(--display); color: #fff; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .55), inset 0 -2px 3px rgba(0, 0, 0, .28), 0 0 0 1.5px var(--kbRing), 0 3px 8px rgba(0, 0, 0, .45); animation: kingSeal 420ms var(--ease) var(--impact, 0ms) backwards; }
+@keyframes kingSeal { from { opacity: 0; transform: scale(.4) rotate(-25deg); } 60% { transform: scale(1.14) rotate(4deg); } }
+.kb svg { width: 60%; height: 60%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .28)); }
+.kb.w { --kbRing: #fff1c2; background: radial-gradient(circle at 34% 28%, #fff0b8, #f0bd4f 42%, #b87517 78%, #7d4a0c); color: #5a3305; }
+.kb.w svg.kbCrown { width: 66%; height: 66%; fill: currentColor; stroke: none; filter: drop-shadow(0 1px 0 rgba(255, 244, 205, .7)); }
+.kb.w::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #ffd76a; opacity: 0; animation: kbHalo 1100ms ease-out calc(var(--impact, 0ms) + 380ms); pointer-events: none; }
+@keyframes kbHalo { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.9); } }
+.kb.l { --kbRing: #ffd9d2; background: radial-gradient(circle at 34% 28%, #f08a7b, #c8463a 45%, #8a231b 80%, #5a130e); }
+.kb.d { --kbRing: #ffffff; background: radial-gradient(circle at 34% 28%, #ffffff, #d5d9df 45%, #9aa1ab 82%, #6c737d); color: #2c3038; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
 .resumeBoard { position: absolute; z-index: 8; left: calc(var(--bs) / 2); bottom: calc(var(--fp) + 16px); transform: translateX(-50%); border-color: var(--accent); background: var(--pan); color: var(--ink); box-shadow: 0 12px 28px -12px #000e; }
 .v-phone .resumeBoard { bottom: 12px; }
 
@@ -11735,7 +11740,7 @@ function renderKings() {
     for (let s = 0; s < 128; s++) { if (s & 0x88) { s += 7; continue; } if (sn.b[s] === 6 * c) { sq = s; break; } }
     if (sq < 0) continue;
     const [row, col] = rc(sq), res = !G.over.winner ? 'd' : G.over.winner === c ? 'w' : 'l';
-    const inner = res === 'w' ? '<svg viewBox="0 0 24 24"><path d="M3.5 7.5l4.5 4.5L12 5l4 7 4.5-4.5-1.7 11H5.2z"/></svg>' : res === 'd' ? '½' : G.over.reason === 'mate' ? '#' : G.over.reason === 'time' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4.5h11l-2.4 4L17 13H6"/></svg>';
+    const inner = res === 'w' ? '<svg class="kbCrown" viewBox="0 0 24 24"><path d="M3 8.2l5 3.9L12 4.6l4 7.5 5-3.9-1.6 9.3H4.6z"/><path d="M4.8 19h14.4v2.2H4.8z"/><circle cx="3" cy="7.6" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="21" cy="7.6" r="1.5"/></svg>' : res === 'd' ? '½' : G.over.reason === 'mate' ? '<svg viewBox="0 0 24 24"><path d="M10 4.5 8.5 19.5M16 4.5l-1.5 15M5 9.5h14.5M4.5 14.5H19"/></svg>' : G.over.reason === 'time' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4.5h11l-2.4 4L17 13H6"/></svg>';
     const title = res === 'w' ? 'Gana' : res === 'd' ? 'Tablas' : 'Pierde';
     h.push('<span class="kb ' + res + '" title="' + title + '" style="left:min(calc(var(--fp) + var(--sq) * ' + (col + 1) + ' - var(--bz) * .75), calc(var(--fp) * 2 + var(--sq) * 8 - var(--bz)));top:max(calc(var(--fp) + var(--sq) * ' + row + ' - var(--bz) * .25), 0px)">' + inner + '</span>');
   }
@@ -13724,7 +13729,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('f188cb4170dd')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('1f0c69a4eb3b')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }

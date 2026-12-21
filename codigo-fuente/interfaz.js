@@ -962,7 +962,7 @@ function renderKings() {
     for (let s = 0; s < 128; s++) { if (s & 0x88) { s += 7; continue; } if (sn.b[s] === 6 * c) { sq = s; break; } }
     if (sq < 0) continue;
     const [row, col] = rc(sq), res = !G.over.winner ? 'd' : G.over.winner === c ? 'w' : 'l';
-    const inner = res === 'w' ? '<svg viewBox="0 0 24 24"><path d="M3.5 7.5l4.5 4.5L12 5l4 7 4.5-4.5-1.7 11H5.2z"/></svg>' : res === 'd' ? '½' : G.over.reason === 'mate' ? '#' : G.over.reason === 'time' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4.5h11l-2.4 4L17 13H6"/></svg>';
+    const inner = res === 'w' ? '<svg class="kbCrown" viewBox="0 0 24 24"><path d="M3 8.2l5 3.9L12 4.6l4 7.5 5-3.9-1.6 9.3H4.6z"/><path d="M4.8 19h14.4v2.2H4.8z"/><circle cx="3" cy="7.6" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="21" cy="7.6" r="1.5"/></svg>' : res === 'd' ? '½' : G.over.reason === 'mate' ? '<svg viewBox="0 0 24 24"><path d="M10 4.5 8.5 19.5M16 4.5l-1.5 15M5 9.5h14.5M4.5 14.5H19"/></svg>' : G.over.reason === 'time' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4.5h11l-2.4 4L17 13H6"/></svg>';
     const title = res === 'w' ? 'Gana' : res === 'd' ? 'Tablas' : 'Pierde';
     h.push('<span class="kb ' + res + '" title="' + title + '" style="left:min(calc(var(--fp) + var(--sq) * ' + (col + 1) + ' - var(--bz) * .75), calc(var(--fp) * 2 + var(--sq) * 8 - var(--bz)));top:max(calc(var(--fp) + var(--sq) * ' + row + ' - var(--bz) * .25), 0px)">' + inner + '</span>');
   }
