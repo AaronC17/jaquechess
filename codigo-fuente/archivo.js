@@ -5,6 +5,7 @@ const gameOpening = g => g.variant && g.variant !== 'standard' ? VARS[g.variant]
 function archiveOpponent(g) {
   if (g.cmp === 'online') return historyRival(g) + (g.rated === false ? ' · Amistosa' : ' · En línea');
   if (g.cmp === 'rated') return 'Reto contra ' + historyRival(g);
+  if (g.cmp === 'bot') return historyRival(g) + ' · Bot';
   return historyRival(g);
 }
 function archiveRow(g) {

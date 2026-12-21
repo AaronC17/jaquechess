@@ -907,6 +907,14 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .aid:has(input:checked) { background: color-mix(in srgb, var(--area) 55%, var(--pan)); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 .onStat { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--pan2); font-size: 13px; line-height: 1.4; }
 .netOff { display: grid; gap: 12px; }
+.botTag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--pan2); color: var(--mute); font: 700 10px/1.5 var(--text); font-style: normal; letter-spacing: .04em; text-transform: uppercase; vertical-align: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+.botOffer { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 14px; background: linear-gradient(100deg, var(--area2), var(--area) 70%), var(--pan); animation: paneIn var(--m2) var(--ease); }
+.botOffer .avt { width: 44px; height: 44px; border-radius: 12px; flex: none; }
+.botTx { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.botTx > b { display: flex; align-items: center; gap: 0; font: 650 15px/1.25 var(--display); }
+.botTx > b small { margin-left: 8px; color: var(--mute); font: 600 13px var(--text); font-variant-numeric: tabular-nums; }
+.botTx > span { color: var(--mute); font-size: 12.5px; line-height: 1.35; }
+.botOffer .btn { flex: none; white-space: nowrap; }
 /* En línea: tarjeta con tu perfil y la sala, ritmos en cuadrícula y opciones en una fila. */
 #ppNet .netOn, #ppFriend .netOn { display: flex; flex-direction: column; gap: 26px; }
 :is(#ppNet, #ppFriend) .lbl, :is(#ppNet, #ppFriend) .lblRow { margin-bottom: 12px; }
@@ -5047,6 +5055,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <div class="onMe"><span id="ppNetAv"></span><span class="onMeTx"><b id="ppNetName"></b><span id="ppNetMine"></span></span></div>
 <div class="onStat" id="ppNetStat" aria-live="polite"></div>
 </div>
+<div class="botOffer" id="botOffer" aria-live="polite" hidden></div>
 <div class="netOff" id="ppNetOff" hidden></div>
 <div class="netOn" id="ppNetOn">
 <div class="fld"><div class="lblRow"><p class="lbl" id="ppNetTcL">Time control</p><span class="lblAside" id="ppNetTcD"></span></div><div class="tcGrid" id="ppNetTc"></div></div>
@@ -10653,7 +10662,7 @@ function sessionLine(s) {
   if (!s) return '';
   if (s.mode === 'puzzle') return s.puz && s.puz.retry ? 'Practice your mistakes' : 'Puzzle · ' + (s.puz ? s.puz.title : '');
   if (s.mode === 'review' && s.title) return s.kind === 'import' ? s.title : 'vs. ' + s.title;
-  const who = s.kind === 'import' ? 'Game imported' : s.kind === 'online' ? 'Online' : s.comp ? (s.comp.type === 'placement' ? 'Placement game' : 'Challenge against ' + s.comp.rival.name) : 'Computer · ' + (LEVELS[s.level] || LEVELS.medio).name;
+  const who = s.kind === 'import' ? 'Game imported' : s.kind === 'online' ? 'Online' : s.comp ? (s.comp.type === 'placement' ? 'Placement game' : s.comp.type === 'bot' ? 'Bot · ' + s.comp.rival.name : 'Challenge against ' + s.comp.rival.name) : 'Computer · ' + (LEVELS[s.level] || LEVELS.medio).name;
   const n = Math.ceil((s.ucis || []).length / 2);
   return [who, s.tc && s.tc !== 'none' && s.tc, s.variant !== 'standard' && VARS[s.variant]?.name, n && n + (n === 1 ? ' move' : ' moves')].filter(Boolean).join(' · ');
 }
@@ -10793,7 +10802,7 @@ function avatarFor(color) {
   if (O) return playerAvatar(O.opp, 'card');
   if (G.mode === 'review' && G.kind === 'play' && G.title) {
     const match = H.find(h => h.id === G.id);
-    const rival = match?.cmp === 'rated' && RIVALS.find(r => r.name === match.riv);
+    const rival = (match?.cmp === 'rated' || match?.cmp === 'bot') && RIVALS.find(r => r.name === match.riv);
     return rival ? rivAvatar(rival, 'card') : playerAvatar({ name: G.title, ...match?.avatar }, 'card');
   }
   return '<div class="av cpu">' + ic(G.kind === 'play' ? 'cpu' : 'board') + '</div>';
@@ -10824,7 +10833,7 @@ function updateCard(bar, color) {
   const R = G.comp && G.comp.rival, O = G.kind === 'online' && G.online;
   let rating = '';
   if (O) rating = String(isMe ? O.mine.rating : O.opp.rating + (O.opp.provisional ? '?' : ''));
-  else if (isMe && RT && G.kind === 'play' && G.comp) rating = eloTx(RT);
+  else if (isMe && RT && G.kind === 'play' && G.comp && G.comp.type !== 'bot') rating = eloTx(RT);
   else if (R) rating = String(R.elo);
   else if (!isMe && G.kind === 'play' && !G.comp && G.mode !== 'review') rating = '≈ ' + LV_ELO[G.level];
   const diff = material(sn.b) * color;
@@ -10842,7 +10851,7 @@ function updateCard(bar, color) {
   if (G.clock) ck = '<div class="clock" data-c="' + (color > 0 ? 'w' : 'b') + '" role="timer" aria-label="Clock: ' + esc(isMe ? 'your side' : L.oppCard) + '"></div>';
   else if ((G.mode === 'play' && !G.over) || (G.mode === 'puzzle' && !G.puz.solved)) ck = '<div class="clock turn"></div>';
   // El retrato o la foto no se vuelven a cargar al cambiar el turno o capturar.
-  const h = avatarFor(color) + '<div class="pinfo"><div class="pname"><span class="nm">' + esc(isMe ? L.meCard : L.oppCard) + '</span>' + (rating ? '<span class="prt">' + esc(rating) + '</span>' : '') + dot + '</div><div class="pcap"></div></div>' + ck;
+  const h = avatarFor(color) + '<div class="pinfo"><div class="pname"><span class="nm">' + esc(isMe ? L.meCard : L.oppCard) + '</span>' + (!isMe && R ? '<i class="botTag">Bot</i>' : '') + (rating ? '<span class="prt">' + esc(rating) + '</span>' : '') + dot + '</div><div class="pcap"></div></div>' + ck;
   if (bar._html !== h) bar.innerHTML = bar._html = h;
   const info = bar.querySelector('.pcap');
   if (info._html !== line) info.innerHTML = info._html = line;
@@ -11054,6 +11063,7 @@ function renderHeader() {
   const tc = G.tc !== 'none' ? tcShort(G.tc) + ' ' + tcCatName(G.tc) : '';
   const vr = G.variant !== 'standard' ? VARS[G.variant].name : '';
   if (G.kind === 'online') { mode = 'Online · ' + (G.online.rated ? 'Rated' : 'Casual'); sub = [tc, vr, 'vs. ' + G.online.opp.name + ' (' + G.online.opp.rating + ')'].filter(Boolean).join(' · '); }
+  else if (G.comp?.type === 'bot') { mode = 'Against a bot · ' + G.comp.rival.name; sub = [tc, vr, 'Elo ' + G.comp.rival.elo, 'Doesn\'t affect your rating'].filter(Boolean).join(' · '); }
   else if (G.comp) { mode = G.comp.type === 'placement' ? 'Placement game' : 'Rated challenge against ' + G.comp.rival.name; sub = G.comp.type === 'placement' ? 'We\'ll estimate your rating at the end' : [tc, 'Elo ' + G.comp.rival.elo].filter(Boolean).join(' · '); }
   else if (G.kind === 'import') { mode = G.title || 'Game imported'; sub = 'Review'; }
   else if (G.mode === 'puzzle' && G.puz.retry) { mode = 'Practice your mistakes'; sub = PRACTICE ? 'Mistake ' + (PRACTICE.pos + 1) + ' of ' + PRACTICE.list.length : ''; }
@@ -11655,6 +11665,7 @@ function endAgain() {
   if (G.kind === 'online' && G.online.torneo) { eqBackToTorneo(G.online.torneo, false); return; }
   if (G.kind === 'online') { if (netSend({ t: 'rematch', id: G.online.id, action: 'offer' })) { G.online.rematchSent = true; fillEnd(); renderHeader(); if (!G.online.rematchOffered) toast('Rematch offer sent to ' + lb().opp + '.'); } return; }
   closeEnd();
+  if (G.comp?.type === 'bot') { startBotGame(RIVALS.find(x => x.id === G.comp.rival.id) || botFor(G.comp.rival.elo), G.tc, G.variant); return; }
   if (G.comp) { if (G.comp.type === 'placement') { if (RT) findRival(); else startPlacement(); return; } const r = RIVALS.find(x => x.id === G.comp.rival.id); if (r) openVs(r); else findRival(); return; }
   newPlay({ me: S.color === 'r' ? (Math.random() < 0.5 ? 1 : -1) : G.me, variant: G.variant, level: G.level, tc: G.tc });
   toast('Rematch at level ' + LEVELS[G.level].name + '.');
@@ -11933,7 +11944,7 @@ function historyRival(g) {
   return g.riv || (g.cmp === 'placement' ? 'Placement' : 'Computer · ' + (LEVELS[g.level] || LEVELS.medio).name);
 }
 function historyAvatar(g) {
-  const rival = g.cmp === 'rated' && RIVALS.find(r => r.name === g.riv);
+  const rival = (g.cmp === 'rated' || g.cmp === 'bot') && RIVALS.find(r => r.name === g.riv);
   return rival ? rivAvatar(rival) : g.cmp === 'online' ? playerAvatar({ name: g.riv, ...g.avatar }) :
     '<span class="stPiece mp w">' + glyph(Math.max(1, LKEYS.indexOf(g.level) + 1)) + '</span>';
 }
@@ -12675,6 +12686,7 @@ const gameOpening = g => g.variant && g.variant !== 'standard' ? VARS[g.variant]
 function archiveOpponent(g) {
   if (g.cmp === 'online') return historyRival(g) + (g.rated === false ? ' · Casual' : ' · Online');
   if (g.cmp === 'rated') return 'Challenge against ' + historyRival(g);
+  if (g.cmp === 'bot') return historyRival(g) + ' · Bot';
   return historyRival(g);
 }
 function archiveRow(g) {
@@ -13151,7 +13163,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('7d5666fe5642')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('8de0f633975a')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }
@@ -13912,10 +13924,38 @@ document.addEventListener('click', e => {
 function netStatHTML() {
   const L = NET.lobby, live = netReady();
   if (!live) return '<span class="onDot"></span><span>' + (NET.replaced ? 'JaqueChess is open in another tab or device.' : 'Connecting to the server…') + '</span>';
-  // The lobby counts this browser too: show the others.
-  const others = L ? Math.max(0, L.players - 1) : 0, games = L ? L.games : 0;
-  return '<span class="onDot on"></span><span>' + (others ? '<b>' + others + '</b> ' + (others === 1 ? 'more person online' : 'more people online') : 'Nobody else is online right now') + (games ? ' · <b>' + games + '</b> ' + (games === 1 ? 'game' : 'games') + ' in progress' : '') + '</span>';
+  // Sin conteo de gente conectada: mientras buscas solo se ve «Buscando rival…».
+  return NET.seek ? '<span class="onDot on"></span><span>Looking for an opponent…</span>' : '';
 }
+// A los 30 segundos sin rival se ofrece un bot de tu nivel, siempre marcado como «Bot». No cuenta para tu Elo en línea.
+const BOT_WAIT = 30;
+const botFor = rating => RIVALS.slice().sort((a, b) => Math.abs(a.elo - rating) - Math.abs(b.elo - rating))[0];
+function renderBotOffer() {
+  const s = NET.seek, box = $('botOffer');
+  const show = !!s && PP.mode === 'net' && Date.now() - s.since >= BOT_WAIT * 1000;
+  box.hidden = !show;
+  if (!show) return;
+  const r = botFor(s.rating);
+  setHTML('botOffer', rivAvatar(r, 'md') + '<span class="botTx"><b>' + esc(r.name) + '<i class="botTag">Bot</i><small>' + r.elo + '</small></b><span>A bot at your level. It doesn\'t affect your online rating.</span></span>' +
+    '<button type="button" class="btn pri sm" data-bot="' + r.id + '">' + ic('play') + 'Play now</button>');
+}
+function startBotGame(r, tc, variant) {
+  if (!r) return;
+  const me = Math.random() < 0.5 ? 1 : -1;
+  closeModals();
+  setup(newG({ kind: 'play', mode: 'play', me, variant, level: nearestLevel(r.elo), tc, flip: me < 0, comp: { type: 'bot', rival: { id: r.id, name: r.name, country: r.country, elo: r.elo, style: r.style }, done: false }, eng: variant === 'standard' ? engineFor(r.elo) : null }), []);
+  initClock(); render(); saveGame(); pump(); scrollToBoard();
+  say('Game against ' + r.name + ', a bot. You play ' + colName(me) + '.');
+  if (E.turn() !== G.me) engineTurn();
+}
+on('botOffer', 'click', e => {
+  const b = e.target.closest('[data-bot]'), s = NET.seek;
+  if (!b || !s) return;
+  audioInit();
+  cancelSeek();
+  if (NET.seek) return;
+  startBotGame(RIVALS.find(r => r.id === b.dataset.bot), s.tc, s.variant);
+});
 const setHTML = (id, h) => { const el = $(id); if (el._h !== h) el.innerHTML = el._h = h; };
 // Ritmos en cuadrícula, como el emparejamiento rápido: cifra grande y categoría debajo.
 function tcGridHTML(cur, opts, label, other) {
@@ -13963,6 +14003,7 @@ function renderNetPanel() {
   if (!NET.ok) $('ppNetOff').innerHTML = netHowHTML('Play online');
   else {
     setHTML('ppNetStat', netStatHTML());
+    $('ppNetStat').hidden = !$('ppNetStat').innerHTML;
     setHTML('ppNetAv', profAvatar('lg'));
     setText('ppNetName', PROF?.alias || 'Guest');
     tcGrid('ppNetTc', ON.tc, { live: !NET.seek, pool: id => ON.variant + '|' + id + '|' + (ON.rated ? 'r' : 'c') }, 'friend');
@@ -14005,6 +14046,7 @@ function renderNetPanel() {
   }
   $('friendText').textContent = NET.invite ? navigator.share && isPhone() ? 'Share link' : 'Copy link' : 'Create link';
   $('bOnFriend').querySelector('use').setAttribute('href', NET.invite ? '#i-copy' : '#i-link');
+  renderBotOffer();
   const dot = $('ppDot'); if (dot) dot.classList.toggle('on', live);
 }
 function renderSeekTime(s) {
@@ -14013,7 +14055,7 @@ function renderSeekTime(s) {
   setText('seekText', 'Looking for an opponent · ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' · Cancel');
   setText('seekInfo', tcShort(s.tc) + ' ' + TCAT[catOf(s.tc)] + (s.variant !== 'standard' ? ' · ' + VARS[s.variant].name : '') + ' · opponents rated ' + (s.rating - rangeElo) + '–' + (s.rating + rangeElo) + '' + (others ? ' · ' + others + ' more ' + (others === 1 ? 'is looking for' : 'are looking for') + ' this time control' : ''));
 }
-setInterval(() => { if (NET.seek && idle() && PP.mode === 'net' && ROUTE === 'jugar' && !document.hidden) renderSeekTime(NET.seek); }, 1000);
+setInterval(() => { if (NET.seek && idle() && PP.mode === 'net' && ROUTE === 'jugar' && !document.hidden) { renderSeekTime(NET.seek); renderBotOffer(); } }, 1000);
 // The server keeps the name it got in "hello": refresh it before seeking.
 function netSyncName() {
   if (!NET.me || !PROF) return;

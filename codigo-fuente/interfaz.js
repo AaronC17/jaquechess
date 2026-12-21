@@ -409,7 +409,7 @@ function sessionLine(s) {
   if (!s) return '';
   if (s.mode === 'puzzle') return s.puz && s.puz.retry ? 'Practica tus errores' : 'Ejercicio · ' + (s.puz ? s.puz.title : '');
   if (s.mode === 'review' && s.title) return s.kind === 'import' ? s.title : 'Contra ' + s.title;
-  const who = s.kind === 'import' ? 'Partida importada' : s.kind === 'online' ? 'En línea' : s.comp ? (s.comp.type === 'placement' ? 'Partida de nivelación' : 'Reto contra ' + s.comp.rival.name) : 'Computadora · ' + (LEVELS[s.level] || LEVELS.medio).name;
+  const who = s.kind === 'import' ? 'Partida importada' : s.kind === 'online' ? 'En línea' : s.comp ? (s.comp.type === 'placement' ? 'Partida de nivelación' : s.comp.type === 'bot' ? 'Bot · ' + s.comp.rival.name : 'Reto contra ' + s.comp.rival.name) : 'Computadora · ' + (LEVELS[s.level] || LEVELS.medio).name;
   const n = Math.ceil((s.ucis || []).length / 2);
   return [who, s.tc && s.tc !== 'none' && s.tc, s.variant !== 'standard' && VARS[s.variant]?.name, n && n + (n === 1 ? '\u00a0jugada' : '\u00a0jugadas')].filter(Boolean).join(' · ');
 }
@@ -549,7 +549,7 @@ function avatarFor(color) {
   if (O) return playerAvatar(O.opp, 'card');
   if (G.mode === 'review' && G.kind === 'play' && G.title) {
     const match = H.find(h => h.id === G.id);
-    const rival = match?.cmp === 'rated' && RIVALS.find(r => r.name === match.riv);
+    const rival = (match?.cmp === 'rated' || match?.cmp === 'bot') && RIVALS.find(r => r.name === match.riv);
     return rival ? rivAvatar(rival, 'card') : playerAvatar({ name: G.title, ...match?.avatar }, 'card');
   }
   return '<div class="av cpu">' + ic(G.kind === 'play' ? 'cpu' : 'board') + '</div>';
@@ -580,7 +580,7 @@ function updateCard(bar, color) {
   const R = G.comp && G.comp.rival, O = G.kind === 'online' && G.online;
   let rating = '';
   if (O) rating = String(isMe ? O.mine.rating : O.opp.rating + (O.opp.provisional ? '?' : ''));
-  else if (isMe && RT && G.kind === 'play' && G.comp) rating = eloTx(RT);
+  else if (isMe && RT && G.kind === 'play' && G.comp && G.comp.type !== 'bot') rating = eloTx(RT);
   else if (R) rating = String(R.elo);
   else if (!isMe && G.kind === 'play' && !G.comp && G.mode !== 'review') rating = '≈ ' + LV_ELO[G.level];
   const diff = material(sn.b) * color;
@@ -598,7 +598,7 @@ function updateCard(bar, color) {
   if (G.clock) ck = '<div class="clock" data-c="' + (color > 0 ? 'w' : 'b') + '" role="timer" aria-label="Reloj de ' + esc(isMe ? 'tu lado' : L.oppCard) + '"></div>';
   else if ((G.mode === 'play' && !G.over) || (G.mode === 'puzzle' && !G.puz.solved)) ck = '<div class="clock turn"></div>';
   // El retrato o la foto no se vuelven a cargar al cambiar el turno o capturar.
-  const h = avatarFor(color) + '<div class="pinfo"><div class="pname"><span class="nm">' + esc(isMe ? L.meCard : L.oppCard) + '</span>' + (rating ? '<span class="prt">' + esc(rating) + '</span>' : '') + dot + '</div><div class="pcap"></div></div>' + ck;
+  const h = avatarFor(color) + '<div class="pinfo"><div class="pname"><span class="nm">' + esc(isMe ? L.meCard : L.oppCard) + '</span>' + (!isMe && R ? '<i class="botTag">Bot</i>' : '') + (rating ? '<span class="prt">' + esc(rating) + '</span>' : '') + dot + '</div><div class="pcap"></div></div>' + ck;
   if (bar._html !== h) bar.innerHTML = bar._html = h;
   const info = bar.querySelector('.pcap');
   if (info._html !== line) info.innerHTML = info._html = line;
@@ -810,6 +810,7 @@ function renderHeader() {
   const tc = G.tc !== 'none' ? tcShort(G.tc) + ' ' + tcCatName(G.tc) : '';
   const vr = G.variant !== 'standard' ? VARS[G.variant].name : '';
   if (G.kind === 'online') { mode = 'En línea · ' + (G.online.rated ? 'Con Elo' : 'Amistosa'); sub = [tc, vr, 'contra ' + G.online.opp.name + ' (' + G.online.opp.rating + ')'].filter(Boolean).join(' · '); }
+  else if (G.comp?.type === 'bot') { mode = 'Contra un bot · ' + G.comp.rival.name; sub = [tc, vr, 'Elo ' + G.comp.rival.elo, 'No cuenta para tu Elo'].filter(Boolean).join(' · '); }
   else if (G.comp) { mode = G.comp.type === 'placement' ? 'Partida de nivelación' : 'Reto con Elo contra ' + G.comp.rival.name; sub = G.comp.type === 'placement' ? 'Al terminar estimamos tu Elo' : [tc, 'Elo ' + G.comp.rival.elo].filter(Boolean).join(' · '); }
   else if (G.kind === 'import') { mode = G.title || 'Partida importada'; sub = 'Revisión'; }
   else if (G.mode === 'puzzle' && G.puz.retry) { mode = 'Practica tus errores'; sub = PRACTICE ? 'Error ' + (PRACTICE.pos + 1) + ' de ' + PRACTICE.list.length : ''; }
@@ -1411,6 +1412,7 @@ function endAgain() {
   if (G.kind === 'online' && G.online.torneo) { eqBackToTorneo(G.online.torneo, false); return; }
   if (G.kind === 'online') { if (netSend({ t: 'rematch', id: G.online.id, action: 'offer' })) { G.online.rematchSent = true; fillEnd(); renderHeader(); if (!G.online.rematchOffered) toast('Revancha enviada a ' + lb().opp + '.'); } return; }
   closeEnd();
+  if (G.comp?.type === 'bot') { startBotGame(RIVALS.find(x => x.id === G.comp.rival.id) || botFor(G.comp.rival.elo), G.tc, G.variant); return; }
   if (G.comp) { if (G.comp.type === 'placement') { if (RT) findRival(); else startPlacement(); return; } const r = RIVALS.find(x => x.id === G.comp.rival.id); if (r) openVs(r); else findRival(); return; }
   newPlay({ me: S.color === 'r' ? (Math.random() < 0.5 ? 1 : -1) : G.me, variant: G.variant, level: G.level, tc: G.tc });
   toast('Revancha en nivel ' + LEVELS[G.level].name + '.');
@@ -1689,7 +1691,7 @@ function historyRival(g) {
   return g.riv || (g.cmp === 'placement' ? 'Nivelación' : 'Computadora · ' + (LEVELS[g.level] || LEVELS.medio).name);
 }
 function historyAvatar(g) {
-  const rival = g.cmp === 'rated' && RIVALS.find(r => r.name === g.riv);
+  const rival = (g.cmp === 'rated' || g.cmp === 'bot') && RIVALS.find(r => r.name === g.riv);
   return rival ? rivAvatar(rival) : g.cmp === 'online' ? playerAvatar({ name: g.riv, ...g.avatar }) :
     '<span class="stPiece mp w">' + glyph(Math.max(1, LKEYS.indexOf(g.level) + 1)) + '</span>';
 }

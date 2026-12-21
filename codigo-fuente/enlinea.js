@@ -229,10 +229,38 @@ document.addEventListener('click', e => {
 function netStatHTML() {
   const L = NET.lobby, live = netReady();
   if (!live) return '<span class="onDot"></span><span>' + (NET.replaced ? 'JaqueChess está abierta en otra pestaña o dispositivo.' : 'Conectando con el servidor…') + '</span>';
-  // The lobby counts this browser too: show the others.
-  const others = L ? Math.max(0, L.players - 1) : 0, games = L ? L.games : 0;
-  return '<span class="onDot on"></span><span>' + (others ? '<b>' + others + '</b> ' + (others === 1 ? 'persona más conectada' : 'personas más conectadas') : 'Nadie más conectado ahora mismo') + (games ? ' · <b>' + games + '</b> ' + (games === 1 ? 'partida' : 'partidas') + ' en curso' : '') + '</span>';
+  // Sin conteo de gente conectada: mientras buscas solo se ve «Buscando rival…».
+  return NET.seek ? '<span class="onDot on"></span><span>Buscando rival…</span>' : '';
 }
+// A los 30 segundos sin rival se ofrece un bot de tu nivel, siempre marcado como «Bot». No cuenta para tu Elo en línea.
+const BOT_WAIT = 30;
+const botFor = rating => RIVALS.slice().sort((a, b) => Math.abs(a.elo - rating) - Math.abs(b.elo - rating))[0];
+function renderBotOffer() {
+  const s = NET.seek, box = $('botOffer');
+  const show = !!s && PP.mode === 'net' && Date.now() - s.since >= BOT_WAIT * 1000;
+  box.hidden = !show;
+  if (!show) return;
+  const r = botFor(s.rating);
+  setHTML('botOffer', rivAvatar(r, 'md') + '<span class="botTx"><b>' + esc(r.name) + '<i class="botTag">Bot</i><small>' + r.elo + '</small></b><span>Bot de tu nivel. No cuenta para tu Elo en línea.</span></span>' +
+    '<button type="button" class="btn pri sm" data-bot="' + r.id + '">' + ic('play') + 'Jugar ya</button>');
+}
+function startBotGame(r, tc, variant) {
+  if (!r) return;
+  const me = Math.random() < 0.5 ? 1 : -1;
+  closeModals();
+  setup(newG({ kind: 'play', mode: 'play', me, variant, level: nearestLevel(r.elo), tc, flip: me < 0, comp: { type: 'bot', rival: { id: r.id, name: r.name, country: r.country, elo: r.elo, style: r.style }, done: false }, eng: variant === 'standard' ? engineFor(r.elo) : null }), []);
+  initClock(); render(); saveGame(); pump(); scrollToBoard();
+  say('Partida contra ' + r.name + ', un bot. Juegas con ' + colName(me) + '.');
+  if (E.turn() !== G.me) engineTurn();
+}
+on('botOffer', 'click', e => {
+  const b = e.target.closest('[data-bot]'), s = NET.seek;
+  if (!b || !s) return;
+  audioInit();
+  cancelSeek();
+  if (NET.seek) return;
+  startBotGame(RIVALS.find(r => r.id === b.dataset.bot), s.tc, s.variant);
+});
 const setHTML = (id, h) => { const el = $(id); if (el._h !== h) el.innerHTML = el._h = h; };
 // Ritmos en cuadrícula, como el emparejamiento rápido: cifra grande y categoría debajo.
 function tcGridHTML(cur, opts, label, other) {
@@ -280,6 +308,7 @@ function renderNetPanel() {
   if (!NET.ok) $('ppNetOff').innerHTML = netHowHTML('Jugar en línea');
   else {
     setHTML('ppNetStat', netStatHTML());
+    $('ppNetStat').hidden = !$('ppNetStat').innerHTML;
     setHTML('ppNetAv', profAvatar('lg'));
     setText('ppNetName', PROF?.alias || 'Invitado');
     tcGrid('ppNetTc', ON.tc, { live: !NET.seek, pool: id => ON.variant + '|' + id + '|' + (ON.rated ? 'r' : 'c') }, 'friend');
@@ -322,6 +351,7 @@ function renderNetPanel() {
   }
   $('friendText').textContent = NET.invite ? navigator.share && isPhone() ? 'Compartir enlace' : 'Copiar enlace' : 'Crear enlace';
   $('bOnFriend').querySelector('use').setAttribute('href', NET.invite ? '#i-copy' : '#i-link');
+  renderBotOffer();
   const dot = $('ppDot'); if (dot) dot.classList.toggle('on', live);
 }
 function renderSeekTime(s) {
@@ -330,7 +360,7 @@ function renderSeekTime(s) {
   setText('seekText', 'Buscando rival · ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' · Cancelar');
   setText('seekInfo', tcShort(s.tc) + ' ' + TCAT[catOf(s.tc)] + (s.variant !== 'standard' ? ' · ' + VARS[s.variant].name : '') + ' · rivales entre ' + (s.rating - rangeElo) + ' y ' + (s.rating + rangeElo) + ' de Elo' + (others ? ' · ' + others + ' más ' + (others === 1 ? 'busca' : 'buscan') + ' este ritmo' : ''));
 }
-setInterval(() => { if (NET.seek && idle() && PP.mode === 'net' && ROUTE === 'jugar' && !document.hidden) renderSeekTime(NET.seek); }, 1000);
+setInterval(() => { if (NET.seek && idle() && PP.mode === 'net' && ROUTE === 'jugar' && !document.hidden) { renderSeekTime(NET.seek); renderBotOffer(); } }, 1000);
 // The server keeps the name it got in "hello": refresh it before seeking.
 function netSyncName() {
   if (!NET.me || !PROF) return;

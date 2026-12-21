@@ -806,6 +806,14 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .aid:has(input:checked) { background: color-mix(in srgb, var(--area) 55%, var(--pan)); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 .onStat { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--pan2); font-size: 13px; line-height: 1.4; }
 .netOff { display: grid; gap: 12px; }
+.botTag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--pan2); color: var(--mute); font: 700 10px/1.5 var(--text); font-style: normal; letter-spacing: .04em; text-transform: uppercase; vertical-align: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+.botOffer { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 14px; background: linear-gradient(100deg, var(--area2), var(--area) 70%), var(--pan); animation: paneIn var(--m2) var(--ease); }
+.botOffer .avt { width: 44px; height: 44px; border-radius: 12px; flex: none; }
+.botTx { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.botTx > b { display: flex; align-items: center; gap: 0; font: 650 15px/1.25 var(--display); }
+.botTx > b small { margin-left: 8px; color: var(--mute); font: 600 13px var(--text); font-variant-numeric: tabular-nums; }
+.botTx > span { color: var(--mute); font-size: 12.5px; line-height: 1.35; }
+.botOffer .btn { flex: none; white-space: nowrap; }
 /* En línea: tarjeta con tu perfil y la sala, ritmos en cuadrícula y opciones en una fila. */
 #ppNet .netOn, #ppFriend .netOn { display: flex; flex-direction: column; gap: 26px; }
 :is(#ppNet, #ppFriend) .lbl, :is(#ppNet, #ppFriend) .lblRow { margin-bottom: 12px; }

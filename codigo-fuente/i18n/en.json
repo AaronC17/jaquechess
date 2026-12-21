@@ -36,6 +36,12 @@
   " (aún sin partidas)": " (no games yet)",
   "</b> Elo en ": "</b> rating in ",
   "<span>Con un amigo</span></button>": "<span>With a friend</span></button>",
+  ", un bot. Juegas con ": ", a bot. You play ",
+  "<span class=\"onDot on\"></span><span>Buscando rival…</span>": "<span class=\"onDot on\"></span><span>Looking for an opponent…</span>",
+  "Jugar ya</button>": "Play now</button>",
+  "</small></b><span>Bot de tu nivel. No cuenta para tu Elo en línea.</span></span>": "</small></b><span>A bot at your level. It doesn't affect your online rating.</span></span>",
+  "Contra un bot · ": "Against a bot · ",
+  "No cuenta para tu Elo": "Doesn't affect your rating",
   "<span>Rival en línea</span></button>": "<span>Online opponent</span></button>",
   " (del alumno).": " (the student's move).",
   " (del rival).": " (the opponent's move).",
@@ -2047,12 +2053,6 @@
    "archivo": "enlinea.js",
    "buscar": "toast('Partida ' + (o.rated ? 'con Elo' : 'amistosa') + ' contra '",
    "poner": "toast((o.rated ? 'Rated' : 'Casual') + ' game against '",
-   "veces": 1
-  },
-  {
-   "archivo": "enlinea.js",
-   "buscar": "(games === 1 ? 'partida' : 'partidas')",
-   "poner": "(games === 1 ? 'game' : 'games')",
    "veces": 1
   },
   {
