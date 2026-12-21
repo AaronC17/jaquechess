@@ -4,7 +4,7 @@
 // copia guardada de su idioma (la app saca la vista de la dirección).
 const SCOPE = new URL(self.registration.scope).pathname;
 const PREFIX = SCOPE === '/' ? 'jaquechess-' : 'jaquechess:' + SCOPE + ':';
-const VERSION = PREFIX + 'ebb16865eacf';
+const VERSION = PREFIX + '67401e68a4bb';
 const MOTOR = PREFIX + 'motor';
 const INDEX = SCOPE + 'index.html', INDEX_EN = SCOPE + 'en/index.html';
 const SHELL = ['index.html', 'manifest.webmanifest', 'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-maskable-512.png', 'iconos/apple-touch-icon.png'];

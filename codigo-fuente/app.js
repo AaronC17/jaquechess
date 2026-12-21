@@ -2974,11 +2974,13 @@ function sfAnalyze(k, time, cached) {
     return base;
   });
 }
+// Nombre visible del motor: la compilación se llama «Stockfish 19 Lite WASM» (red NNUE pequeña), pero se muestra como Stockfish.
+const SF_LABEL = 'Stockfish';
 function sfReady() {
   const el = $('sfNote');
   if (el) {
     el.hidden = false;
-    el.innerHTML = 'Análisis con ' + esc(SF.ver || 'Stockfish') + ' · <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">Código fuente (GPLv3)</a>';
+    el.innerHTML = 'Análisis con ' + SF_LABEL + ' · <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">Código fuente (GPLv3)</a>';
   }
   if (G) { renderAnalysis(); pump(); }
 }
