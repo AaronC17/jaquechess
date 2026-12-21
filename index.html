@@ -4663,8 +4663,8 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <stop class="endHigh"/><stop offset="1" class="endLow"/>
 </radialGradient>
 <g id="endSprig" fill="currentColor">
-<path d="M24 51h38M5 51h11m46-18Q63 78 96 90" fill="none" stroke="currentColor" stroke-linecap="round"/>
-<path d="m18 51 3-3 3 3-3 3zM62 43q-7-8 1-17 3 9-1 17M64 56q-10-3-12-14 10 4 12 14M69 69q-14-2-18-13 13 3 18 13M78 80q-15 2-22-8 13-2 22 8M91 88q-13 7-25-1 13-5 25 1"/>
+<path d="M62 33Q63 78 96 90" fill="none" stroke="currentColor" stroke-linecap="round"/>
+<path d="M62 43q-7-8 1-17 3 9-1 17M64 56q-10-3-12-14 10 4 12 14M69 69q-14-2-18-13 13 3 18 13M78 80q-15 2-22-8 13-2 22 8M91 88q-13 7-25-1 13-5 25 1"/>
 </g>
 <path id="endPawn" d="M-6-1a9 9 0 1 1 12 0l2 3q0 2-3 2 0 7 6 11v3h-22v-3q6-4 6-11-3 0-3-2z"/>
 <path id="endStar" d="M0-9Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-9"/>
@@ -12759,7 +12759,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('34079165186f')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('ebb16865eacf')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }
