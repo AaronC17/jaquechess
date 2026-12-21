@@ -11,7 +11,7 @@
 // guarda el idioma de la página. Sin servidor (file:) o en las páginas de prueba (*.html) las secciones van en el #.
 (function () {
   var lang = document.documentElement.lang === 'en' ? 'en' : 'es', KEY = 'jc-lang';
-  var RUTAS = {"jugar": ["jugar", "play"], "ejercicios": ["ejercicios", "puzzles"], "aprender": ["aprender", "learn"], "analizar": ["analizar", "analysis"], "clasificacion": ["clasificacion", "leaderboard"], "progreso": ["progreso", "progress"]};
+  var RUTAS = {"jugar": ["jugar", "play"], "ejercicios": ["ejercicios", "puzzles"], "aprender": ["aprender", "learn"], "analizar": ["analizar", "analysis"], "clasificacion": ["clasificacion", "leaderboard"], "equipos": ["equipos", "teams"], "progreso": ["progreso", "progress"]};
   var web = /^https?:$/.test(location.protocol) && !/\.html$/.test(location.pathname);
   // La misma sección en el otro idioma (la portada si la dirección no es de una sección).
   function otra(to) {
@@ -3884,6 +3884,261 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 @keyframes cvSalta { 40% { transform: translateY(-3px) scale(1.04); } }
 @keyframes cvDice { from { opacity: .4; transform: scale(.96); } }
 
+/* ═════ Equipos: portada, ficha del equipo, invitación, torneos y clasificación de equipos ═════ */
+#v-equipos .wrap { container: ranking / inline-size; }
+#rkEq { container: ranking / inline-size; }
+
+/* Escudo: color del equipo, brillo, borde dorado y pieza de marfil. */
+.eqShield { width: 56px; height: 63px; flex: none; overflow: visible; filter: drop-shadow(0 3px 4px #1208035c); }
+.eqShield.xs { width: 34px; height: 38px; }
+.eqShield.sm { width: 44px; height: 50px; }
+.eqShield.lg { width: 84px; height: 95px; }
+.eqShield.xl { width: 112px; height: 126px; }
+.eqS0 { fill: #1a0f08; transform: translateY(3px); opacity: .55; }
+.eqS1 { fill: var(--eq); stroke: color-mix(in srgb, var(--eq) 55%, #000); stroke-width: 2; }
+.eqS2 { fill: url(#eqLuz); stroke: #f1c983; stroke-width: 2.2; stroke-opacity: .85; }
+.eqS3 { fill: #fff; opacity: .07; }
+.eqShield .pieceArt { filter: drop-shadow(0 2px 1.5px #12060266); }
+
+.eqCrumb { margin: -12px 0 6px; }
+.eqCrumb a { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--accent); font: 600 14px var(--text); text-decoration: none; }
+.eqCrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.eqCrumb .i { width: 18px; height: 18px; }
+.eqLoading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 160px; color: var(--mute); }
+.eqEmpty { margin-top: 8px; }
+.eqNote { padding: 18px 20px; border: 1px dashed var(--line2); border-radius: 12px; }
+.eqHeadBtns { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.eqCount { margin-left: 6px; color: var(--mute); font: 600 .7em var(--text); vertical-align: middle; }
+.eqNotice { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--area); color: var(--ink); font-size: 14px; }
+.eqNotice .i { color: var(--accent); }
+.eqRule { margin-top: 10px; }
+
+/* Botones sobre la madera oscura. */
+.homeJournal .btn.pri { --teal: #f4cf8b; --onPri: #29190d; --priHover: #ffe0a6; }
+.homeJournal .eqGlass { background: #130b0857; border-color: #edbe7e55; color: #fff3e2; }
+.homeJournal .eqGlass:hover:not(:disabled) { background: #f0b5791f; border-color: #f4cf8b99; }
+.homeJournal .lnk { color: #f6cb88; }
+.homeJournal :focus-visible { outline-color: #ffe2ad; }
+
+/* Portada sin equipo */
+.eqIntro { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(18px, 3cqi, 36px); padding: clamp(20px, 3cqi, 32px) clamp(18px, 3.4cqi, 36px); }
+.eqTrio { display: flex; align-items: flex-end; }
+.eqTrio .eqShield.sm { width: 58px; height: 66px; margin-bottom: 4px; }
+.eqTrio .eqShield.lg { width: 92px; height: 104px; margin: 0 -14px; position: relative; z-index: 1; }
+.eqTrio.sm .eqShield { width: 50px; height: 56px; margin: 0 -8px; }
+.eqTrio.sm .eqShield.sm { width: 40px; height: 45px; }
+.eqIntroTx h2 { font-size: clamp(24px, 3cqi, 30px); }
+.eqIntroTx p { margin-top: 8px; max-width: 58ch; color: #f3dec5; line-height: 1.5; }
+.eqPerks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.eqPerks li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #130b0857; border: 1px solid #edbe7e33; color: #f6e2c6; font: 600 13px var(--text); }
+.eqPerks .i { width: 16px; height: 16px; color: #f4cf8b; }
+.eqIntroAct { display: grid; gap: 10px; }
+.eqIntroAct .btn { white-space: nowrap; }
+
+/* Tarjetas de equipo y de torneo */
+.eqGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; }
+.eqCard, .eqTor { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--pan); color: var(--ink); text-decoration: none; box-shadow: var(--sh1); transition: background var(--m2), border-color var(--m2), transform var(--m1); }
+.eqCard:hover, .eqTor:hover { border-color: var(--line2); background: color-mix(in srgb, var(--pan) 85%, var(--pan2)); }
+.eqCard:active, .eqTor:active { transform: translateY(1px); }
+.eqCard > .i, .eqTor > .i { margin-left: auto; color: var(--mute); width: 18px; height: 18px; }
+.eqCardTx, .eqTorTx { display: grid; gap: 2px; min-width: 0; }
+.eqCardTx b, .eqTorTx b { font: 650 17px/1.25 var(--text); overflow-wrap: anywhere; }
+.eqCardTx > span, .eqTorTx > span:not(.eqPill):not(.eqChamp) { color: var(--mute); font-size: 13px; line-height: 1.35; }
+.eqCardMeta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 4px; font-variant-numeric: tabular-nums; }
+.eqCardMeta .i { width: 15px; height: 15px; color: var(--gold); margin-left: 2px; }
+.eqCard .ia { margin-left: auto; }
+.eqCard .ia + .i { margin-left: 0; }
+.ia.cap { background: color-mix(in srgb, var(--gold) 22%, var(--pan2)); color: var(--accent); }
+.eqTorList { display: grid; gap: 10px; }
+.eqTorIc { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 12px; background: var(--area); color: var(--accent); }
+.eqTorIc .i { width: 24px; height: 24px; }
+.eqTorTx .eqPill { justify-self: start; margin-bottom: 4px; }
+.eqChamp { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; color: var(--gold); font: 600 13px var(--text); }
+.eqChamp .i { width: 15px; height: 15px; }
+
+/* Estado del torneo */
+.eqPill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--pan2); color: var(--mute); font: 650 12px/1.3 var(--text); letter-spacing: .01em; white-space: nowrap; }
+.eqPill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.eqPill.soon { background: color-mix(in srgb, var(--blue) 16%, var(--pan)); color: var(--blue); }
+.eqPill.live { background: color-mix(in srgb, #3e9b5c 18%, var(--pan)); color: light-dark(#23733c, #8fd6a4); }
+.eqPill.closing { background: color-mix(in srgb, var(--gold) 16%, var(--pan)); color: var(--gold); }
+.eqPill.off { color: var(--red); }
+@media (prefers-reduced-motion: no-preference) { .eqPill.live::before { animation: eqPulse 1.6s ease-in-out infinite; } }
+@keyframes eqPulse { 50% { opacity: .35; transform: scale(.7); } }
+.homeJournal .eqPill { background: #130b0866; }
+.homeJournal .eqPill.soon { color: #b9cdfb; } .homeJournal .eqPill.live { color: #9fe3b4; } .homeJournal .eqPill.closing, .homeJournal .eqPill.done { color: #f4cf8b; } .homeJournal .eqPill.off { color: #ffa7a4; }
+
+/* Clasificación de equipos */
+.eqLadder .eqRankN, .eqMembers .eqRankN { width: 110px; text-align: right; color: var(--mute); font-size: 14px; padding-right: 8px; }
+.eqRankN small { font-size: 12px; }
+.eqRankTeam { display: flex; align-items: center; gap: 12px; padding-right: 10px; color: inherit; text-decoration: none; }
+.eqRankTeam > span { display: grid; gap: 2px; min-width: 0; }
+.eqRankTeam b { font: 650 16px/1.25 var(--text); overflow-wrap: anywhere; }
+.eqRankTeam span span { color: var(--mute); font-size: 13px; font-weight: 400; }
+.eqRankTeam::after { content: ""; position: absolute; inset: 0; }
+.eqLadder tbody tr:has(.eqRankTeam:is(:hover, :focus-visible)) { background: var(--pan2); }
+.eqLadder .rankScore, .eqMembers .rankScore { width: 84px; }
+.eqCups { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; color: var(--gold); font: 700 13px var(--text); vertical-align: 1px; }
+.eqCups .i { width: 15px; height: 15px; }
+.eqDash { color: var(--mute); font-weight: 500; }
+.eqMembers .eqAct { width: 56px; text-align: right; }
+.eqCatSeg { margin: 0 0 14px; }
+.eqRkMe .eqShield.lg { width: 76px; height: 86px; }
+
+/* Ficha del equipo */
+.eqHero { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px clamp(18px, 3cqi, 32px); padding: clamp(18px, 2.8cqi, 28px) clamp(18px, 3.2cqi, 32px); }
+.eqLema { margin: 0 0 12px; color: #f3dec5; font: italic 500 16px/1.45 var(--serif); }
+.eqStats { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: start; gap: 6px clamp(18px, 3.2cqi, 36px); margin: 0; }
+.eqStats div { display: grid; gap: 2px; }
+.eqStats dt { color: #e6cdb1; font: 600 12px/1.3 var(--text); letter-spacing: .05em; text-transform: uppercase; }
+.eqStats dd { margin: 0; color: #fff2dc; font: 700 26px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.eqStats small { display: block; margin-top: 2px; color: #e6cdb1; font: 500 12px var(--text); }
+.eqHeroAct { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.eqHeroAct .btn { min-height: 44px; }
+.eqMore { width: 44px; padding: 0; }
+.eqInvite { grid-column: 1 / -1; display: grid; gap: 10px; padding: 16px; border-radius: 12px; background: #130b0866; border: 1px solid #edbe7e40; }
+.eqInvite p { color: #f6e2c6; font-size: 14px; }
+.eqInvite b { color: #fff2dc; }
+.eqLinkRow { display: flex; gap: 8px; }
+.eqLinkRow .inp { background: #fff8ee; color: #2a1a0e; border-color: #edbe7e66; font-size: 14px; }
+.eqSmallLnk { justify-self: start; min-height: 32px; font-size: 13px; }
+.eqSmallLnk .i { width: 16px; height: 16px; }
+
+/* Invitación */
+.eqJoin { justify-items: center; gap: 8px; max-width: 560px; margin: 0 auto; padding: 32px 24px; text-align: center; }
+.eqJoin .eyebrow { margin: 10px 0 0; color: #f4cf8b; }
+.eqJoin h2 { font-size: clamp(26px, 4cqi, 34px); }
+.eqJoinWhere { color: #ecd4b8; font-size: 15px; }
+.eqJoin .eqLema { margin: 4px 0 0; }
+.eqJoin .btn.big { margin-top: 16px; width: min(100%, 360px); }
+.eqJoinMe { color: #e6cdb1; font-size: 13px; }
+
+/* Torneo */
+.eqTorHero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 28px; padding: clamp(20px, 3cqi, 32px); }
+.eqClock { display: grid; gap: 10px; justify-items: start; }
+.eqCount2 { display: grid; gap: 2px; }
+.eqCount2 span { color: #e6cdb1; font: 600 12px var(--text); letter-spacing: .06em; text-transform: uppercase; }
+.eqCount2 b { color: #fff2dc; font: 700 clamp(40px, 6.5cqi, 60px)/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.eqWinner { display: flex; align-items: center; gap: 14px; }
+.eqWinner .clubCup { width: clamp(70px, 10cqi, 104px); }
+.eqWinner h2 { font-size: clamp(24px, 3.4cqi, 32px); }
+.eqWinner .eyebrow { margin: 0 0 4px; color: #f4cf8b; }
+.eqWinner p:last-child { color: #ecd4b8; margin-top: 4px; }
+.eqFacts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; border-radius: 12px; overflow: hidden; background: #edbe7e2e; }
+.eqFacts div { padding: 12px 14px; background: #1a0f0ad9; }
+.eqFacts dt { color: #e6cdb1; font: 600 11px/1.3 var(--text); letter-spacing: .06em; text-transform: uppercase; }
+.eqFacts dd { margin: 3px 0 0; color: #fff2dc; font: 650 15px/1.3 var(--text); font-variant-numeric: tabular-nums; }
+.eqTorAct { grid-column: 2; grid-row: 1; display: grid; gap: 10px; justify-items: end; max-width: 340px; text-align: right; }
+.eqTorAct .btn.big { min-width: 240px; }
+.eqPlay.searching { background: #f6e2c6; border-color: #f6e2c6; }
+.eqStatus { color: #f3dec5; font-size: 14px; line-height: 1.45; }
+.eqTools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: -4px; }
+.eqTools .lnk { min-height: 36px; font-size: 14px; }
+.homeJournal .lnk.eqDanger { color: #ffb3ab; }
+.eqTorHero.won { grid-template-columns: minmax(0, 1fr); }
+.eqTorHero.won .eqTorAct { grid-column: 1; grid-row: auto; justify-items: start; text-align: left; max-width: none; }
+.eqTorHero.won .eqTorAct:not(:has(*)) { display: none; }
+
+.eqTable { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.eqRow { border: 1px solid var(--line); border-radius: 12px; background: var(--pan); box-shadow: var(--sh1); overflow: hidden; }
+.eqRow.me { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: inset 3px 0 var(--accent), var(--sh1); }
+.eqRowMain { display: grid; grid-template-columns: 36px auto minmax(0, 1fr) auto 40px; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; }
+.eqRowMain .lpos { justify-self: center; }
+.eqRowTx { display: grid; gap: 2px; }
+.eqRowTx b { font: 650 16px/1.25 var(--text); overflow-wrap: anywhere; }
+.eqRowTx span { color: var(--mute); font-size: 13px; }
+.eqPts { display: grid; justify-items: end; line-height: 1; }
+.eqPts b { font: 700 26px var(--display); font-variant-numeric: tabular-nums; }
+.eqPts span { color: var(--mute); font-size: 12px; margin-top: 3px; }
+.eqExpand .i { transition: transform var(--m2); }
+.eqExpand[aria-expanded=true] .i { transform: rotate(180deg); }
+.eqLeaders { display: grid; margin: 0; padding: 4px 12px 10px 62px; list-style: none; border-top: 1px solid var(--line); background: var(--pan3); counter-reset: lid; }
+.eqLeaders li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
+.eqLeaders li:last-child { border-bottom: 0; }
+.eqLeaders li.counts { color: var(--ink); }
+.eqLeaders li > span { display: grid; }
+.eqLeaders b { font: 600 14px var(--text); overflow-wrap: anywhere; }
+.eqLeaders small { font-size: 12px; color: var(--mute); }
+.eqLeaders em { font: 700 17px var(--display); font-style: normal; font-variant-numeric: tabular-nums; }
+.eqLeaders .ia { margin-left: 4px; font-size: 11px; }
+.eqLeaders li:not(.counts) { opacity: .72; }
+
+.eqRules { margin-top: 28px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--pan3); }
+.eqRules h3 { font-size: 17px; margin-bottom: 10px; }
+.eqRules ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin: 0; padding: 0; list-style: none; }
+.eqRules li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink); line-height: 1.45; }
+.eqRules .i { color: var(--accent); margin-top: 1px; }
+
+/* Ventana de Equipos */
+.eqDlgTx { color: var(--ink); font-size: 15px; line-height: 1.5; }
+#mEq .menuList { display: grid; gap: 2px; margin: 0 -12px; }
+#mEq .mVal { display: block; margin-left: auto; color: var(--mute); font: 400 12px var(--text); text-align: right; max-width: 18ch; }
+.eqPickI .eqShield { width: 30px; height: 34px; }
+.eqPickI .i:last-child { margin-left: auto; }
+.eqPreview { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(125deg, #321c11a8, #1c130ffd 92%), var(--veta) center / cover, #704527; background-blend-mode: normal, overlay; color: #fff2dc; }
+.eqPreview > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.eqPreview b { font: 700 20px/1.2 var(--display); overflow-wrap: anywhere; }
+.eqPreview span span { color: #e6cdb1; font-size: 13px; }
+.eqChips, .eqTcs { display: flex; flex-wrap: wrap; gap: 8px; }
+.eqTcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.eqChip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--pan); color: var(--ink); font: 600 14px var(--text); transition: background var(--m2), border-color var(--m2); }
+.eqTcs .eqChip { border-radius: 10px; flex-direction: column; gap: 0; min-height: 52px; }
+.eqTcs .eqChip b { font: 700 16px var(--display); font-variant-numeric: tabular-nums; }
+.eqTcs .eqChip small { color: var(--mute); font-size: 12px; font-weight: 500; }
+.eqChip:hover { border-color: var(--line2); }
+.eqChip[aria-checked=true] { background: var(--area2); border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.eqPieces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.eqPieces button { display: grid; place-items: center; aspect-ratio: 1; max-height: 60px; border: 1px solid var(--line); border-radius: 12px; background: var(--pan2); }
+.eqPieces button .mp { display: block; width: 42px; height: 42px; max-width: 80%; max-height: 80%; }
+.eqPieces button .pieceArt { display: block; width: 100%; height: 100%; }
+.eqPieces button[aria-checked=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--area2); }
+.eqColors { display: grid; grid-template-columns: repeat(8, minmax(0, 40px)); gap: 10px; }
+.eqColors button { width: 100%; aspect-ratio: 1; height: auto; border-radius: 50%; border: 2px solid var(--pan); background: var(--eq); box-shadow: 0 0 0 1px var(--line2); }
+.eqColors button[aria-checked=true] { box-shadow: 0 0 0 2px var(--accent); }
+.eqColors button[aria-checked=true]::after { content: ""; display: block; width: 100%; height: 100%; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 55% no-repeat; }
+.eqTwo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.eqSeg6 { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row; }
+#eqTorDate { margin-top: 8px; }
+
+/* Celular */
+@media (max-width: 767px) {
+  .eqIntro { grid-template-columns: 1fr; justify-items: start; }
+  .eqIntroAct { grid-template-columns: 1fr; width: 100%; }
+  .eqHero { grid-template-columns: auto minmax(0, 1fr); }
+  .eqHero .eqShield.xl { width: 76px; height: 86px; align-self: start; }
+  .eqStats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .eqStats dd { font-size: 22px; }
+  .eqHeroAct { grid-column: 1 / -1; justify-content: stretch; }
+  .eqHeroAct .btn.pri { flex: 1; }
+  .eqTorHero { grid-template-columns: 1fr; }
+  .eqTorHero > .eqTorAct { order: 1; }
+  .eqTorHero > .eqFacts { order: 2; }
+  .eqTorHero > .eqTools { order: 3; }
+  .rkHeading:has(> .small) { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .eqTorAct { grid-column: 1; grid-row: auto; justify-items: stretch; text-align: left; max-width: none; }
+  .eqTorAct .btn.big { min-width: 0; width: 100%; }
+  .eqFacts { grid-template-columns: 1fr 1fr; }
+  .eqRules ul { grid-template-columns: 1fr; }
+  .eqRowMain { grid-template-columns: 26px auto minmax(0, 1fr) auto 36px; gap: 10px; padding: 10px 6px 10px 10px; }
+  .eqRowMain .eqShield.sm { width: 36px; height: 41px; }
+  .eqLeaders { padding-left: 16px; }
+  .eqLadder .eqRankN { display: none; }
+  .eqMembers .eqRankN { display: none; }
+  .eqRankTeam .eqShield.xs { width: 30px; height: 34px; }
+  .eqTwo { grid-template-columns: 1fr; }
+  .eqSeg6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .eqPieces { gap: 6px; }
+  .eqColors { gap: 6px; justify-content: space-between; }
+  .eqHeadBtns .lnk { font-size: 13px; }
+  .rkHeading:has(.eqHeadBtns) { flex-wrap: wrap; }
+}
+@media (max-width: 400px) {
+  .eqLinkRow { flex-direction: column; }
+  .eqCard .ia { display: none; }
+}
+.eqEndPts { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; color: var(--accent); font: 600 13px var(--text); }
+.eqEndPts .i { width: 16px; height: 16px; }
+
 </style>
 </head>
 <body>
@@ -4414,6 +4669,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   </g>
 </symbol>
 
+<linearGradient id="eqLuz" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
 <linearGradient id="pieceIvory" x2="0" y2="1"><stop stop-color="#fffdf1"/><stop offset="1" stop-color="#e1c8a4"/></linearGradient>
 <linearGradient id="pieceEbony" x2="0" y2="1"><stop stop-color="#53594f"/><stop offset="1" stop-color="#222a26"/></linearGradient>
 <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".15" d="M3.5 10q0-1 .9-1.7l6.2-5a2.3 2.3 0 0 1 2.8 0l6.2 5q.9.7.9 1.7v8a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3Z"/><path d="M9 16.5h6"/></symbol>
@@ -4533,6 +4789,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <a href="/en/learn/" data-route="aprender" data-tip="Learn"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Learn</span></a>
 <a href="/en/analysis/" data-route="analizar" data-tip="Analyze"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Analyze</span></a>
 <a href="/en/leaderboard/" data-route="clasificacion" data-tip="Leaderboard"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Leaderboard</span></a>
+<a href="/en/teams/" data-route="equipos" data-tip="Teams"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Teams</span></a>
 <a href="/en/progress/" data-route="progreso" data-tip="Progress"><svg class="i" aria-hidden="true"><use href="#i-stats"/></svg><span>Progress</span></a>
 </nav>
 <button class="railBtn" id="bRailMore" type="button" data-tip="More" aria-haspopup="dialog" aria-controls="mMore"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span>More</span></button>
@@ -4673,6 +4930,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <li><a href="/en/learn/">Learn</a></li>
 <li><a href="/en/analysis/">Analyze</a></li>
 <li><a href="/en/leaderboard/">Leaderboard</a></li>
+<li><a href="/en/teams/">Teams</a></li>
 <li><a href="/en/progress/">Progress</a></li>
 </ul>
 </nav>
@@ -5034,6 +5292,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <div id="rkModes" class="seg" role="group" aria-label="Leaderboard by mode" hidden>
 <button type="button" class="segB" aria-pressed="true" aria-controls="rkCpuC" id="rkCpuBtn"><svg class="i" aria-hidden="true"><use href="#i-cpu"/></svg>Computer</button>
 <button type="button" class="segB" aria-pressed="false" aria-controls="rkNetC" id="rkNetBtn"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Online</button>
+<button type="button" class="segB" aria-pressed="false" aria-controls="rkEqC" id="rkEqBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Teams</button>
 </div>
 <div id="rkCpuC">
 <div class="rkMe homeJournal" id="rkMe"></div>
@@ -5044,6 +5303,15 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <div id="rkTable"></div>
 </div>
 <div id="rkNetC" hidden><div id="rkNet"></div></div>
+<div id="rkEqC" hidden><div id="rkEq"></div></div>
+</div>
+</section>
+
+<section class="view vEquipos" id="v-equipos" data-view="equipos" aria-labelledby="eqT" hidden>
+<div class="wrap">
+<div id="eqTop"></div>
+<header class="vHead"><div class="vHeadTx"><h1 id="eqT" tabindex="-1">Teams</h1><p id="eqSub">Create a team for your school, university, club or group of friends, climb the leaderboard and compete in team tournaments.</p></div></header>
+<div id="eqBody"></div>
 </div>
 </section>
 
@@ -5210,12 +5478,20 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <div class="mact" id="pfCropActions" hidden><button class="btn" id="pfBack" type="button">Back</button><button class="btn pri" id="pfUse" type="button">Use photo</button></div>
 </div></div>
 
+<div class="modal" id="mEq" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mEqT">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mEqT">Teams</h2><button class="iconBtn mClose" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody" id="mEqBody"></div>
+<div class="mact" id="mEqAct"></div>
+</div></div>
+
 <div class="modal" id="mMore" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mMoreT">
 <div class="grab" aria-hidden="true"></div>
 <div class="mHead"><h2 id="mMoreT">More</h2><button class="iconBtn mClose" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div class="mBody menuList">
 <a href="/en/analysis/" data-route="analizar" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Analyze</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
 <a href="/en/leaderboard/" data-route="clasificacion" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Leaderboard</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
+<a href="/en/teams/" data-route="equipos" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Teams</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
 <a href="/en/progress/" data-route="progreso" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-stats"/></svg><span>Progress</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
 <button type="button" class="mItem" id="bMoreSet"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></button>
 <button type="button" class="mItem" id="bMoreTheme"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span id="bMoreThemeL">Appearance</span><span class="mVal" id="bMoreThemeV"></span></button>
@@ -9971,12 +10247,12 @@ const legalExample = studyLine('Légal\'s Mate', 'Follow the two white knights. 
 // páginas secundarias, tarjeta de fin, coronación, barra de partida del celular y hojas.
 // build.py lo inserta en app.js donde está /*INTERFAZ*/ (comparte su ámbito).
 // ═════════════════════════════════════════════════════════════════════════════
-const ROUTES = ['inicio', 'jugar', 'ejercicios', 'aprender', 'analizar', 'clasificacion', 'progreso'];
-const ROUTE_ALIAS = { '': 'inicio', analisis: 'analizar', importar: 'analizar', ranking: 'clasificacion', estadisticas: 'progreso', tablero: 'jugar', partida: 'jugar' };
+const ROUTES = ['inicio', 'jugar', 'ejercicios', 'aprender', 'analizar', 'clasificacion', 'equipos', 'progreso'];
+const ROUTE_ALIAS = { '': 'inicio', analisis: 'analizar', importar: 'analizar', ranking: 'clasificacion', equipo: 'equipos', teams: 'equipos', estadisticas: 'progreso', tablero: 'jugar', partida: 'jugar' };
 // Cada vista tiene su propia dirección (/ejercicios/, /en/puzzles/…) y su título, para que los buscadores
 // la indexen por separado: build.py pone los de este idioma desde paginas.json. Sin servidor (file:) o
 // en las páginas de prueba (*.html) las vistas siguen en el # de la dirección.
-const PAGINAS = {"base": "/en/", "sitio": "https://jaquechess.com", "slugs": {"jugar": "play", "ejercicios": "puzzles", "aprender": "learn", "analizar": "analysis", "clasificacion": "leaderboard", "progreso": "progress"}, "titulos": {"inicio": "Free Online Chess: Play, Learn and Analyze | JaqueChess", "jugar": "Play Chess Against the Computer for Free | JaqueChess", "ejercicios": "Chess Puzzles: Mate in 1 and Mate in 2 | JaqueChess", "aprender": "Learn Chess: Rules and How Each Piece Moves | JaqueChess", "analizar": "Chess Game Analysis with Stockfish | JaqueChess", "clasificacion": "Leaderboard and Elo | JaqueChess", "progreso": "Your Progress | JaqueChess"}, "descripciones": {"inicio": "Play chess online for free with no limits: against the computer, online or with friends. Learn, solve puzzles and analyze your games with Stockfish.", "jugar": "Play chess for free against the computer at five levels and with 18 opponents, online against other people or with a friend by link. With clocks and eight variants.", "ejercicios": "Solve free chess puzzles: mate in 1 and mate in 2 problems to train your tactics on your computer or phone.", "aprender": "Learn to play chess from scratch: the rules and how each piece moves, with lessons to practice on the board.", "analizar": "Analyze your chess games for free with Stockfish: import a game in PGN and see the grade of every move, your mistakes and how to improve.", "clasificacion": "Your Elo against the computer and the JaqueChess online chess leaderboard.", "progreso": "Your stats on JaqueChess: games, solved puzzles and daily streak."}};
+const PAGINAS = {"base": "/en/", "sitio": "https://jaquechess.com", "slugs": {"jugar": "play", "ejercicios": "puzzles", "aprender": "learn", "analizar": "analysis", "clasificacion": "leaderboard", "equipos": "teams", "progreso": "progress"}, "titulos": {"inicio": "Free Online Chess: Play, Learn and Analyze | JaqueChess", "jugar": "Play Chess Against the Computer for Free | JaqueChess", "ejercicios": "Chess Puzzles: Mate in 1 and Mate in 2 | JaqueChess", "aprender": "Learn Chess: Rules and How Each Piece Moves | JaqueChess", "analizar": "Chess Game Analysis with Stockfish | JaqueChess", "clasificacion": "Leaderboard and Elo | JaqueChess", "equipos": "Chess Teams and Tournaments for Schools and Friends | JaqueChess", "progreso": "Your Progress | JaqueChess"}, "descripciones": {"inicio": "Play chess online for free with no limits: against the computer, online or with friends. Learn, solve puzzles and analyze your games with Stockfish.", "jugar": "Play chess for free against the computer at five levels and with 18 opponents, online against other people or with a friend by link. With clocks and eight variants.", "ejercicios": "Solve free chess puzzles: mate in 1 and mate in 2 problems to train your tactics on your computer or phone.", "aprender": "Learn to play chess from scratch: the rules and how each piece moves, with lessons to practice on the board.", "analizar": "Analyze your chess games for free with Stockfish: import a game in PGN and see the grade of every move, your mistakes and how to improve.", "clasificacion": "Your Elo against the computer and the JaqueChess online chess leaderboard.", "equipos": "Create a chess team for your school, university, club or friends, invite them with a link and compete in team tournaments. Free.", "progreso": "Your stats on JaqueChess: games, solved puzzles and daily streak."}};
 const WEB_PATHS = !!(window.jcSitio && jcSitio.web && PAGINAS.slugs);
 const routeUrl = r => (PAGINAS.base || '/') + (r !== 'inicio' && PAGINAS.slugs?.[r] ? PAGINAS.slugs[r] + '/' : '');
 function pathRoute(p) {
@@ -9989,7 +10265,7 @@ function pathRoute(p) {
 const siteUrl = p => window.jcSitio ? jcSitio.url(p) : p;
 // En Inicio se mantiene el título de la página (el que leen los buscadores, en su idioma).
 const HOME_TITLE = PAGINAS.titulos?.inicio || document.title;
-const TITLES = { inicio: 'Home', jugar: 'Play', ejercicios: 'Puzzles', aprender: 'Learn', analizar: 'Analyze', clasificacion: 'Leaderboard', progreso: 'Progress' };
+const TITLES = { inicio: 'Home', jugar: 'Play', ejercicios: 'Puzzles', aprender: 'Learn', analizar: 'Analyze', clasificacion: 'Leaderboard', equipos: 'Teams', progreso: 'Progress' };
 const LV_ELO = { principiante: 500, facil: 850, medio: 1250, dificil: 1750, maestro: 2200 };
 let ROUTE = '', FIRST_ROUTE = true;
 const SCROLLS = {};
@@ -10026,7 +10302,7 @@ function go(r, opts) {
     const url = routeUrl(r);
     if (location.pathname === url && !location.hash) { showRoute(r, opts || {}); return; }
     NAVOPTS = opts || null;
-    history.pushState(null, '', url + location.search);
+    history.pushState(null, '', url + (r === ROUTE ? location.search : ''));
     onRoute();
     return;
   }
@@ -10119,6 +10395,7 @@ function enterView(r, opts) {
   else if (r === 'aprender' && !$('pgrid').firstChild) renderLearn();
   else if (r === 'analizar') renderAnaPage(opts.focus === 'importCard');
   else if (r === 'clasificacion') { netNeed(); renderRanked(); requestAnimationFrame(drawEloChart); }
+  else if (r === 'equipos') { netNeed(); renderEquipos(); }
   else if (r === 'progreso') renderStats();
 }
 // Dirección canónica y descripción de la vista abierta (al compartir la página se usa la canónica).
@@ -11217,6 +11494,7 @@ $('promo').addEventListener('click', e => {
 
 // ───── Tarjeta de fin de partida
 function againInfo() {
+  if (G.kind === 'online' && G.online.torneo) return { show: true, disabled: false, html: ic('trophy') + 'See the tournament' };
   if (G.kind === 'online') { const O = G.online; return { show: true, disabled: !!O.rematchSent && !O.rematchOffered, html: ic('refresh') + (O.rematchOffered ? 'Accept rematch' : O.rematchSent ? 'Rematch offer sent…' : 'Rematch') }; }
   if (G.comp && G.comp.type === 'placement') return { show: !!RT, disabled: false, html: ic('swords') + 'Challenge an opponent' };
   if (G.comp && G.comp.rival) return { show: true, disabled: false, html: ic('refresh') + 'Rematch' };
@@ -11235,7 +11513,7 @@ function renderEndResult() {
   $('endDetail').textContent = [cap1(reasonText(o)), nm + (nm === 1 ? ' move' : ' moves'), G.variant !== 'standard' && VARS[G.variant].name].filter(Boolean).join(' · ');
   const li = LKEYS.indexOf(G.level);
   SUG = G.comp || G.kind !== 'play' ? null : r === 'w' && ST.streak >= 2 && li < LKEYS.length - 1 ? LKEYS[li + 1] : r === 'l' && ST.streak <= -3 && li > 0 ? LKEYS[li - 1] : null;
-  $('bEndNew').innerHTML = ic('plus') + (G.kind === 'online' ? 'Find another opponent' : 'New game');
+  $('bEndNew').innerHTML = ic('plus') + (G.kind === 'online' ? G.online.torneo ? 'Another tournament game' : 'Find another opponent' : 'New game');
   $('bEndRev').hidden = !G.ucis.length;
 }
 function renderEndAccuracy(status) {
@@ -11317,6 +11595,10 @@ function renderEndComp() {
     const O = G.online, d = O.delta;
     if (typeof d === 'number') rating('Your online rating', O.mine.rating, d, VARS[G.variant].name + ' · ' + tcCatName(G.tc));
     else cb.innerHTML = '<div class="eloLine">Casual game: your rating doesn\'t change.</div>';
+    if (O.torneo && G.over.reason !== 'aborted') {
+      const pts = !G.over.winner ? 1 : G.over.winner === G.me ? 2 : 0;
+      cb.insertAdjacentHTML('beforeend', '<p class="eqEndPts">' + ic('trophy') + (pts === 2 ? 'You score 2 points for your team in the tournament.' : pts === 1 ? 'You score 1 point for your team in the tournament.' : 'This game scores no points for your team.') + '</p>');
+    }
     return;
   }
   if (c.type === 'placement') {
@@ -11370,13 +11652,14 @@ $('mEnd').addEventListener('keydown', e => {
 });
 sheetDrag($('endBox'));
 function endAgain() {
+  if (G.kind === 'online' && G.online.torneo) { eqBackToTorneo(G.online.torneo, false); return; }
   if (G.kind === 'online') { if (netSend({ t: 'rematch', id: G.online.id, action: 'offer' })) { G.online.rematchSent = true; fillEnd(); renderHeader(); if (!G.online.rematchOffered) toast('Rematch offer sent to ' + lb().opp + '.'); } return; }
   closeEnd();
   if (G.comp) { if (G.comp.type === 'placement') { if (RT) findRival(); else startPlacement(); return; } const r = RIVALS.find(x => x.id === G.comp.rival.id); if (r) openVs(r); else findRival(); return; }
   newPlay({ me: S.color === 'r' ? (Math.random() < 0.5 ? 1 : -1) : G.me, variant: G.variant, level: G.level, tc: G.tc });
   toast('Rematch at level ' + LEVELS[G.level].name + '.');
 }
-function endNew() { closeEnd(); if (G.kind === 'online') openNew('net'); else openNew(G.comp ? 'cpu' : PP.mode); }
+function endNew() { if (G.kind === 'online' && G.online.torneo) { eqBackToTorneo(G.online.torneo, true); return; } closeEnd(); if (G.kind === 'online') openNew('net'); else openNew(G.comp ? 'cpu' : PP.mode); }
 function endReview() {
   closeEnd(!isPhone());
   // En el celular la revisión es la pantalla del entrenador (tablero, comentario y Atrás/Adelante):
@@ -12086,11 +12369,16 @@ function renderRanked() {
   $('rkProfile').innerHTML = PROF ? ic('edit') + 'Edit profile' : ic('user') + 'Create profile';
   $('rkModes').hidden = !NET.ok;
   if (!NET.ok) rankOnline = false;
-  $('rkCpuBtn').setAttribute('aria-pressed', String(!rankOnline));
-  $('rkNetBtn').setAttribute('aria-pressed', String(rankOnline));
-  $('rkNetC').hidden = !rankOnline;
-  $('rkCpuC').hidden = rankOnline;
-  if (rankOnline) renderNetRanks();
+  if (!NET.ok || !eqOk()) rankTeams = false;
+  $('rkEqBtn').hidden = !eqOk();
+  $('rkCpuBtn').setAttribute('aria-pressed', String(!rankOnline && !rankTeams));
+  $('rkNetBtn').setAttribute('aria-pressed', String(rankOnline && !rankTeams));
+  $('rkEqBtn').setAttribute('aria-pressed', String(rankTeams));
+  $('rkNetC').hidden = !rankOnline || rankTeams;
+  $('rkEqC').hidden = !rankTeams;
+  $('rkCpuC').hidden = rankOnline || rankTeams;
+  if (rankTeams) renderTeamRanks();
+  else if (rankOnline) renderNetRanks();
   else {
     const rows = RIVALS.slice().reverse();
     const pos = RT ? rows.filter(r => r.elo > RT.elo).length : -1;
@@ -12103,8 +12391,9 @@ function renderRanked() {
   }
   if (restore && !focused.isConnected) $('v-clasificacion').querySelector(restore)?.focus({ preventScroll: true });
 }
-on('rkCpuBtn', 'click', () => { rankOnline = false; renderRanked(); });
-on('rkNetBtn', 'click', () => { rankOnline = true; renderRanked(); });
+on('rkCpuBtn', 'click', () => { rankOnline = rankTeams = false; renderRanked(); });
+on('rkNetBtn', 'click', () => { rankOnline = true; rankTeams = false; renderRanked(); });
+on('rkEqBtn', 'click', () => { rankTeams = true; renderRanked(); });
 on('rkTable', 'click', e => { if (e.target.closest('#rkSort')) { rankAscending = !rankAscending; renderRanked(); } });
 on('rkJump', 'click', () => {
   const me = $('rkMeRow');
@@ -12862,7 +13151,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('af5eafe96b90')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('7d5666fe5642')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }
@@ -12981,6 +13270,8 @@ function relayOpen() {
   const sock = { readyState: 0, onopen: null, onmessage: null, onclose: null, onerror: null };
   const out = o => setTimeout(() => sock.onmessage && sock.onmessage({ data: JSON.stringify(o) }), 0);
   let rt = null, lobby = null, me = null, seek = null, invite = null, pending = null, g = null, gch = null, lobbyTimer = 0, pairTimer = 0, joinWait = null;
+  // Torneos de equipos (equipos.js): último rival en cada torneo, para no repetirlo enseguida.
+  const lastOpp = {};
   const token = netToken();
 
   // Partida guardada: al volver a abrir la página se retoma desde aquí y del rival.
@@ -12994,7 +13285,7 @@ function relayOpen() {
   function view(x) {
     const now = Date.now(), o = opp(x.color), goneAt = x.gone[o];
     return {
-      id: x.id, variant: x.variant, tc: x.tc, rated: x.rated, fen0: x.fen0, moves: x.moves.slice(), color: x.color,
+      id: x.id, variant: x.variant, tc: x.tc, rated: x.rated, torneo: x.torneo || null, fen0: x.fen0, moves: x.moves.slice(), color: x.color,
       white: x.players.w, black: x.players.b,
       clock: { w: Math.max(0, remaining(x, 'w', now)), b: Math.max(0, remaining(x, 'b', now)), inc: x.clock.inc, running: running(x) && !x.over, turn: turnOf(x) },
       firstMoveMs: !running(x) && !x.over ? Math.max(0, R_FIRST_MS - (now - x.turnAt)) : 0,
@@ -13043,7 +13334,7 @@ function relayOpen() {
   }
   function trackLobby() {
     if (!lobby) return;
-    lobby.track({ id: me.id, seek: seek ? { variant: seek.variant, tc: seek.tc, rated: seek.rated, rating: seek.rating, since: seek.since } : null, inv: invite ? { code: invite.code } : null, game: g && !g.over ? g.id : null, at: Date.now() });
+    lobby.track({ id: me.id, seek: seek ? { variant: seek.variant, tc: seek.tc, rated: seek.rated, rating: seek.rating, since: seek.since, torneo: seek.torneo, eq: seek.eq, last: seek.last } : null, inv: invite ? { code: invite.code } : null, game: g && !g.over ? g.id : null, at: Date.now() });
   }
   function lobbyMsg() {
     const who = lobby ? lobby.who() : {}, pools = {}, games = new Set();
@@ -13070,7 +13361,14 @@ function relayOpen() {
       let best = null, gap = Infinity;
       for (const b of list) {
         if (b.id === a.id || used.has(b.id) || b.variant !== a.variant || b.tc !== a.tc || b.rated !== a.rated) continue;
+        if ((a.torneo || null) !== (b.torneo || null) || (a.torneo && (!a.eq || a.eq === b.eq))) continue;
         const d = Math.abs(a.rating - b.rating);
+        if (a.torneo) {
+          const again = a.last === b.id || b.last === a.id;
+          if (again && Math.min(now - a.since, now - b.since) < 20000) continue;
+          if (d + (again ? 5000 : 0) < gap) { gap = d + (again ? 5000 : 0); best = b; }
+          continue;
+        }
         if (d <= range(now - a.since) && d <= range(now - b.since) && d < gap) { gap = d; best = b; }
       }
       if (!best) continue;
@@ -13080,14 +13378,14 @@ function relayOpen() {
       if (other) return;
     }
   }
-  function newGame({ id, variant, tc, rated, white, black, fen0 }) {
+  function newGame({ id, variant, tc, rated, torneo, white, black, fen0 }) {
     const [base, inc] = R_TCS[tc];
-    return { id, variant, tc, rated, key: rKey(variant, tc), fen0: fen0 || RE.startFen(variant), moves: [], players: { w: white, b: black },
+    return { id, variant, tc, rated, torneo: /^t[a-f0-9]{10}$/.test(torneo || '') ? torneo : null, key: rKey(variant, tc), fen0: fen0 || RE.startFen(variant), moves: [], players: { w: white, b: black },
       clock: { w: base * 1000, b: base * 1000, inc: inc * 1000 }, turnAt: Date.now(), drawOffer: null, rematch: null, gone: { w: 0, b: 0 }, over: null, created: Date.now(), color: white.id === me.id ? 'w' : 'b' };
   }
   function propose(other) {
     const s = seek, mine = info(s.variant, s.tc);
-    const offer = { id: 'p' + rid(5), variant: s.variant, tc: s.tc, rated: s.rated, me: mine, whiteFirst: Math.random() < 0.5 };
+    const offer = { id: 'p' + rid(5), variant: s.variant, tc: s.tc, rated: s.rated, torneo: s.torneo || null, eq: s.eq || null, me: mine, whiteFirst: Math.random() < 0.5 };
     pending = { to: other, offer, until: Date.now() + 4000 };
     lobby.send('match', { to: other, from: me.id, offer });
     setTimeout(() => { if (pending && pending.offer === offer) { pending = null; pairSoon(); } }, 4000);
@@ -13097,8 +13395,9 @@ function relayOpen() {
     const o = p.offer || {};
     // Reto con enlace: quien lo creó manda la partida ya armada.
     if (o.invite && joinWait && joinWait.code === o.invite) { joinWait = null; return begin(o.game); }
-    if (!seek || pending || (g && !g.over) || o.variant !== seek.variant || o.tc !== seek.tc || o.rated !== seek.rated || !R_TCS[o.tc] || !VARS[o.variant]) { lobby.send('matchNo', { to: p.from, id: o.id }); return; }
-    const mine = info(o.variant, o.tc), x = { id: o.id, variant: o.variant, tc: o.tc, rated: o.rated, white: o.whiteFirst ? o.me : mine, black: o.whiteFirst ? mine : o.me, fen0: RE.startFen(o.variant) };
+    if (!seek || pending || (g && !g.over) || o.variant !== seek.variant || o.tc !== seek.tc || o.rated !== seek.rated || !R_TCS[o.tc] || !VARS[o.variant] ||
+      (o.torneo || null) !== (seek.torneo || null) || (seek.torneo && (!o.eq || o.eq === seek.eq))) { lobby.send('matchNo', { to: p.from, id: o.id }); return; }
+    const mine = info(o.variant, o.tc), x = { id: o.id, variant: o.variant, tc: o.tc, rated: o.rated, torneo: seek.torneo || null, white: o.whiteFirst ? o.me : mine, black: o.whiteFirst ? mine : o.me, fen0: RE.startFen(o.variant) };
     lobby.send('matchOk', { to: p.from, game: x });
     begin(x);
   }
@@ -13151,7 +13450,12 @@ function relayOpen() {
     g.seen = false;
     keep();
     trackLobby();
-    if (!resumed && me.db) supaRpc('jc_iniciar', { p_token: token, p_id: g.id, p_variante: g.variant, p_ritmo: g.tc, p_con_elo: g.rated, p_blancas: g.players.w.id, p_negras: g.players.b.id });
+    if (!resumed && me.db) {
+      const id = g.id, tor = g.torneo;
+      supaRpc('jc_iniciar', { p_token: token, p_id: id, p_variante: g.variant, p_ritmo: g.tc, p_con_elo: g.rated, p_blancas: g.players.w.id, p_negras: g.players.b.id })
+        .then(ok => { if (ok && tor) supaRpc('jc_torneo_partida', { p_token: token, p_partida: id, p_torneo: tor }); });
+    }
+    if (g.torneo) lastOpp[g.torneo] = g.players[opp(g.color)].id;
     gch = rt.channel('jc-g-' + g.id, me.id, {
       mv: onMove, act: onAct, end: onEnd, sync: onSync, ask: () => syncTo(),
       presence: onGamePresence, joined: () => { gch.track({ id: me.id, at: Date.now() }); syncTo(); const id = g.id; setTimeout(() => g && g.id === id && onGamePresence(true), 15000); }
@@ -13352,9 +13656,11 @@ function relayOpen() {
       case 'seek':
         if (g && !g.over) return out({ t: 'error', code: 'busy', msg: 'You already have a game in progress.' });
         invite = null;
-        { const variant = VARS[msg.variant] ? msg.variant : 'standard', tc = R_TCS[msg.tc] ? msg.tc : '5+0', rated = msg.rated !== false;
-          seek = { variant, tc, rated, rating: info(variant, tc).rating, since: Date.now() };
-          trackLobby(); out({ t: 'seeking', variant, tc, rated, rating: seek.rating, since: seek.since }); pairSoon(); }
+        { const variant = VARS[msg.variant] ? msg.variant : 'standard', tc = R_TCS[msg.tc] ? msg.tc : '5+0';
+          // Partida de un torneo de equipos: siempre con Elo, y solo contra otro equipo del mismo torneo.
+          const torneo = /^t[a-f0-9]{10}$/.test(msg.torneo || '') && /^e[a-f0-9]{10}$/.test(msg.equipo || '') ? msg.torneo : null, rated = torneo ? true : msg.rated !== false;
+          seek = { variant, tc, rated, rating: info(variant, tc).rating, since: Date.now(), torneo, eq: torneo ? msg.equipo : null, last: torneo ? lastOpp[torneo] || null : null };
+          trackLobby(); out({ t: 'seeking', variant, tc, rated, rating: seek.rating, since: seek.since, torneo }); pairSoon(); }
         return;
       case 'cancel': seek = null; invite = null; pending = null; trackLobby(); return out({ t: 'cancelled' });
       case 'challenge': return challenge(msg);
@@ -13473,8 +13779,8 @@ function netOn(m) {
     case 'welcomeRatings': { NET.ratings = m.ratings || {}; NET.top = {}; const t = $('rkNet'); if (t) delete t.dataset.asked; renderNet(); renderHeaderChip(); return; }
     case 'pong': { const r = performance.now() - m.at; NET.rtt = Math.round(NET.rtt * 0.6 + r * 0.4); netSend({ t: 'rtt', ms: NET.rtt }); return; }
     case 'lobby': NET.lobby = m; if (ROUTE === 'jugar' && idle() && PP.mode === 'net') renderNetPanel(); return;
-    case 'seeking': NET.seek = { variant: m.variant, tc: m.tc, rated: m.rated, rating: m.rating, since: Date.now() }; renderNetPanel(); renderCards(); return;
-    case 'cancelled': NET.seek = NET.invite = null; renderNetPanel(); renderCards(); return;
+    case 'seeking': NET.seek = { variant: m.variant, tc: m.tc, rated: m.rated, rating: m.rating, since: Date.now(), torneo: m.torneo || null }; renderNetPanel(); renderCards(); return;
+    case 'cancelled': NET.seek = NET.invite = null; renderNetPanel(); renderCards(); if (ROUTE === 'equipos') eqPaint(); return;
     case 'invite': NET.seek = null; NET.invite = { code: m.code, url: location.origin + (WEB_PATHS ? routeUrl('jugar') : location.pathname) + '#reto=' + m.code, variant: m.variant, tc: m.tc }; renderNetPanel(); renderCards(); return;
     case 'start': NET.seek = null; NET.invite = null; closeModals(true); startOnline(m.game); return;
     case 'game': {
@@ -13512,7 +13818,7 @@ function startOnline(o, quiet) {
   NET.seek = NET.invite = null;
   const me = o.color === 'b' ? -1 : 1, opp = me > 0 ? o.black : o.white, mine = me > 0 ? o.white : o.black;
   setup(newG({ kind: 'online', mode: 'play', variant: o.variant, fen0: o.fen0, me, tc: o.tc, flip: me < 0, id: 'o' + o.id,
-    online: { id: o.id, rated: o.rated, opp, mine, drawOffered: !!o.drawOffer && o.drawOffer !== o.color, drawSent: o.drawOffer === o.color, goneAt: o.oppGone ? Date.now() : 0, claimMs: o.claimMs ?? 30000 } }), o.moves);
+    online: { id: o.id, rated: o.rated, torneo: /^t[a-f0-9]{10}$/.test(o.torneo || '') ? o.torneo : null, opp, mine, drawOffered: !!o.drawOffer && o.drawOffer !== o.color, drawSent: o.drawOffer === o.color, goneAt: o.oppGone ? Date.now() : 0, claimMs: o.claimMs ?? 30000 } }), o.moves);
   G.clock = { w: o.clock.w, b: o.clock.b, inc: o.clock.inc, t0: performance.now() - Math.min(500, NET.rtt / 2), run: !!o.clock.running };
   G.online.firstUntil = o.firstMoveMs ? performance.now() + o.firstMoveMs : 0;
   setView(G.ucis.length, false);
@@ -13772,10 +14078,747 @@ on('ppNetRated', 'click', e => { const b = e.target.closest('.opt'); if (b && !b
 function renderNet() {
   const dot = $('ppDot'); if (dot) dot.classList.toggle('on', netReady());
   renderNetPanel();
+  if (ROUTE === 'equipos') eqPaint();
   if (ROUTE === 'clasificacion' || ROUTE === 'progreso') renderRanked();
   if (ROUTE === 'inicio') renderHome();
   if (G && idle()) renderCards();
 }
+
+// ───────────── Equipos: crear un equipo, invitar con un enlace, clasificación y torneos entre equipos ─────────────
+// Los datos viven en Supabase (herramientas/equipos.sql). La identidad es la misma que en línea: el token
+// secreto del navegador (netToken). Las partidas de torneo usan el emparejamiento de relevo.js con el
+// identificador del torneo y del equipo: solo se juntan jugadores del mismo torneo y de equipos distintos.
+// build.py lo inserta después de enlinea.js (comparte su ámbito).
+const EQ_TIPOS = { colegio: 'School', universidad: 'University', club: 'Club', amigos: 'Friends', empresa: 'Company', otro: 'Other' };
+const EQ_COLORES = [['#7a4526', 'Walnut'], ['#a34931', 'Terracotta'], ['#36598f', 'Sapphire'], ['#3d6a48', 'Forest'], ['#7f3e63', 'Plum'], ['#9a6a1d', 'Amber'], ['#45444f', 'Slate'], ['#7a2e3b', 'Wine']];
+const EQ_PIEZAS = ['', 'Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'];
+const EQ_RITMOS = ['1+0', '2+1', '3+0', '3+2', '5+0', '5+3', '10+0', '10+5', '15+10'];
+const EQ_DURACIONES = [20, 30, 45, 60, 90, 120];
+const EQ_ERR = {
+  perfil: 'Create your profile to use teams.',
+  nombre: 'The name must have at least 3 letters.',
+  demasiados: 'You are already on 10 teams. Leave one to join another.',
+  limite: 'You reached the limit for now. Try again later.',
+  permiso: 'Only a team captain can do that.',
+  codigo: 'This invite link is no longer valid. Ask a captain for a new one.',
+  lleno: 'There are no spots left.',
+  no_existe: 'We couldn’t find that team or tournament. It may have been closed.',
+  terminado: 'The tournament is over.',
+  empezado: 'The tournament has started: it can no longer be withdrawn from or canceled.',
+  fecha: 'Choose a time between now and the next 60 days.',
+  duracion: 'Choose a duration from the list.',
+  ritmo: 'Choose a time control from the list.',
+  equipo: 'To play this tournament you need to be on a registered team.',
+  jugador: 'That player couldn’t be changed.'
+};
+const EQ = { page: '', id: '', code: '', key: 'standard:blitz', yo: null, mine: null, list: null, team: null, tor: null, inv: null, top: {}, skew: 0, loadedAt: 0, req: 0, invOpen: false, timer: 0, tick: 0, seekFin: 0, err: '', form: null, menu: null };
+let rankTeams = false;
+const eqOk = () => typeof supaOk === 'function' && supaOk();
+const eqNow = () => Date.now() + EQ.skew;
+const eqColor = i => (EQ_COLORES[i] || EQ_COLORES[0])[0];
+const eqWhere = e => [EQ_TIPOS[e.tipo] || '', e.pais ? countryName(e.pais) : ''].filter(Boolean).join(' · ');
+const eqCatName = key => TCAT[key.split(':')[1]] || '';
+const eqTcName = tc => tc + ' · ' + TCAT[tcCat(tcObj(tc))];
+const eqPlural = (n, one, many) => n + '\u00a0' + (n === 1 ? one : many);
+
+// Escudo del equipo: el color de fondo y una pieza de marfil.
+function eqShield(e, size) {
+  const pc = e.emblema >= 1 && e.emblema <= 6 ? e.emblema : 2;
+  return '<svg class="eqShield' + (size ? ' ' + size : '') + '" style="--eq:' + eqColor(e.color) + '" viewBox="0 0 96 108" aria-hidden="true" focusable="false">' +
+    '<path class="eqS0" d="M48 6 86 18v34c0 27-16 44-38 52C26 96 10 79 10 52V18Z"/>' +
+    '<path class="eqS1" d="M48 6 86 18v34c0 27-16 44-38 52C26 96 10 79 10 52V18Z"/>' +
+    '<path class="eqS2" d="M48 13 79 23v29c0 22-13 37-31 44C30 89 17 74 17 52V23Z"/>' +
+    '<path class="eqS3" d="M48 13 79 23v16H17V23Z"/>' +
+    '<svg class="pieceArt mp" x="22" y="27" width="52" height="52" viewBox="0 0 48 48"><use href="#pieza-' + pc + '"/></svg></svg>';
+}
+// Dirección de una página de Equipos (?equipo=…, ?torneo=…&c=…, ?unirse=…).
+function eqUrl(params) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params || {})) if (v) q.set(k, v);
+  const s = q.toString();
+  return (WEB_PATHS ? routeUrl('equipos') : location.pathname) + (s ? '?' + s : '') + (WEB_PATHS ? '' : '#equipos');
+}
+const eqShareUrl = params => location.origin + eqUrl(params);
+function eqParams() {
+  const q = new URLSearchParams(location.search);
+  const equipo = q.get('equipo') || '', torneo = q.get('torneo') || '', unirse = q.get('unirse') || '', c = q.get('c') || '';
+  if (/^e[a-f0-9]{10}$/.test(equipo)) return { page: 'equipo', id: equipo };
+  if (/^t[a-f0-9]{10}$/.test(torneo)) return { page: 'torneo', id: torneo, code: /^[a-f0-9]{12}$/.test(c) ? c : '' };
+  if (unirse) return { page: 'unirse', code: unirse.toLowerCase().replace(/[^a-f0-9]/g, '') };
+  return { page: 'inicio' };
+}
+// Cambia de página dentro de Equipos sin recargar.
+function eqNav(params, opts) {
+  const url = eqUrl(params);
+  if (ROUTE !== 'equipos') { NAVOPTS = opts || null; history.pushState(null, '', url); onRoute(); return; }
+  if (location.pathname + location.search + location.hash !== url) history[opts?.replace ? 'replaceState' : 'pushState'](null, '', url);
+  ROUTE_AT = location.pathname + location.search + location.hash;
+  renderEquipos(true);
+  window.scrollTo(0, 0);
+  $('eqT').focus({ preventScroll: true });
+}
+
+// ───── Datos
+async function eqRpc(fn, args) {
+  const r = await supaRpc(fn, Object.assign({ p_token: netToken() }, args || {}));
+  if (r && r.ahora) EQ.skew = Date.parse(r.ahora) - Date.now();
+  return r;
+}
+// El servidor conoce al jugador después de jc_hola (alias, país y avatar del perfil).
+let EQ_HELLO = null, EQ_HELLO_NAME = '';
+function eqHello() {
+  if (!PROF) return Promise.resolve(false);
+  const name = PROF.alias + '|' + PROF.country + '|' + PROF.av + '|' + PROF.col;
+  if (EQ_HELLO && EQ_HELLO_NAME === name) return EQ_HELLO;
+  EQ_HELLO_NAME = name;
+  EQ_HELLO = supaRpc('jc_hola', { p_token: netToken(), p_nombre: PROF.alias, p_pais: countryForNetwork(PROF.country), p_av: Number.isInteger(PROF.av) ? PROF.av : null, p_col: Number.isInteger(PROF.col) ? PROF.col : null })
+    .then(r => { if (!r || !r.id) { EQ_HELLO = null; return false; } EQ.yo = r.id; return true; });
+  return EQ_HELLO;
+}
+// Antes de crear o unirse: perfil y alta en el servidor.
+function eqNeedProfile(next) {
+  if (!PROF) { openProf(() => eqHello().then(ok => ok ? next() : toast('Couldn’t connect. Check your connection and try again.'))); return; }
+  eqHello().then(ok => ok ? next() : toast('Couldn’t connect. Check your connection and try again.'));
+}
+function eqFail(r) {
+  if (!r) toast('Couldn’t connect. Check your connection and try again.');
+  else if (r.error) toast(EQ_ERR[r.error] || 'That couldn’t be completed. Try again.');
+  return !r || !!r.error;
+}
+async function eqLoad() {
+  const req = ++EQ.req, p = EQ.page;
+  EQ.err = '';
+  if (PROF) await eqHello();
+  let r;
+  if (p === 'inicio') {
+    const [mine, list, top] = await Promise.all([eqRpc('jc_mis_equipos', { p_clave: EQ.key }), eqRpc('jc_torneos_lista'), supaRpc('jc_equipos_top', { p_clave: EQ.key })]);
+    if (req !== EQ.req) return;
+    if (!mine || !list) EQ.err = 'red';
+    EQ.mine = mine ? mine.equipos : null; EQ.list = list; if (Array.isArray(top)) EQ.top[EQ.key] = top;
+    if (mine && mine.yo) EQ.yo = mine.yo;
+  } else if (p === 'equipo') {
+    r = await eqRpc('jc_equipo_ver', { p_equipo: EQ.id, p_clave: EQ.key });
+    if (req !== EQ.req) return;
+    EQ.team = r && !r.error ? r : null; EQ.err = !r ? 'red' : r.error || '';
+  } else if (p === 'torneo') {
+    r = await eqRpc('jc_torneo_ver', { p_torneo: EQ.id, p_codigo: EQ.code || null });
+    if (req !== EQ.req) return;
+    EQ.tor = r && !r.error ? r : null; EQ.err = !r ? 'red' : r.error || '';
+    if (EQ.tor && EQ.autoPlay === EQ.id) { EQ.autoPlay = ''; if (EQ.tor.estado === 'en_curso' && !NET.seek) setTimeout(() => eqPlay(EQ.tor), 0); }
+  } else if (p === 'unirse') {
+    r = /^[a-f0-9]{12}$/.test(EQ.code) ? await eqRpc('jc_equipo_invitacion', { p_codigo: EQ.code }) : { error: 'codigo' };
+    if (req !== EQ.req) return;
+    EQ.inv = r && !r.error ? r : null; EQ.err = !r ? 'red' : r.error || '';
+  }
+  EQ.loadedAt = Date.now();
+  if (ROUTE === 'equipos') eqPaint();
+}
+
+// ───── Vista
+function renderEquipos(fresh) {
+  if (ROUTE !== 'equipos') return;
+  const p = eqParams();
+  const changed = p.page !== EQ.page || p.id !== EQ.id || (p.code || '') !== EQ.code;
+  Object.assign(EQ, { page: p.page, id: p.id || '', code: p.code || '' });
+  if (changed) { EQ.team = EQ.tor = EQ.inv = null; EQ.invOpen = false; EQ.err = ''; }
+  eqSchedule();
+  if (!eqOk()) { eqPaint(); return; }
+  if (changed || fresh || Date.now() - EQ.loadedAt > 4000) { if (changed) eqPaint(); eqLoad(); }
+  else eqPaint();
+}
+function eqPaint() {
+  const body = $('eqBody');
+  if (!body) return;
+  const focused = document.activeElement, keep = focused && body.contains(focused) && (focused.id ? '#' + focused.id : focused.dataset.eqk ? '[data-eqk="' + focused.dataset.eqk + '"]' : '');
+  let h = '', title = 'Teams', sub = 'Create a team for your school, university, club or group of friends, climb the leaderboard and compete in team tournaments.';
+  if (!eqOk()) h = eqOffHTML();
+  else if (EQ.err === 'red') h = eqEmpty('wifi', 'Offline', 'We couldn’t load the teams. Check your connection and try again.', '<button type="button" class="btn" data-eqa="reload">' + ic('refresh') + 'Try again</button>');
+  else if (EQ.page === 'inicio') h = eqHubHTML();
+  else if (EQ.page === 'equipo') { const t = EQ.team; if (t) { title = t.nombre; sub = eqWhere(t) || 'Team'; } h = EQ.err ? eqEmpty('users', 'Team not found', EQ_ERR[EQ.err] || EQ_ERR.no_existe) : t ? eqTeamHTML(t) : eqLoadingHTML(); }
+  else if (EQ.page === 'torneo') { const t = EQ.tor; if (t) { title = t.nombre; sub = 'Team tournament · ' + eqTcName(t.ritmo); } h = EQ.err ? eqEmpty('trophy', 'Tournament not found', EQ_ERR[EQ.err] || EQ_ERR.no_existe) : t ? eqTorneoHTML(t) : eqLoadingHTML(); }
+  else if (EQ.page === 'unirse') { title = 'Team invitation'; sub = 'Join and play for your team.'; h = EQ.err ? eqEmpty('link', 'Invalid link', EQ_ERR[EQ.err] || EQ_ERR.codigo) : EQ.inv ? eqInviteHTML(EQ.inv) : eqLoadingHTML(); }
+  setText('eqT', title); setText('eqSub', sub);
+  const crumb = eqOk() && EQ.page !== 'inicio' ? eqCrumb() : '';
+  if ($('eqTop')._html !== crumb) $('eqTop').innerHTML = $('eqTop')._html = crumb;
+  if (ROUTE === 'equipos' && EQ.page !== 'inicio') document.title = title + ' · JaqueChess';
+  else if (ROUTE === 'equipos') document.title = PAGINAS.titulos?.equipos || 'Teams · JaqueChess';
+  if (body._html !== h) { body.innerHTML = body._html = h; if (keep) body.querySelector(keep)?.focus({ preventScroll: true }); }
+  eqTick();
+}
+const eqCrumb = () => '<nav class="eqCrumb" aria-label="Breadcrumb"><a href="' + esc(eqUrl()) + '" data-eqnav="">' + ic('prev') + 'Teams</a></nav>';
+const eqLoadingHTML = () => '<div class="eqLoading" role="status"><span class="spin" aria-hidden="true"></span>Loading…</div>';
+const eqEmpty = (icon, t, p, extra) => '<div class="card emptyS eqEmpty"><span class="eIc">' + ic(icon) + '</span><b>' + esc(t) + '</b><p>' + esc(p) + '</p>' + (extra || '') + '</div>';
+function eqOffHTML() {
+  return eqEmpty('users', 'Teams aren’t available here yet', 'Teams and tournaments need a connection to the JaqueChess server. Meanwhile, you can play against the computer.', '<button type="button" class="btn" data-go="cpu">' + ic('cpu') + 'Play the computer</button>');
+}
+
+// Portada: mis equipos, torneos y los mejores equipos.
+function eqHubHTML() {
+  const mine = EQ.mine, list = EQ.list, top = EQ.top[EQ.key];
+  if (!mine && !list) return eqLoadingHTML();
+  let h = '';
+  if (!mine || !mine.length) {
+    h += '<section class="homeJournal eqIntro" aria-labelledby="eqIntroT">' +
+      '<div class="eqTrio" aria-hidden="true">' + eqShield({ color: 2, emblema: 4 }, 'sm') + eqShield({ color: 0, emblema: 2 }, 'lg') + eqShield({ color: 3, emblema: 3 }, 'sm') + '</div>' +
+      '<div class="eqIntroTx"><h2 id="eqIntroT">Play as a team</h2><p>Bring together your school, your university, your club or your friends. Invite them with a link, climb the team leaderboard together and compete in tournaments against other teams.</p>' +
+      '<ul class="eqPerks"><li>' + ic('link') + 'Invite with a link on WhatsApp</li><li>' + ic('trophy') + 'Team leaderboard</li><li>' + ic('swords') + 'Team tournaments</li></ul></div>' +
+      '<div class="eqIntroAct"><button type="button" class="btn pri big" data-eqa="crear">' + ic('plus') + 'Create team</button><button type="button" class="btn big eqGlass" data-eqa="pegar">' + ic('link') + 'I have a link</button></div></section>';
+  } else {
+    h += '<div class="rkHeading"><h2>My teams</h2><div class="eqHeadBtns"><button type="button" class="lnk" data-eqa="pegar">' + ic('link') + 'Join with a link</button><button type="button" class="btn sm" data-eqa="crear">' + ic('plus') + 'Create team</button></div></div>' +
+      '<div class="eqGrid">' + mine.map(eqCardHTML).join('') + '</div>';
+  }
+  // Torneos: los de mis equipos y luego los públicos, sin repetir.
+  const seen = new Set(), tors = [];
+  for (const t of [...(list?.mios || []), ...(list?.publicos || [])]) if (!seen.has(t.id)) { seen.add(t.id); tors.push(t); }
+  // En curso primero, luego los próximos (el más cercano antes) y al final los terminados (el más reciente antes).
+  const rank = t => ({ en_curso: 0, cerrando: 1, proximo: 2 })[t.estado] ?? 3;
+  tors.sort((a, b) => rank(a) - rank(b) || (rank(a) < 3 ? Date.parse(a.inicio) - Date.parse(b.inicio) : Date.parse(b.fin) - Date.parse(a.fin)));
+  h += '<div class="rkHeading"><h2>Tournaments</h2>' + (mine?.some(e => e.rol === 'capitan') ? '<button type="button" class="btn sm" data-eqa="nuevoTorneo">' + ic('trophy') + 'Create tournament</button>' : '') + '</div>';
+  h += tors.length ? '<div class="eqTorList">' + tors.map(eqTorCardHTML).join('') + '</div>' :
+    '<p class="empty eqNote">' + (mine?.some(e => e.rol === 'capitan') ? 'No tournaments yet. Create one and share the link with the captains of other teams.' : 'No open tournaments yet. Captains can create one from their team page.') + '</p>';
+  // Clasificación de equipos (los 5 primeros).
+  h += '<div class="rkHeading"><h2>Top teams</h2><a class="lnk" href="/en/leaderboard/" data-eqrank="">See leaderboard' + ic('next') + '</a></div>';
+  h += !top ? '<p class="empty eqNote">Loading…</p>' : !top.length ? '<p class="empty eqNote">No teams have rated games yet. When their players play rated games online, they will show up here.</p>' :
+    eqRankTable(top.slice(0, 5), EQ.key);
+  return h;
+}
+function eqCardHTML(e) {
+  return '<a class="eqCard" href="' + esc(eqUrl({ equipo: e.id })) + '" data-eqnav="equipo:' + e.id + '">' + eqShield(e) +
+    '<span class="eqCardTx"><b>' + esc(e.nombre) + '</b><span>' + esc(eqWhere(e)) + '</span>' +
+    '<span class="eqCardMeta">' + eqPlural(e.total, 'player', 'players') + (e.elo ? ' · Elo ' + e.elo : '') + (e.trofeos ? ' · ' + ic('trophy') + e.trofeos : '') + '</span></span>' +
+    (e.rol === 'capitan' ? '<em class="ia">Captain</em>' : '') + ic('next') + '</a>';
+}
+function eqWhen(t, short) {
+  const now = eqNow(), a = Date.parse(t.inicio), b = Date.parse(t.fin);
+  if (t.estado === 'cancelado') return { k: 'off', label: 'Canceled' };
+  if (now < a) return { k: 'soon', label: short ? 'Upcoming' : 'Starts ' + eqRel(a - now) };
+  if (now < b) return { k: 'live', label: short ? 'Live' : 'Live · ends ' + eqRel(b - now) };
+  if (t.estado !== 'terminado') return { k: 'closing', label: 'Finishing the last games' };
+  return { k: 'done', label: 'Finished' };
+}
+// «en 5 min», «en 2 h», «mañana a las 4:00 p. m.», «el sábado 27 a las 4:00 p. m.»
+function eqRel(ms) {
+  const m = Math.ceil(ms / 60000);
+  if (m <= 1) return 'in less than a minute';
+  if (m < 60) return 'in ' + m + ' min';
+  if (m < 180) return 'in ' + Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+  const d = new Date(eqNow() + ms), today = new Date(eqNow());
+  const hour = d.toLocaleTimeString(document.documentElement.lang, { hour: 'numeric', minute: '2-digit' });
+  const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5);
+  if (days === 0) return 'today at ' + hour;
+  if (days === 1) return 'tomorrow at ' + hour;
+  return 'on ' + d.toLocaleDateString(document.documentElement.lang, { weekday: 'long', day: 'numeric', month: 'short' }) + ' at ' + hour;
+}
+function eqTorCardHTML(t) {
+  const w = eqWhen(t);
+  const champ = t.ganador ? '<span class="eqChamp">' + ic('trophy') + 'Winner: ' + esc(t.ganador.nombre) + '</span>' : '';
+  return '<a class="eqTor" href="' + esc(eqUrl({ torneo: t.id })) + '" data-eqnav="torneo:' + t.id + '">' +
+    '<span class="eqTorIc">' + ic('trophy') + '</span>' +
+    '<span class="eqTorTx"><span class="eqPill ' + w.k + '" data-eqwhen="' + esc(t.inicio) + '|' + esc(t.fin) + '|' + t.estado + '">' + esc(w.label) + '</span>' +
+    '<b>' + esc(t.nombre) + '</b><span>' + esc(eqTcName(t.ritmo)) + ' · ' + eqPlural(t.equipos, 'team', 'teams') + ' · organized by ' + esc(t.organiza?.nombre || '') + '</span>' + champ + '</span>' + ic('next') + '</a>';
+}
+function eqRankTable(rows, key) {
+  return '<table class="ladder eqLadder" aria-label="Team leaderboard"><thead><tr><th><span aria-label="Rank">#</span></th><th>Team</th><th class="eqRankN">Players</th><th class="rankScore">Elo</th></tr></thead><tbody>' +
+    rows.map((e, i) => {
+      const mineRow = EQ.mine?.some(m => m.id === e.id);
+      return '<tr' + (mineRow ? ' class="me"' : '') + '><td><span class="lpos' + (i < 3 ? ' medal place' + (i + 1) : '') + '">' + (i + 1) + '</span></td>' +
+        '<th scope="row"><a class="eqRankTeam" href="' + esc(eqUrl({ equipo: e.id })) + '" data-eqnav="equipo:' + e.id + '">' + eqShield(e, 'xs') + '<span><b>' + esc(e.nombre) + (e.trofeos ? ' <span class="eqCups" title="Tournaments won">' + ic('trophy') + e.trofeos + '</span>' : '') + '</b><span>' + esc(eqWhere(e)) + '</span></span></a></th>' +
+        '<td class="eqRankN">' + e.con_elo + (e.total > e.con_elo ? '<small> of ' + e.total + '</small>' : '') + '</td><td class="rankScore">' + e.elo + '</td></tr>';
+    }).join('') + '</tbody></table>' +
+    '<p class="small eqRule">A team’s Elo is the average of its 5 best players in ' + esc(VARS.standard.name.toLowerCase()) + ' · ' + esc(eqCatName(key).toLowerCase()) + '.</p>';
+}
+const eqCats = (key, act) => '<div class="seg onTabs eqCatSeg" role="group" aria-label="Time control">' + Object.keys(TCAT).map(c => '<button type="button" class="segB" data-eqk="cat-' + c + '" data-' + act + '="standard:' + c + '" aria-pressed="' + (key === 'standard:' + c) + '">' + TCAT[c] + '</button>').join('') + '</div>';
+
+// Ficha de un equipo.
+function eqTeamHTML(t) {
+  const cap = t.rol === 'capitan', member = !!t.rol;
+  const stats = [['Players', t.total], ['Team Elo', t.elo || '–', t.elo ? eqCatName(EQ.key) : 'No games'], ['Rank', t.elo ? '#' + t.puesto : '–'], ['Tournaments won', t.trofeos]];
+  let h = '<section class="homeJournal eqHero" aria-label="Team summary">' + eqShield(t, 'xl') +
+    '<div class="eqHeroTx">' + (t.lema ? '<p class="eqLema">«' + esc(t.lema) + '»</p>' : '') +
+    '<dl class="eqStats">' + stats.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(String(v)) + (s ? '<small>' + esc(s) + '</small>' : '') + '</dd></div>').join('') + '</dl></div>' +
+    '<div class="eqHeroAct">' + (member ? '<button type="button" class="btn pri" data-eqa="invitar" aria-expanded="' + EQ.invOpen + '" aria-controls="eqInvite">' + ic('users') + 'Invite players</button>' : '') +
+    (cap ? '<button type="button" class="btn eqGlass" data-eqa="nuevoTorneo">' + ic('trophy') + 'Create tournament</button>' : '') +
+    (member ? '<button type="button" class="btn eqGlass eqMore" data-eqa="opciones" aria-label="Team options">' + ic('more') + '</button>' : '') + '</div>';
+  if (member && EQ.invOpen) {
+    const url = eqShareUrl({ unirse: t.codigo });
+    h += '<div class="eqInvite" id="eqInvite"><p><b>Share this link</b> on WhatsApp or in your class group chat. Anyone who opens it can join ' + esc(t.nombre) + '.</p>' +
+      '<div class="eqLinkRow"><input class="inp" id="eqInvUrl" readonly value="' + esc(url) + '" aria-label="Invite link"><button type="button" class="btn pri" data-eqa="copiarInv">' + ic(navigator.share && isPhone() ? 'link' : 'copy') + (navigator.share && isPhone() ? 'Share' : 'Copy') + '</button></div>' +
+      (cap ? '<button type="button" class="lnk eqSmallLnk" data-eqa="nuevoCodigo">' + ic('refresh') + 'Create a new link (the old one stops working)</button>' : '') + '</div>';
+  }
+  h += '</section>';
+  if (!member) h += '<p class="eqNotice">' + ic('info') + '<span>To join this team, ask one of its players for the invite link.</span></p>';
+  // Jugadores
+  h += '<div class="rkHeading"><h2>Players <span class="eqCount">' + t.total + '</span></h2></div>' + eqCats(EQ.key, 'eqkey');
+  h += '<table class="ladder eqMembers" aria-label="Team players"><thead><tr><th><span aria-label="Rank">#</span></th><th>Player</th><th class="eqRankN">Games</th><th class="rankScore">Elo</th>' + (cap ? '<th class="eqAct"><span class="sr-only">Opciones</span></th>' : '') + '</tr></thead><tbody>' +
+    t.miembros.map((m, i) => {
+      const me = m.id === t.yo;
+      return '<tr' + (me ? ' class="me"' : '') + '><td><span class="lpos">' + (i + 1) + '</span></td><th scope="row"><div class="rankPlayer">' + (me ? profAvatar() : playerAvatar(m)) +
+        '<div><b>' + esc(m.name) + (me ? ' <em class="ia you">You</em>' : '') + (m.rol === 'capitan' ? ' <em class="ia cap">Captain</em>' : '') + '</b>' + (m.country ? '<span>' + esc(countryName(m.country)) + '</span>' : '') + '</div></div></th>' +
+        '<td class="eqRankN">' + m.games + '</td><td class="rankScore">' + (m.games ? m.rating : '<span class="eqDash" aria-label="No games">–</span>') + '</td>' +
+        (cap ? '<td class="eqAct">' + (me ? '' : '<button type="button" class="iconBtn" data-eqa="miembro" data-id="' + esc(m.id) + '" data-eqk="m-' + esc(m.id) + '" aria-label="Options for ' + esc(m.name) + '">' + ic('more') + '</button>') + '</td>' : '') + '</tr>';
+    }).join('') + '</tbody></table>';
+  // Torneos del equipo
+  h += '<div class="rkHeading"><h2>Tournaments</h2>' + (cap ? '<button type="button" class="btn sm" data-eqa="nuevoTorneo">' + ic('plus') + 'Create tournament</button>' : '') + '</div>';
+  h += t.torneos.length ? '<div class="eqTorList">' + t.torneos.map(eqTorCardHTML).join('') + '</div>' : '<p class="empty eqNote">' + (cap ? 'This team hasn’t played any tournaments yet. Create one and challenge other teams.' : 'This team hasn’t played any tournaments yet.') + '</p>';
+  return h;
+}
+
+// Invitación: lo que ve quien abre el enlace.
+function eqInviteHTML(e) {
+  const member = !!e.rol;
+  return '<section class="homeJournal eqJoin" aria-labelledby="eqJoinT">' + eqShield(e, 'xl') +
+    '<p class="eyebrow">' + esc(e.capitan ? e.capitan + ' invites you to' : 'You’re invited to') + '</p><h2 id="eqJoinT">' + esc(e.nombre) + '</h2>' +
+    '<p class="eqJoinWhere">' + esc(eqWhere(e)) + ' · ' + eqPlural(e.total, 'player', 'players') + (e.elo ? ' · Elo ' + e.elo : '') + '</p>' +
+    (e.lema ? '<p class="eqLema">«' + esc(e.lema) + '»</p>' : '') +
+    (member ? '<button type="button" class="btn pri big" data-eqnav="equipo:' + e.id + '">' + ic('next') + 'You’re already on the team · See team</button>' :
+      '<button type="button" class="btn pri big" data-eqa="unirme">' + ic('users') + 'Join the team</button>' + (PROF ? '<p class="eqJoinMe">You will join as <b>' + esc(PROF.alias) + '</b>.</p>' : '<p class="eqJoinMe">First you will choose your player name.</p>')) +
+    '</section>';
+}
+
+// Ficha de un torneo.
+function eqTorneoHTML(t) {
+  const w = eqWhen(t), regs = t.mis_equipos.filter(e => e.inscrito), capsFree = t.mis_equipos.filter(e => e.rol === 'capitan' && !e.inscrito);
+  const live = w.k === 'live', soon = w.k === 'soon', over = w.k === 'done' || w.k === 'closing';
+  const seeking = NET.seek && NET.seek.torneo === t.id;
+  const myTeam = t.tabla.find(x => x.id === t.mi_equipo), me = myTeam?.lideres.find(p => p.id === t.yo);
+  let act = '', status = '';
+  if (t.estado === 'cancelado') status = 'The organizer canceled this tournament.';
+  else if (over) status = t.ganador ? '' : t.estado === 'terminado' ? 'No team scored points.' : 'The last games are finishing. The final result will be ready in a few minutes.';
+  else if (regs.length) {
+    if (live) act = seeking ? '<button type="button" class="btn pri big eqPlay searching" data-eqa="jugar">' + ic('close') + '<span data-eqseek>Finding an opponent…</span></button>' :
+      '<button type="button" class="btn pri big eqPlay" data-eqa="jugar">' + ic('bolt') + 'Play a game</button>';
+    status = live ? (seeking ? 'We’ll pair you with someone from another team. Tap to cancel.' : t.mi_equipo ? 'You play for ' + (myTeam?.nombre || '') + '.' + (me ? ' You have ' + eqPlural(me.puntos, 'point', 'points') + ' in ' + eqPlural(me.partidas, 'game', 'games') + '.' : '') : 'Your team is registered. Tap Play to join in.') :
+      'Your team is registered. Come back when it starts: every game you win scores points for your team.';
+  } else if (capsFree.length && t.invitado) {
+    act = '<button type="button" class="btn pri big" data-eqa="inscribir">' + ic('plus') + (capsFree.length === 1 ? 'Register ' + esc(capsFree[0].nombre) : 'Register my team') + '</button>';
+    status = 'You are a captain: register your team so its players can play.';
+  } else if (capsFree.length) status = 'This tournament is private. Ask the organizer for the invite link to register your team.';
+  else if (t.mis_equipos.length) status = 'None of your teams is registered. A captain can register it with the tournament link.';
+  else status = 'To play, join a registered team with its captain’s invite link.';
+  const champ = t.ganador ? t.tabla.find(x => x.id === t.ganador.id) || t.ganador : null;
+  let h = '<section class="homeJournal eqTorHero' + (champ ? ' won' : '') + '" aria-label="Tournament status">';
+  if (champ) h += '<div class="eqWinner">' + cupArt + eqShield(champ, 'lg') + '<div><p class="eyebrow">Champion</p><h2>' + esc(champ.nombre) + '</h2><p>' + (champ.puntos != null ? eqPlural(champ.puntos, 'point', 'points') : '') + '</p></div></div>';
+  else h += '<div class="eqClock"><span class="eqPill ' + w.k + '" data-eqwhen="' + esc(t.inicio) + '|' + esc(t.fin) + '|' + t.estado + '" data-short>' + esc(eqWhen(t, true).label) + '</span>' +
+    (soon || live ? '<p class="eqCount2"><span>' + (soon ? 'Starts in' : 'Ends in') + '</span><b role="timer" data-eqcount="' + esc(soon ? t.inicio : t.fin) + '">' + eqClock(Date.parse(soon ? t.inicio : t.fin) - eqNow()) + '</b></p>' : '') + '</div>';
+  h += '<dl class="eqFacts"><div><dt>Time control</dt><dd>' + esc(eqTcName(t.ritmo)) + '</dd></div><div><dt>Duration</dt><dd>' + Math.round((Date.parse(t.fin) - Date.parse(t.inicio)) / 60000) + ' min</dd></div>' +
+    '<div><dt>' + (soon ? 'Starts' : 'Started') + '</dt><dd>' + esc(eqDate(t.inicio)) + '</dd></div><div><dt>Teams</dt><dd>' + t.equipos + ' of ' + t.max_equipos + '</dd></div></dl>';
+  h += '<div class="eqTorAct">' + act + (status ? '<p class="eqStatus" role="status">' + esc(status) + '</p>' : '') + '</div>';
+  // Compartir y administrar.
+  const share = t.codigo && !over && t.estado !== 'cancelado';
+  const tools = [];
+  if (share) tools.push('<button type="button" class="lnk" data-eqa="copiarTor">' + ic('link') + 'Invite other teams</button>');
+  if (soon && regs.some(e => e.rol === 'capitan' && e.id !== t.organiza?.id)) tools.push('<button type="button" class="lnk" data-eqa="retirar">' + ic('exit') + 'Withdraw my team</button>');
+  if (soon && t.organizo) tools.push('<button type="button" class="lnk eqDanger" data-eqa="cancelarTor">' + ic('close') + 'Cancel tournament</button>');
+  if (tools.length) h += '<div class="eqTools">' + tools.join('') + '</div>';
+  h += '</section>';
+  // Tabla de equipos.
+  h += '<div class="rkHeading"><h2>Team standings</h2><span class="small">Points from the ' + t.lideres + ' best of each team</span></div>';
+  h += !t.tabla.length ? '<p class="empty eqNote">No teams registered yet.</p>' : '<ol class="eqTable">' + t.tabla.map((e, i) => eqTorRowHTML(t, e, i)).join('') + '</ol>';
+  h += '<section class="eqRules" aria-labelledby="eqRulesT"><h3 id="eqRulesT">How it works</h3><ul>' +
+    '<li>' + ic('bolt') + '<span>While the tournament lasts, play as many games as you like. Always against someone from another team.</span></li>' +
+    '<li>' + ic('medal') + '<span>Win: 2 points. Draw: 1 point. Games count toward your online Elo.</span></li>' +
+    '<li>' + ic('users') + '<span>The team’s score is the sum of its ' + t.lideres + ' best players.</span></li>' +
+    '<li>' + ic('refresh') + '<span>At most 3 games against the same opponent count.</span></li></ul></section>';
+  return h;
+}
+function eqTorRowHTML(t, e, i) {
+  const mine = e.id === t.mi_equipo || t.mis_equipos.some(m => m.id === e.id), open = EQ.menu === 'row-' + e.id || (EQ.menu == null && mine);
+  const players = e.lideres.filter(p => p.partidas > 0);
+  return '<li class="eqRow' + (mine ? ' me' : '') + '"><div class="eqRowMain"><span class="lpos' + (e.puntos && i < 3 ? ' medal place' + (i + 1) : '') + '">' + (i + 1) + '</span>' + eqShield(e, 'sm') +
+    '<span class="eqRowTx"><b>' + esc(e.nombre) + '</b><span>' + (t.estado === 'proximo' ? esc(eqWhere(e)) : eqPlural(e.jugadores, 'player', 'players') + ' · ' + eqPlural(e.partidas, 'game', 'games')) + '</span></span>' +
+    (t.estado === 'proximo' ? '<span class="eqPts"><span class="eqPill done">' + 'Registered' + '</span></span>' : '<span class="eqPts"><b>' + e.puntos + '</b><span>' + (e.puntos === 1 ? 'point' : 'points') + '</span></span>') +
+    (players.length ? '<button type="button" class="iconBtn eqExpand" data-eqa="fila" data-id="' + e.id + '" data-eqk="row-' + e.id + '" aria-expanded="' + open + '" aria-label="Players of ' + esc(e.nombre) + '">' + ic('chevron') + '</button>' : '<span class="eqExpand" aria-hidden="true"></span>') + '</div>' +
+    (players.length && open ? '<ol class="eqLeaders">' + players.map((p, j) => '<li class="' + (j < t.lideres ? 'counts' : '') + (p.id === t.yo ? ' you' : '') + '">' + playerAvatar(p, 'xs') + '<span><b>' + esc(p.name) + (p.id === t.yo ? ' <em class="ia you">' + 'You' + '</em>' : '') + '</b><small>' + eqPlural(p.ganadas, 'win', 'wins') + ' in ' + eqPlural(p.partidas, 'game', 'games') + '</small></span><em>' + p.puntos + '</em></li>').join('') + '</ol>' : '') + '</li>';
+}
+function eqClock(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+  if (d) return d + '\u00a0d ' + hh + '\u00a0h';
+  return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0');
+}
+const eqDate = iso => { const d = new Date(Date.parse(iso)); return d.toLocaleDateString(document.documentElement.lang, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(document.documentElement.lang, { hour: 'numeric', minute: '2-digit' }); };
+
+// Cada segundo: relojes y estados; cada 10 s (torneo en curso) o 30 s, nuevos datos.
+function eqTick() {
+  document.querySelectorAll('#v-equipos [data-eqcount]').forEach(el => { const v = eqClock(Date.parse(el.dataset.eqcount) - eqNow()); if (el.textContent !== v) el.textContent = v; });
+  document.querySelectorAll('#v-equipos [data-eqwhen]').forEach(el => {
+    const [inicio, fin, estado] = el.dataset.eqwhen.split('|'), w = eqWhen({ inicio, fin, estado }, el.hasAttribute('data-short'));
+    if (el.textContent !== w.label) { el.textContent = w.label; el.className = 'eqPill ' + w.k; }
+  });
+  const s = document.querySelector('#v-equipos [data-eqseek]');
+  if (s && NET.seek) { const secs = Math.floor((Date.now() - NET.seek.since) / 1000); s.textContent = 'Looking for an opponent · ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'); }
+}
+function eqSchedule() {
+  clearInterval(EQ.tick); clearInterval(EQ.timer);
+  if (ROUTE !== 'equipos' || !eqOk()) return;
+  EQ.tick = setInterval(() => { if (ROUTE !== 'equipos') { clearInterval(EQ.tick); return; } if (!document.hidden) eqTick(); }, 1000);
+  EQ.timer = setInterval(() => {
+    if (ROUTE !== 'equipos') { clearInterval(EQ.timer); return; }
+    if (document.hidden || document.querySelector('.modal:not([hidden])')) return;
+    const t = EQ.tor, every = EQ.page === 'torneo' && t && (t.estado === 'en_curso' || t.estado === 'cerrando' || Date.parse(t.inicio) - eqNow() < 60000) ? 10000 : 30000;
+    if (Date.now() - EQ.loadedAt >= every - 500) eqLoad();
+  }, 5000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ROUTE === 'equipos' && Date.now() - EQ.loadedAt > 8000) eqLoad(); });
+
+// ───── Acciones
+async function eqAction(a, el) {
+  const t = EQ.team, tor = EQ.tor;
+  if (a === 'reload') { eqLoad(); return; }
+  if (a === 'crear') { eqNeedProfile(() => eqTeamForm(null)); return; }
+  if (a === 'editar' && t) { eqTeamForm(t); return; }
+  if (a === 'pegar') { eqPasteForm(); return; }
+  if (a === 'invitar') { EQ.invOpen = !EQ.invOpen; eqPaint(); if (EQ.invOpen) $('eqInvUrl')?.select(); return; }
+  if (a === 'copiarInv') { eqCopy($('eqInvUrl').value, 'Join my team ' + (t?.nombre || '') + ' on JaqueChess.', 'Link copied. Share it with your team.'); return; }
+  if (a === 'nuevoCodigo' && t) {
+    eqConfirm('Create a new link?', 'The old link will stop working. Everyone already on the team stays.', 'Create new link', false, async () => {
+      const r = await eqRpc('jc_equipo_admin', { p_equipo: t.id, p_accion: 'codigo', p_jugador: null });
+      if (eqFail(r)) return;
+      t.codigo = r.codigo; EQ.invOpen = true; eqPaint(); toast('Done: there is a new link.');
+    });
+    return;
+  }
+  if (a === 'opciones' && t) { eqTeamMenu(t); return; }
+  if (a === 'miembro' && t) { eqMemberMenu(t, t.miembros.find(m => m.id === el.dataset.id)); return; }
+  if (a === 'nuevoTorneo') { eqNeedProfile(() => eqTorneoForm()); return; }
+  if (a === 'unirme' && EQ.inv) {
+    const code = EQ.code;
+    eqNeedProfile(async () => {
+      const r = await eqRpc('jc_equipo_unirse', { p_codigo: code });
+      if (eqFail(r)) return;
+      toast(r.ya ? 'You were already on ' + EQ.inv.nombre + '.' : 'You are now on ' + EQ.inv.nombre + '.');
+      say('You joined the team ' + EQ.inv.nombre + '.');
+      eqNav({ equipo: r.id }, { replace: true });
+    });
+    return;
+  }
+  if (a === 'fila') { const k = 'row-' + el.dataset.id; EQ.menu = el.getAttribute('aria-expanded') === 'true' ? 'none' : k; eqPaint(); return; }
+  if (a === 'copiarTor' && tor) { eqCopy(eqShareUrl({ torneo: tor.id, c: tor.publico ? '' : tor.codigo }), 'You’re invited to the tournament ' + tor.nombre + ' on JaqueChess.', 'Tournament link copied. Send it to the captains of the other teams.'); return; }
+  if (a === 'inscribir' && tor) { eqRegister(tor); return; }
+  if (a === 'retirar' && tor) {
+    const mine = tor.mis_equipos.filter(e => e.inscrito && e.rol === 'capitan' && e.id !== tor.organiza?.id);
+    const go2 = e => eqConfirm('Withdraw ' + e.nombre + '?', 'Your team will leave the tournament. You can register it again before it starts.', 'Withdraw team', true, async () => {
+      const r = await eqRpc('jc_torneo_retirar', { p_torneo: tor.id, p_equipo: e.id });
+      if (!eqFail(r)) { toast(e.nombre + ' is no longer in the tournament.'); eqLoad(); }
+    });
+    if (mine.length === 1) go2(mine[0]); else eqPick('Which team are you withdrawing?', mine, go2);
+    return;
+  }
+  if (a === 'cancelarTor' && tor) {
+    eqConfirm('Cancel the tournament?', 'It is canceled for every registered team. This can’t be undone.', 'Cancel tournament', true, async () => {
+      const r = await eqRpc('jc_torneo_retirar', { p_torneo: tor.id, p_equipo: tor.organiza.id });
+      if (!eqFail(r)) { toast('Tournament canceled.'); eqNav({}, { replace: true }); }
+    });
+    return;
+  }
+  if (a === 'jugar' && tor) { if (NET.seek && NET.seek.torneo === tor.id) { cancelSeek(); eqPaint(); } else eqPlay(tor); return; }
+}
+function eqCopy(url, text, done) {
+  if (navigator.share && isPhone()) { navigator.share({ title: 'JaqueChess', text, url }).catch(e => { if (e.name !== 'AbortError') eqCopyText(url, done); }); return; }
+  eqCopyText(url, done);
+}
+function eqCopyText(url, done) {
+  try { navigator.clipboard.writeText(url).then(() => toast(done), () => toast('Select the link and copy it.')); } catch (e) { toast('Select the link and copy it.'); }
+}
+
+// ───── Ventana de Equipos (formularios, confirmaciones y menús)
+function eqDialog(title, body, actions, wide) {
+  setText('mEqT', title);
+  $('mEqBody').innerHTML = body;
+  $('mEqAct').innerHTML = actions;
+  $('mEqAct').hidden = !actions;
+  $('mEq').querySelector('.mbox').style.setProperty('--dw', wide ? '560px' : '440px');
+  openModal('mEq');
+}
+function eqConfirm(title, text, label, danger, fn) {
+  EQ.form = { kind: 'confirm', fn };
+  eqDialog(title, '<p class="eqDlgTx">' + esc(text) + '</p>', '<button type="button" class="btn" data-close>Back</button><button type="button" class="btn ' + (danger ? 'warnb' : 'pri') + '" data-eqf="ok">' + esc(label) + '</button>');
+}
+function eqPick(title, teams, fn) {
+  EQ.form = { kind: 'pick', fn, teams };
+  eqDialog(title, '<div class="menuList">' + teams.map(e => '<button type="button" class="mItem eqPickI" data-eqf="pick" data-id="' + e.id + '">' + eqShield(e, 'xs') + '<span>' + esc(e.nombre) + '</span>' + ic('next') + '</button>').join('') + '</div>', '');
+}
+function eqTeamMenu(t) {
+  const cap = t.rol === 'capitan';
+  EQ.form = { kind: 'menu', t };
+  eqDialog(t.nombre, '<div class="menuList">' +
+    (cap ? '<button type="button" class="mItem" data-eqf="editar">' + ic('edit') + '<span>Edit name and crest</span></button>' : '') +
+    '<button type="button" class="mItem warnI" data-eqf="salir">' + ic('exit') + '<span>Leave the team</span></button>' +
+    (cap ? '<button type="button" class="mItem warnI" data-eqf="cerrar">' + ic('trash') + '<span>Close the team</span></button>' : '') + '</div>', '');
+}
+function eqMemberMenu(t, m) {
+  if (!m) return;
+  EQ.form = { kind: 'member', t, m };
+  eqDialog(m.name, '<div class="menuList">' +
+    (m.rol === 'capitan' ? '<button type="button" class="mItem" data-eqf="miembro">' + ic('user') + '<span>Remove as captain</span></button>' : '<button type="button" class="mItem" data-eqf="capitan">' + ic('crown') + '<span>Make captain</span><span class="mVal">They can invite, edit and create tournaments</span></button>') +
+    '<button type="button" class="mItem warnI" data-eqf="quitar">' + ic('close') + '<span>Remove from team</span></button></div>', '');
+}
+// Crear o editar un equipo, con vista previa del escudo.
+function eqTeamForm(t) {
+  const f = EQ.form = { kind: 'team', t, color: t ? t.color : Math.floor(Math.random() * EQ_COLORES.length), emblema: t ? t.emblema : 2, tipo: t ? t.tipo : 'colegio' };
+  const country = t ? t.pais : countryCode(PROF?.country) || '';
+  const opts = '<option value="">Not specified</option>' + countries().ordered.map(c => '<option value="' + c.code + '"' + (c.code === country ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('');
+  eqDialog(t ? 'Edit team' : 'Create team',
+    '<div class="eqPreview" aria-hidden="true"><span id="eqPrevShield"></span><span><b id="eqPrevName"></b><span id="eqPrevWhere"></span></span></div>' +
+    '<div class="mSec"><label class="lbl" for="eqName">Team name</label><input class="inp" id="eqName" maxlength="32" autocomplete="off" placeholder="For example: Lincoln High School" value="' + esc(t ? t.nombre : '') + '"><p class="err" id="eqNameErr" hidden></p></div>' +
+    '<div class="mSec"><span class="lbl" id="eqTipoL">Type</span><div class="eqChips" role="radiogroup" aria-labelledby="eqTipoL">' + Object.entries(EQ_TIPOS).map(([k, v]) => '<button type="button" class="eqChip" role="radio" data-eqtipo="' + k + '" aria-checked="' + (f.tipo === k) + '">' + esc(v) + '</button>').join('') + '</div></div>' +
+    '<div class="mSec"><label class="lbl" for="eqPais">Country</label><select class="sel" id="eqPais">' + opts + '</select></div>' +
+    '<div class="mSec"><label class="lbl" for="eqLema">Motto <span>(optional)</span></label><input class="inp" id="eqLema" maxlength="80" autocomplete="off" placeholder="For example: Think before you move" value="' + esc(t ? t.lema : '') + '"></div>' +
+    '<div class="mSec"><span class="lbl" id="eqPzL">Crest piece</span><div class="eqPieces" role="radiogroup" aria-labelledby="eqPzL">' + [2, 3, 4, 5, 6, 1].map(n => '<button type="button" role="radio" data-eqpz="' + n + '" aria-checked="' + (f.emblema === n) + '" aria-label="' + EQ_PIEZAS[n] + '"><span class="mp">' + glyph(n) + '</span></button>').join('') + '</div></div>' +
+    '<div class="mSec"><span class="lbl" id="eqColL">Color</span><div class="eqColors" role="radiogroup" aria-labelledby="eqColL">' + EQ_COLORES.map(([c, n], i) => '<button type="button" role="radio" data-eqcol="' + i + '" aria-checked="' + (f.color === i) + '" aria-label="' + esc(n) + '" style="--eq:' + c + '"></button>').join('') + '</div></div>',
+    '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-eqf="guardarEquipo">' + (t ? 'Save changes' : 'Create team') + '</button>', true);
+  eqPreview();
+  if (!isPhone()) $('eqName').focus();
+}
+function eqPreview() {
+  const f = EQ.form;
+  if (!f || f.kind !== 'team' || !$('eqPrevShield')) return;
+  $('eqPrevShield').innerHTML = eqShield({ color: f.color, emblema: f.emblema }, 'lg');
+  setText('eqPrevName', $('eqName').value.trim() || 'Your team');
+  setText('eqPrevWhere', eqWhere({ tipo: f.tipo, pais: $('eqPais').value }));
+  document.querySelectorAll('#mEq [data-eqtipo]').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.eqtipo === f.tipo)); b.tabIndex = b.dataset.eqtipo === f.tipo ? 0 : -1; });
+  document.querySelectorAll('#mEq [data-eqpz]').forEach(b => { b.setAttribute('aria-checked', String(+b.dataset.eqpz === f.emblema)); b.tabIndex = +b.dataset.eqpz === f.emblema ? 0 : -1; });
+  document.querySelectorAll('#mEq [data-eqcol]').forEach(b => { b.setAttribute('aria-checked', String(+b.dataset.eqcol === f.color)); b.tabIndex = +b.dataset.eqcol === f.color ? 0 : -1; });
+}
+async function eqSaveTeam(btn) {
+  const f = EQ.form, name = $('eqName').value.replace(/\s+/g, ' ').trim();
+  if (name.length < 3) { $('eqNameErr').textContent = EQ_ERR.nombre; $('eqNameErr').hidden = false; $('eqName').setAttribute('aria-invalid', 'true'); $('eqName').focus(); return; }
+  btn.disabled = true;
+  const args = { p_nombre: name, p_tipo: f.tipo, p_pais: $('eqPais').value, p_lema: $('eqLema').value.trim(), p_color: f.color, p_emblema: f.emblema };
+  const r = f.t ? await eqRpc('jc_equipo_editar', Object.assign({ p_equipo: f.t.id }, args)) : await eqRpc('jc_equipo_crear', args);
+  btn.disabled = false;
+  if (eqFail(r)) return;
+  closeModals(true);
+  if (f.t) { toast('Changes saved.'); eqLoad(); return; }
+  toast('You created ' + name + '. Now invite your teammates.');
+  EQ.invOpen = true;
+  eqNav({ equipo: r.id });
+  EQ.invOpen = true;
+}
+// Pegar un enlace de invitación (por ejemplo, recibido en otro aparato).
+function eqPasteForm() {
+  EQ.form = { kind: 'paste' };
+  eqDialog('Join with a link', '<div class="mSec"><label class="lbl" for="eqPaste">Invite link</label><input class="inp" id="eqPaste" autocomplete="off" inputmode="url" placeholder="Paste the link you were sent"><p class="err" id="eqPasteErr" hidden></p><p class="help">A captain or player of the team can send it to you from the team page, with “Invite players”.</p></div>',
+    '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-eqf="pegar">Continue</button>');
+  $('eqPaste').focus();
+}
+function eqPasteGo() {
+  const v = $('eqPaste').value.trim(), m = v.match(/[?&]unirse=([a-f0-9]{12})/i) || v.match(/^([a-f0-9]{12})$/i), t = v.match(/[?&]torneo=(t[a-f0-9]{10})(?:.*[?&]c=([a-f0-9]{12}))?/i);
+  if (m) { closeModals(true); eqNav({ unirse: m[1].toLowerCase() }); return; }
+  if (t) { closeModals(true); eqNav({ torneo: t[1].toLowerCase(), c: (t[2] || '').toLowerCase() }); return; }
+  $('eqPasteErr').textContent = 'That doesn’t look like a JaqueChess invite link. Check that it’s complete.'; $('eqPasteErr').hidden = false; $('eqPaste').setAttribute('aria-invalid', 'true');
+}
+// Crear un torneo.
+async function eqTorneoForm() {
+  let teams = EQ.page === 'equipo' && EQ.team?.rol === 'capitan' ? [EQ.team] : null;
+  if (!teams) {
+    const mine = EQ.mine || (await eqRpc('jc_mis_equipos', { p_clave: EQ.key }))?.equipos || [];
+    teams = mine.filter(e => e.rol === 'capitan');
+    if (EQ.page === 'equipo' && EQ.team) teams.sort((a, b) => (b.id === EQ.team.id) - (a.id === EQ.team.id));
+  }
+  if (!teams.length) { toast('To create a tournament you need to be a team captain.'); return; }
+  const f = EQ.form = { kind: 'torneo', equipo: teams[0].id, cuando: 'pronto', minutos: 30, ritmo: '3+2', lideres: 5, max: 8, publico: true };
+  const pad = n => String(n).padStart(2, '0'), d = new Date(Date.now() + 864e5);
+  d.setMinutes(0, 0, 0); d.setHours(16);
+  const local = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  eqDialog('Create tournament',
+    '<div class="mSec"><label class="lbl" for="eqTorName">Tournament name</label><input class="inp" id="eqTorName" maxlength="40" autocomplete="off" placeholder="For example: Inter-School Cup" value="' + esc(teams[0].nombre + ' Tournament').slice(0, 40) + '"><p class="err" id="eqTorErr" hidden></p></div>' +
+    (teams.length > 1 ? '<div class="mSec"><label class="lbl" for="eqTorTeam">Organizer</label><select class="sel" id="eqTorTeam">' + teams.map(e => '<option value="' + e.id + '">' + esc(e.nombre) + '</option>').join('') + '</select></div>' : '') +
+    '<div class="mSec"><span class="lbl" id="eqWhenL">Starts</span><div class="seg" role="radiogroup" aria-labelledby="eqWhenL">' + [['ahora', 'Now'], ['pronto', 'In 15 min'], ['otra', 'Other time']].map(([k, v]) => '<button type="button" class="segB" role="radio" data-eqwhen2="' + k + '" aria-checked="' + (f.cuando === k) + '">' + v + '</button>').join('') + '</div>' +
+    '<input class="inp" type="datetime-local" id="eqTorDate" value="' + local + '" aria-label="Start date and time" hidden></div>' +
+    '<div class="mSec"><span class="lbl" id="eqDurL">Duration</span><div class="seg eqSeg6" role="radiogroup" aria-labelledby="eqDurL">' + EQ_DURACIONES.map(m => '<button type="button" class="segB" role="radio" data-eqdur="' + m + '" aria-checked="' + (f.minutos === m) + '">' + m + ' min</button>').join('') + '</div></div>' +
+    '<div class="mSec"><span class="lbl" id="eqTcL">Time control</span><div class="eqTcs" role="radiogroup" aria-labelledby="eqTcL">' + EQ_RITMOS.map(r => '<button type="button" class="eqChip" role="radio" data-eqtc="' + r + '" aria-checked="' + (f.ritmo === r) + '"><b>' + r + '</b><small>' + TCAT[tcCat(tcObj(r))] + '</small></button>').join('') + '</div></div>' +
+    '<div class="eqTwo"><div class="mSec"><label class="lbl" for="eqLid">Points from</label><select class="sel" id="eqLid">' + [3, 5, 8, 10].map(n => '<option value="' + n + '"' + (n === 5 ? ' selected' : '') + '>The ' + n + ' best of each team</option>').join('') + '</select></div>' +
+    '<div class="mSec"><label class="lbl" for="eqMax">Teams</label><select class="sel" id="eqMax">' + [2, 4, 6, 8, 12, 16, 20].map(n => '<option value="' + n + '"' + (n === 8 ? ' selected' : '') + '>Up to ' + n + ' teams</option>').join('') + '</select></div></div>' +
+    '<div class="mSec"><span class="lbl" id="eqPubL">Who can register</span><div class="seg" role="radiogroup" aria-labelledby="eqPubL"><button type="button" class="segB" role="radio" data-eqpub="1" aria-checked="true">' + ic('globe') + 'Any team</button><button type="button" class="segB" role="radio" data-eqpub="0" aria-checked="false">' + ic('link') + 'Link only</button></div>' +
+    '<p class="help" id="eqPubHelp">It appears in the tournament list on Teams.</p></div>',
+    '<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-eqf="crearTorneo">' + ic('trophy') + 'Create tournament</button>', true);
+}
+function eqTorneoSync() {
+  const f = EQ.form;
+  if (!f || f.kind !== 'torneo') return;
+  document.querySelectorAll('#mEq [data-eqwhen2]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.eqwhen2 === f.cuando)));
+  document.querySelectorAll('#mEq [data-eqdur]').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.eqdur === f.minutos)));
+  document.querySelectorAll('#mEq [data-eqtc]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.eqtc === f.ritmo)));
+  document.querySelectorAll('#mEq [data-eqpub]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.eqpub === '1') === f.publico)));
+  $('eqTorDate').hidden = f.cuando !== 'otra';
+  setText('eqPubHelp', f.publico ? 'It appears in the tournament list on Teams.' : 'It doesn’t appear in the list: only teams that get the link can register.');
+}
+async function eqSaveTorneo(btn) {
+  const f = EQ.form, name = $('eqTorName').value.replace(/\s+/g, ' ').trim(), err = $('eqTorErr');
+  err.hidden = true;
+  if (name.length < 3) { err.textContent = EQ_ERR.nombre; err.hidden = false; $('eqTorName').focus(); return; }
+  let start = f.cuando === 'ahora' ? eqNow() : f.cuando === 'pronto' ? eqNow() + 15 * 60000 : Date.parse($('eqTorDate').value);
+  if (f.cuando === 'otra' && (!Number.isFinite(start) || start < Date.now() - 60000 || start > Date.now() + 60 * 864e5)) { err.textContent = EQ_ERR.fecha; err.hidden = false; $('eqTorDate').focus(); return; }
+  if (f.cuando === 'otra') start = Math.max(start, eqNow());
+  btn.disabled = true;
+  const r = await eqRpc('jc_torneo_crear', { p_equipo: $('eqTorTeam')?.value || f.equipo, p_nombre: name, p_inicio: new Date(start).toISOString(), p_minutos: f.minutos, p_ritmo: f.ritmo, p_lideres: +$('eqLid').value, p_max: +$('eqMax').value, p_publico: f.publico });
+  btn.disabled = false;
+  if (eqFail(r)) return;
+  closeModals(true);
+  toast('Tournament created. Share the link with the other teams.');
+  eqNav({ torneo: r.id });
+}
+// Inscribir a uno de mis equipos (soy su capitán).
+function eqRegister(tor) {
+  const free = tor.mis_equipos.filter(e => e.rol === 'capitan' && !e.inscrito);
+  const go2 = async e => {
+    const r = await eqRpc('jc_torneo_inscribir', { p_torneo: tor.id, p_equipo: e.id, p_codigo: EQ.code || tor.codigo || null });
+    if (eqFail(r)) return;
+    closeModals(true);
+    toast(e.nombre + ' is registered. Let your team know.');
+    eqLoad();
+  };
+  if (free.length === 1) go2(free[0]); else eqPick('Which team are you registering?', free, go2);
+}
+// Jugar una partida del torneo: apuntarse (con un equipo inscrito) y buscar rival de otro equipo.
+async function eqPlay(tor) {
+  if (!NET.ok) { netNeed(); toast('Connecting to the server…'); return; }
+  if (G && G.kind === 'online' && !G.over) { toast('You\'re already playing an online game.'); return; }
+  if (!PROF) { openProf(() => eqHello().then(() => eqLoad())); return; }
+  if (!netReady()) { netNeed(); toast('Connecting to the server… Tap Play again in a moment.'); return; }
+  const regs = tor.mis_equipos.filter(e => e.inscrito);
+  const go2 = async e => {
+    closeModals(true);
+    const r = await eqRpc('jc_torneo_unirse', { p_torneo: tor.id, p_equipo: e.id });
+    if (eqFail(r)) return;
+    tor.mi_equipo = r.equipo;
+    netSyncName();
+    const fin = Date.parse(tor.fin) - EQ.skew;
+    if (Date.now() > fin - 60000) { toast('The tournament is about to end: no new games start now.'); return; }
+    if (netSend({ t: 'seek', tc: tor.ritmo, variant: tor.variante, rated: true, torneo: tor.id, equipo: r.equipo })) {
+      NET.invite = null;
+      NET.seek = { variant: tor.variante, tc: tor.ritmo, rated: true, rating: myRating(tor.variante, tor.ritmo), since: Date.now(), torneo: tor.id };
+      EQ.seekFin = fin;
+      renderNetPanel(); eqPaint();
+      say('Finding an opponent from another team.');
+    } else toast('No connection to the JaqueChess server.');
+  };
+  if (tor.mi_equipo) go2({ id: tor.mi_equipo });
+  else if (regs.length === 1) go2(regs[0]);
+  else eqPick('Which team are you playing for?', regs, go2);
+}
+// Al acabar el torneo ya no se buscan partidas nuevas.
+setInterval(() => { if (NET.seek?.torneo && EQ.seekFin && Date.now() > EQ.seekFin - 60000) { cancelSeek(); EQ.seekFin = 0; toast('The tournament is over: no new games start now.'); if (ROUTE === 'equipos') eqPaint(); } }, 5000);
+// Desde la tarjeta de fin de una partida del torneo.
+function eqBackToTorneo(id, play) {
+  closeEnd();
+  EQ.autoPlay = play ? id : '';
+  eqNav({ torneo: id });
+}
+
+// ───── Eventos
+document.addEventListener('click', e => {
+  const n = e.target.closest('[data-eqnav]');
+  if (n && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+    e.preventDefault();
+    const [k, id] = (n.dataset.eqnav || '').split(':');
+    eqNav(k ? { [k]: id } : {});
+    return;
+  }
+  const rk = e.target.closest('[data-eqrank]');
+  if (rk && !e.button && !e.metaKey && !e.ctrlKey) { e.preventDefault(); rankTeams = true; rankOnline = false; go('clasificacion'); }
+}, true);
+on('eqBody', 'click', e => {
+  const b = e.target.closest('[data-eqa]');
+  if (b) { audioInit(); eqAction(b.dataset.eqa, b); return; }
+  const k = e.target.closest('[data-eqkey]');
+  if (k) { EQ.key = k.dataset.eqkey; eqLoad(); }
+});
+on('mEq', 'click', async e => {
+  const f = EQ.form;
+  if (!f) return;
+  const ti = e.target.closest('[data-eqtipo]'), pz = e.target.closest('[data-eqpz]'), co = e.target.closest('[data-eqcol]');
+  if (ti) { f.tipo = ti.dataset.eqtipo; eqPreview(); return; }
+  if (pz) { f.emblema = +pz.dataset.eqpz; eqPreview(); return; }
+  if (co) { f.color = +co.dataset.eqcol; eqPreview(); return; }
+  const w = e.target.closest('[data-eqwhen2]'), du = e.target.closest('[data-eqdur]'), tc = e.target.closest('[data-eqtc]'), pu = e.target.closest('[data-eqpub]');
+  if (w) { f.cuando = w.dataset.eqwhen2; eqTorneoSync(); if (f.cuando === 'otra') $('eqTorDate').focus(); return; }
+  if (du) { f.minutos = +du.dataset.eqdur; eqTorneoSync(); return; }
+  if (tc) { f.ritmo = tc.dataset.eqtc; eqTorneoSync(); return; }
+  if (pu) { f.publico = pu.dataset.eqpub === '1'; eqTorneoSync(); return; }
+  const b = e.target.closest('[data-eqf]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.eqf;
+  if (a === 'ok') { b.disabled = true; closeModals(true); await f.fn(); return; }
+  if (a === 'pick') { const t = f.teams.find(x => x.id === b.dataset.id); closeModals(true); if (t) f.fn(t); return; }
+  if (a === 'guardarEquipo') return eqSaveTeam(b);
+  if (a === 'crearTorneo') return eqSaveTorneo(b);
+  if (a === 'pegar') return eqPasteGo();
+  if (a === 'editar') { closeModals(true); eqTeamForm(f.t); return; }
+  if (a === 'salir') {
+    const t = f.t, last = t.total === 1, onlyCap = t.rol === 'capitan' && !t.miembros.some(m => m.rol === 'capitan' && m.id !== t.yo);
+    eqConfirm('Leave ' + t.nombre + '?', last ? 'You are the only player: the team will be closed.' : onlyCap ? 'You are the only captain: the longest-standing player will become captain.' : 'You can come back with an invite link.', 'Leave team', true, async () => {
+      const r = await eqRpc('jc_equipo_salir', { p_equipo: t.id });
+      if (eqFail(r)) return;
+      toast('You left ' + t.nombre + '.');
+      eqNav({}, { replace: true });
+    });
+    return;
+  }
+  if (a === 'cerrar') {
+    const t = f.t;
+    eqConfirm('Close ' + t.nombre + '?', 'The team disappears from the leaderboard and upcoming tournaments, and no one can join again. This can’t be undone.', 'Close team', true, async () => {
+      const r = await eqRpc('jc_equipo_admin', { p_equipo: t.id, p_accion: 'cerrar', p_jugador: null });
+      if (eqFail(r)) return;
+      toast('You closed ' + t.nombre + '.');
+      eqNav({}, { replace: true });
+    });
+    return;
+  }
+  if (a === 'capitan' || a === 'miembro' || a === 'quitar') {
+    const { t, m } = f;
+    const run = async () => {
+      const r = await eqRpc('jc_equipo_admin', { p_equipo: t.id, p_accion: a, p_jugador: m.id });
+      if (eqFail(r)) return;
+      closeModals(true);
+      toast(a === 'capitan' ? m.name + ' is now a captain.' : a === 'miembro' ? m.name + ' is no longer a captain.' : m.name + ' is no longer on the team.');
+      eqLoad();
+    };
+    if (a === 'quitar') eqConfirm('Remove ' + m.name + '?', 'They will no longer be in ' + t.nombre + ' and its upcoming tournaments. They can come back only with an invite link.', 'Remove from team', true, run);
+    else run();
+  }
+});
+on('mEq', 'input', e => {
+  if (e.target.id === 'eqName') { $('eqNameErr').hidden = true; e.target.removeAttribute('aria-invalid'); eqPreview(); }
+  if (e.target.id === 'eqPaste') { $('eqPasteErr').hidden = true; e.target.removeAttribute('aria-invalid'); }
+});
+on('mEq', 'change', e => { if (e.target.id === 'eqPais') eqPreview(); });
+on('mEq', 'keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing && e.target.matches('input.inp')) { e.preventDefault(); $('mEqAct').querySelector('.btn.pri')?.click(); return; }
+  // Flechas en los grupos de opciones (tipo, pieza, color, ritmo…).
+  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key], g = e.target.closest('[role=radiogroup]');
+  if (!step || !g) return;
+  const items = [...g.querySelectorAll('[role=radio]')], i = items.indexOf(e.target.closest('[role=radio]'));
+  if (i < 0) return;
+  e.preventDefault();
+  const next = items[(i + step + items.length) % items.length];
+  next.click(); next.focus();
+});
+
+// ───── Clasificación: pestaña «Equipos»
+function renderTeamRanks() {
+  const el = $('rkEq'), key = el.dataset.key || 'standard:blitz', list = EQ.top[key];
+  if (!list && el.dataset.asked !== key) {
+    el.dataset.asked = key;
+    supaRpc('jc_equipos_top', { p_clave: key }).then(r => { EQ.top[key] = Array.isArray(r) ? r : []; if (!Array.isArray(r)) delete el.dataset.asked; if (ROUTE === 'clasificacion' && rankTeams) renderRanked(); });
+  }
+  if (!EQ.mine && !EQ.mineAsked && PROF) {
+    EQ.mineAsked = true;
+    eqHello().then(() => eqRpc('jc_mis_equipos', { p_clave: key })).then(r => { if (r && r.equipos) { EQ.mine = r.equipos; if (ROUTE === 'clasificacion' && rankTeams) renderRanked(); } else EQ.mineAsked = false; });
+  }
+  const mine = EQ.mine || [];
+  el.innerHTML = eqCats(key, 'rkeq') +
+    '<div class="rkMe homeJournal eqRkMe">' + (mine[0] ? eqShield(mine[0], 'lg') : '<div class="eqTrio sm" aria-hidden="true">' + eqShield({ color: 2, emblema: 4 }, 'sm') + eqShield({ color: 0, emblema: 2 }) + eqShield({ color: 3, emblema: 3 }, 'sm') + '</div>') +
+    '<div class="rankIntro">' + (mine[0] ? '<h2>' + esc(mine[0].nombre) + '</h2><p>' + (mine[0].elo ? 'Team Elo: ' + mine[0].elo + ' · ' + eqPlural(mine[0].total, 'player', 'players') : 'When its players play rated games, your team will enter the leaderboard.') + '</p>' :
+      '<h2>Team leaderboard</h2><p>Create a team for your school, university or group of friends and climb the leaderboard together.</p>') + '</div>' +
+    '<a class="btn pri" href="' + esc(eqUrl(mine[0] ? { equipo: mine[0].id } : {})) + '" data-eqnav="' + (mine[0] ? 'equipo:' + mine[0].id : '') + '">' + ic('users') + (mine[0] ? 'See my team' : 'Create or join a team') + '</a></div>' +
+    '<div class="rkHeading"><h2>Teams · ' + esc(eqCatName(key)) + '</h2></div>' +
+    (!list ? '<p class="empty" role="status">Loading…</p>' : !list.length ? '<p class="empty" role="status">No teams have rated games at this time control yet.</p>' : eqRankTable(list, key));
+}
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-rkeq]');
+  if (k) { $('rkEq').dataset.key = k.dataset.rkeq; renderRanked(); }
+});
 
 const RO = new ResizeObserver(() => sizeBoard());
 RO.observe($('app'));

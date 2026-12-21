@@ -113,6 +113,8 @@ function relayOpen() {
   const sock = { readyState: 0, onopen: null, onmessage: null, onclose: null, onerror: null };
   const out = o => setTimeout(() => sock.onmessage && sock.onmessage({ data: JSON.stringify(o) }), 0);
   let rt = null, lobby = null, me = null, seek = null, invite = null, pending = null, g = null, gch = null, lobbyTimer = 0, pairTimer = 0, joinWait = null;
+  // Torneos de equipos (equipos.js): último rival en cada torneo, para no repetirlo enseguida.
+  const lastOpp = {};
   const token = netToken();
 
   // Partida guardada: al volver a abrir la página se retoma desde aquí y del rival.
@@ -126,7 +128,7 @@ function relayOpen() {
   function view(x) {
     const now = Date.now(), o = opp(x.color), goneAt = x.gone[o];
     return {
-      id: x.id, variant: x.variant, tc: x.tc, rated: x.rated, fen0: x.fen0, moves: x.moves.slice(), color: x.color,
+      id: x.id, variant: x.variant, tc: x.tc, rated: x.rated, torneo: x.torneo || null, fen0: x.fen0, moves: x.moves.slice(), color: x.color,
       white: x.players.w, black: x.players.b,
       clock: { w: Math.max(0, remaining(x, 'w', now)), b: Math.max(0, remaining(x, 'b', now)), inc: x.clock.inc, running: running(x) && !x.over, turn: turnOf(x) },
       firstMoveMs: !running(x) && !x.over ? Math.max(0, R_FIRST_MS - (now - x.turnAt)) : 0,
@@ -175,7 +177,7 @@ function relayOpen() {
   }
   function trackLobby() {
     if (!lobby) return;
-    lobby.track({ id: me.id, seek: seek ? { variant: seek.variant, tc: seek.tc, rated: seek.rated, rating: seek.rating, since: seek.since } : null, inv: invite ? { code: invite.code } : null, game: g && !g.over ? g.id : null, at: Date.now() });
+    lobby.track({ id: me.id, seek: seek ? { variant: seek.variant, tc: seek.tc, rated: seek.rated, rating: seek.rating, since: seek.since, torneo: seek.torneo, eq: seek.eq, last: seek.last } : null, inv: invite ? { code: invite.code } : null, game: g && !g.over ? g.id : null, at: Date.now() });
   }
   function lobbyMsg() {
     const who = lobby ? lobby.who() : {}, pools = {}, games = new Set();
@@ -202,7 +204,14 @@ function relayOpen() {
       let best = null, gap = Infinity;
       for (const b of list) {
         if (b.id === a.id || used.has(b.id) || b.variant !== a.variant || b.tc !== a.tc || b.rated !== a.rated) continue;
+        if ((a.torneo || null) !== (b.torneo || null) || (a.torneo && (!a.eq || a.eq === b.eq))) continue;
         const d = Math.abs(a.rating - b.rating);
+        if (a.torneo) {
+          const again = a.last === b.id || b.last === a.id;
+          if (again && Math.min(now - a.since, now - b.since) < 20000) continue;
+          if (d + (again ? 5000 : 0) < gap) { gap = d + (again ? 5000 : 0); best = b; }
+          continue;
+        }
         if (d <= range(now - a.since) && d <= range(now - b.since) && d < gap) { gap = d; best = b; }
       }
       if (!best) continue;
@@ -212,14 +221,14 @@ function relayOpen() {
       if (other) return;
     }
   }
-  function newGame({ id, variant, tc, rated, white, black, fen0 }) {
+  function newGame({ id, variant, tc, rated, torneo, white, black, fen0 }) {
     const [base, inc] = R_TCS[tc];
-    return { id, variant, tc, rated, key: rKey(variant, tc), fen0: fen0 || RE.startFen(variant), moves: [], players: { w: white, b: black },
+    return { id, variant, tc, rated, torneo: /^t[a-f0-9]{10}$/.test(torneo || '') ? torneo : null, key: rKey(variant, tc), fen0: fen0 || RE.startFen(variant), moves: [], players: { w: white, b: black },
       clock: { w: base * 1000, b: base * 1000, inc: inc * 1000 }, turnAt: Date.now(), drawOffer: null, rematch: null, gone: { w: 0, b: 0 }, over: null, created: Date.now(), color: white.id === me.id ? 'w' : 'b' };
   }
   function propose(other) {
     const s = seek, mine = info(s.variant, s.tc);
-    const offer = { id: 'p' + rid(5), variant: s.variant, tc: s.tc, rated: s.rated, me: mine, whiteFirst: Math.random() < 0.5 };
+    const offer = { id: 'p' + rid(5), variant: s.variant, tc: s.tc, rated: s.rated, torneo: s.torneo || null, eq: s.eq || null, me: mine, whiteFirst: Math.random() < 0.5 };
     pending = { to: other, offer, until: Date.now() + 4000 };
     lobby.send('match', { to: other, from: me.id, offer });
     setTimeout(() => { if (pending && pending.offer === offer) { pending = null; pairSoon(); } }, 4000);
@@ -229,8 +238,9 @@ function relayOpen() {
     const o = p.offer || {};
     // Reto con enlace: quien lo creó manda la partida ya armada.
     if (o.invite && joinWait && joinWait.code === o.invite) { joinWait = null; return begin(o.game); }
-    if (!seek || pending || (g && !g.over) || o.variant !== seek.variant || o.tc !== seek.tc || o.rated !== seek.rated || !R_TCS[o.tc] || !VARS[o.variant]) { lobby.send('matchNo', { to: p.from, id: o.id }); return; }
-    const mine = info(o.variant, o.tc), x = { id: o.id, variant: o.variant, tc: o.tc, rated: o.rated, white: o.whiteFirst ? o.me : mine, black: o.whiteFirst ? mine : o.me, fen0: RE.startFen(o.variant) };
+    if (!seek || pending || (g && !g.over) || o.variant !== seek.variant || o.tc !== seek.tc || o.rated !== seek.rated || !R_TCS[o.tc] || !VARS[o.variant] ||
+      (o.torneo || null) !== (seek.torneo || null) || (seek.torneo && (!o.eq || o.eq === seek.eq))) { lobby.send('matchNo', { to: p.from, id: o.id }); return; }
+    const mine = info(o.variant, o.tc), x = { id: o.id, variant: o.variant, tc: o.tc, rated: o.rated, torneo: seek.torneo || null, white: o.whiteFirst ? o.me : mine, black: o.whiteFirst ? mine : o.me, fen0: RE.startFen(o.variant) };
     lobby.send('matchOk', { to: p.from, game: x });
     begin(x);
   }
@@ -283,7 +293,12 @@ function relayOpen() {
     g.seen = false;
     keep();
     trackLobby();
-    if (!resumed && me.db) supaRpc('jc_iniciar', { p_token: token, p_id: g.id, p_variante: g.variant, p_ritmo: g.tc, p_con_elo: g.rated, p_blancas: g.players.w.id, p_negras: g.players.b.id });
+    if (!resumed && me.db) {
+      const id = g.id, tor = g.torneo;
+      supaRpc('jc_iniciar', { p_token: token, p_id: id, p_variante: g.variant, p_ritmo: g.tc, p_con_elo: g.rated, p_blancas: g.players.w.id, p_negras: g.players.b.id })
+        .then(ok => { if (ok && tor) supaRpc('jc_torneo_partida', { p_token: token, p_partida: id, p_torneo: tor }); });
+    }
+    if (g.torneo) lastOpp[g.torneo] = g.players[opp(g.color)].id;
     gch = rt.channel('jc-g-' + g.id, me.id, {
       mv: onMove, act: onAct, end: onEnd, sync: onSync, ask: () => syncTo(),
       presence: onGamePresence, joined: () => { gch.track({ id: me.id, at: Date.now() }); syncTo(); const id = g.id; setTimeout(() => g && g.id === id && onGamePresence(true), 15000); }
@@ -484,9 +499,11 @@ function relayOpen() {
       case 'seek':
         if (g && !g.over) return out({ t: 'error', code: 'busy', msg: 'Ya tienes una partida en curso.' });
         invite = null;
-        { const variant = VARS[msg.variant] ? msg.variant : 'standard', tc = R_TCS[msg.tc] ? msg.tc : '5+0', rated = msg.rated !== false;
-          seek = { variant, tc, rated, rating: info(variant, tc).rating, since: Date.now() };
-          trackLobby(); out({ t: 'seeking', variant, tc, rated, rating: seek.rating, since: seek.since }); pairSoon(); }
+        { const variant = VARS[msg.variant] ? msg.variant : 'standard', tc = R_TCS[msg.tc] ? msg.tc : '5+0';
+          // Partida de un torneo de equipos: siempre con Elo, y solo contra otro equipo del mismo torneo.
+          const torneo = /^t[a-f0-9]{10}$/.test(msg.torneo || '') && /^e[a-f0-9]{10}$/.test(msg.equipo || '') ? msg.torneo : null, rated = torneo ? true : msg.rated !== false;
+          seek = { variant, tc, rated, rating: info(variant, tc).rating, since: Date.now(), torneo, eq: torneo ? msg.equipo : null, last: torneo ? lastOpp[torneo] || null : null };
+          trackLobby(); out({ t: 'seeking', variant, tc, rated, rating: seek.rating, since: seek.since, torneo }); pairSoon(); }
         return;
       case 'cancel': seek = null; invite = null; pending = null; trackLobby(); return out({ t: 'cancelled' });
       case 'challenge': return challenge(msg);

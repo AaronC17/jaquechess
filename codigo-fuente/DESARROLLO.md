@@ -22,6 +22,7 @@ Todo el proyecto está escrito en HTML, CSS y JavaScript sin frameworks ni depen
 | `app.js` | La aplicación: estado de la partida, tablero, análisis y notas de cada jugada, explicaciones, lecciones, «Practica tus errores», ejercicios, variantes, ritmos, Elo contra la computadora y guardado. |
 | `interfaz.js` | La interfaz: rutas y vistas, menú, formulario único «Jugar», pestañas del panel (Partida · Análisis), barras de los jugadores, tamaño del tablero, tarjeta de fin, coronación, barra de partida del celular, Inicio, Analizar, Clasificación, Progreso y Ajustes. `build.py` lo inserta en `app.js` donde está `/*INTERFAZ*/`. |
 | `enlinea.js` | Juego en línea: conexión con el servidor, búsqueda de rival y reto con enlace (en el panel «Jugar»), partida en vivo, tablas, revancha y clasificación. Se inserta en `/*EN_LINEA*/`. |
+| `equipos.js`, `equipos.css` | Equipos: crear un equipo con su escudo, invitar con un enlace (`/equipos/?unirse=…`), capitanes, clasificación de equipos (también en la pestaña «Equipos» de Clasificación) y torneos entre equipos (`/equipos/?torneo=…`). Habla con Supabase; ver «Equipos y torneos». Se inserta después de `enlinea.js`. |
 | `foto.js` | Editor de foto de perfil: carga local, recorte, zoom, arrastre y teclado. Genera un JPEG de 192 × 192 sin guardar el archivo original. |
 | `engine.js` | Motor de ajedrez propio (`createEngine`): jugadas, búsqueda, evaluación, `analyze` y las reglas de las variantes. |
 | `handle.js` | Puente entre la app y el motor cuando corre en un Web Worker. |
@@ -130,6 +131,14 @@ Con el servidor, la página enlaza `manifest.webmanifest` y, en contextos seguro
 ## Datos que guarda el navegador
 
 En `localStorage`, con claves que empiezan por `ajz-`: ajustes (`ajz-set`, también el modo de juego, los ritmos y la variante de en línea y del reto, y el menú plegado), partida en curso (`ajz-game`), estadísticas (`ajz-stats`), historial (`ajz-hist`), ejercicios resueltos (`ajz-pz`), Elo contra la computadora (`ajz-rt`), perfil y avatar (`ajz-prof`), identificador de jugador en línea (`ajz-net`), partida de red pendiente de recuperar (`ajz-online`), días con actividad para la racha (`ajz-dias`) y la hora en que una dirección pública respondió que no tiene servidor de partidas (`ajz-srv`, vale un día).
+
+## Equipos y torneos
+
+Necesitan Supabase (`supabase-web.json`). En el SQL Editor del proyecto se ejecuta primero `herramientas/supabase.sql` y después `herramientas/equipos.sql`; los dos se pueden volver a ejecutar sin perder datos. Igual que el resto, las tablas quedan cerradas (RLS sin políticas) y la página solo llama a funciones con el token secreto del navegador (`ajz-net`, el mismo del juego en línea), así que un equipo pertenece a quien lo creó en ese navegador.
+
+- **Equipos:** cualquiera con perfil crea un equipo (máximo 10 equipos por jugador). Quien lo crea es capitán; los capitanes editan el escudo, nombran o quitan capitanes, quitan jugadores, crean un enlace nuevo (el anterior deja de valer) y cierran el equipo. Si se va el último capitán, el jugador más antiguo pasa a serlo; si no queda nadie, el equipo se cierra.
+- **Clasificación de equipos:** el Elo de un equipo es el promedio de sus 5 mejores jugadores con partidas en ese ritmo (estándar), con el mismo Elo en línea de siempre.
+- **Torneos:** tipo «arena» por tiempo. Un capitán lo crea (público o solo con enlace); los capitanes de otros equipos inscriben el suyo. Mientras dura, cada jugador de un equipo inscrito toca «Jugar una partida» y `relevo.js` lo empareja solo con alguien del mismo torneo y de otro equipo (sin mirar el Elo, evitando repetir rival al momento). Las partidas son con Elo; al empezar, `jc_torneo_partida` las marca en el torneo. Victoria 2 puntos y tablas 1; el puntaje del equipo suma a sus N mejores jugadores, y contra un mismo rival cuentan como mucho 3 partidas. Cuentan las partidas que empezaron antes del final y se cerraron dentro de un margen (dos veces el ritmo más 2 minutos); pasado ese margen el ganador queda guardado y suma un trofeo al equipo.
 
 ## Publicarla en tu propia web
 

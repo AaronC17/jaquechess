@@ -3,8 +3,8 @@
 // páginas secundarias, tarjeta de fin, coronación, barra de partida del celular y hojas.
 // build.py lo inserta en app.js donde está /*INTERFAZ*/ (comparte su ámbito).
 // ═════════════════════════════════════════════════════════════════════════════
-const ROUTES = ['inicio', 'jugar', 'ejercicios', 'aprender', 'analizar', 'clasificacion', 'progreso'];
-const ROUTE_ALIAS = { '': 'inicio', analisis: 'analizar', importar: 'analizar', ranking: 'clasificacion', estadisticas: 'progreso', tablero: 'jugar', partida: 'jugar' };
+const ROUTES = ['inicio', 'jugar', 'ejercicios', 'aprender', 'analizar', 'clasificacion', 'equipos', 'progreso'];
+const ROUTE_ALIAS = { '': 'inicio', analisis: 'analizar', importar: 'analizar', ranking: 'clasificacion', equipo: 'equipos', teams: 'equipos', estadisticas: 'progreso', tablero: 'jugar', partida: 'jugar' };
 // Cada vista tiene su propia dirección (/ejercicios/, /en/puzzles/…) y su título, para que los buscadores
 // la indexen por separado: build.py pone los de este idioma desde paginas.json. Sin servidor (file:) o
 // en las páginas de prueba (*.html) las vistas siguen en el # de la dirección.
@@ -21,7 +21,7 @@ function pathRoute(p) {
 const siteUrl = p => window.jcSitio ? jcSitio.url(p) : p;
 // En Inicio se mantiene el título de la página (el que leen los buscadores, en su idioma).
 const HOME_TITLE = PAGINAS.titulos?.inicio || document.title;
-const TITLES = { inicio: 'Inicio', jugar: 'Jugar', ejercicios: 'Ejercicios', aprender: 'Aprender', analizar: 'Analizar', clasificacion: 'Clasificación', progreso: 'Progreso' };
+const TITLES = { inicio: 'Inicio', jugar: 'Jugar', ejercicios: 'Ejercicios', aprender: 'Aprender', analizar: 'Analizar', clasificacion: 'Clasificación', equipos: 'Equipos', progreso: 'Progreso' };
 const LV_ELO = { principiante: 500, facil: 850, medio: 1250, dificil: 1750, maestro: 2200 };
 let ROUTE = '', FIRST_ROUTE = true;
 const SCROLLS = {};
@@ -58,7 +58,7 @@ function go(r, opts) {
     const url = routeUrl(r);
     if (location.pathname === url && !location.hash) { showRoute(r, opts || {}); return; }
     NAVOPTS = opts || null;
-    history.pushState(null, '', url + location.search);
+    history.pushState(null, '', url + (r === ROUTE ? location.search : ''));
     onRoute();
     return;
   }
@@ -151,6 +151,7 @@ function enterView(r, opts) {
   else if (r === 'aprender' && !$('pgrid').firstChild) renderLearn();
   else if (r === 'analizar') renderAnaPage(opts.focus === 'importCard');
   else if (r === 'clasificacion') { netNeed(); renderRanked(); requestAnimationFrame(drawEloChart); }
+  else if (r === 'equipos') { netNeed(); renderEquipos(); }
   else if (r === 'progreso') renderStats();
 }
 // Dirección canónica y descripción de la vista abierta (al compartir la página se usa la canónica).
@@ -1249,6 +1250,7 @@ $('promo').addEventListener('click', e => {
 
 // ───── Tarjeta de fin de partida
 function againInfo() {
+  if (G.kind === 'online' && G.online.torneo) return { show: true, disabled: false, html: ic('trophy') + 'Ver el torneo' };
   if (G.kind === 'online') { const O = G.online; return { show: true, disabled: !!O.rematchSent && !O.rematchOffered, html: ic('refresh') + (O.rematchOffered ? 'Aceptar revancha' : O.rematchSent ? 'Revancha enviada…' : 'Revancha') }; }
   if (G.comp && G.comp.type === 'placement') return { show: !!RT, disabled: false, html: ic('swords') + 'Retar a un rival' };
   if (G.comp && G.comp.rival) return { show: true, disabled: false, html: ic('refresh') + 'Revancha' };
@@ -1267,7 +1269,7 @@ function renderEndResult() {
   $('endDetail').textContent = [cap1(reasonText(o)), nm + (nm === 1 ? '\u00a0jugada' : '\u00a0jugadas'), G.variant !== 'standard' && VARS[G.variant].name].filter(Boolean).join(' · ');
   const li = LKEYS.indexOf(G.level);
   SUG = G.comp || G.kind !== 'play' ? null : r === 'w' && ST.streak >= 2 && li < LKEYS.length - 1 ? LKEYS[li + 1] : r === 'l' && ST.streak <= -3 && li > 0 ? LKEYS[li - 1] : null;
-  $('bEndNew').innerHTML = ic('plus') + (G.kind === 'online' ? 'Buscar otro rival' : 'Nueva partida');
+  $('bEndNew').innerHTML = ic('plus') + (G.kind === 'online' ? G.online.torneo ? 'Otra partida del torneo' : 'Buscar otro rival' : 'Nueva partida');
   $('bEndRev').hidden = !G.ucis.length;
 }
 function renderEndAccuracy(status) {
@@ -1349,6 +1351,10 @@ function renderEndComp() {
     const O = G.online, d = O.delta;
     if (typeof d === 'number') rating('Tu Elo en línea', O.mine.rating, d, VARS[G.variant].name + ' · ' + tcCatName(G.tc));
     else cb.innerHTML = '<div class="eloLine">Partida amistosa: tu Elo no cambia.</div>';
+    if (O.torneo && G.over.reason !== 'aborted') {
+      const pts = !G.over.winner ? 1 : G.over.winner === G.me ? 2 : 0;
+      cb.insertAdjacentHTML('beforeend', '<p class="eqEndPts">' + ic('trophy') + (pts === 2 ? 'Sumas 2 puntos para tu equipo en el torneo.' : pts === 1 ? 'Sumas 1 punto para tu equipo en el torneo.' : 'Esta partida no suma puntos para tu equipo.') + '</p>');
+    }
     return;
   }
   if (c.type === 'placement') {
@@ -1402,13 +1408,14 @@ $('mEnd').addEventListener('keydown', e => {
 });
 sheetDrag($('endBox'));
 function endAgain() {
+  if (G.kind === 'online' && G.online.torneo) { eqBackToTorneo(G.online.torneo, false); return; }
   if (G.kind === 'online') { if (netSend({ t: 'rematch', id: G.online.id, action: 'offer' })) { G.online.rematchSent = true; fillEnd(); renderHeader(); if (!G.online.rematchOffered) toast('Revancha enviada a ' + lb().opp + '.'); } return; }
   closeEnd();
   if (G.comp) { if (G.comp.type === 'placement') { if (RT) findRival(); else startPlacement(); return; } const r = RIVALS.find(x => x.id === G.comp.rival.id); if (r) openVs(r); else findRival(); return; }
   newPlay({ me: S.color === 'r' ? (Math.random() < 0.5 ? 1 : -1) : G.me, variant: G.variant, level: G.level, tc: G.tc });
   toast('Revancha en nivel ' + LEVELS[G.level].name + '.');
 }
-function endNew() { closeEnd(); if (G.kind === 'online') openNew('net'); else openNew(G.comp ? 'cpu' : PP.mode); }
+function endNew() { if (G.kind === 'online' && G.online.torneo) { eqBackToTorneo(G.online.torneo, true); return; } closeEnd(); if (G.kind === 'online') openNew('net'); else openNew(G.comp ? 'cpu' : PP.mode); }
 function endReview() {
   closeEnd(!isPhone());
   // En el celular la revisión es la pantalla del entrenador (tablero, comentario y Atrás/Adelante):
@@ -2118,11 +2125,16 @@ function renderRanked() {
   $('rkProfile').innerHTML = PROF ? ic('edit') + 'Editar perfil' : ic('user') + 'Crear perfil';
   $('rkModes').hidden = !NET.ok;
   if (!NET.ok) rankOnline = false;
-  $('rkCpuBtn').setAttribute('aria-pressed', String(!rankOnline));
-  $('rkNetBtn').setAttribute('aria-pressed', String(rankOnline));
-  $('rkNetC').hidden = !rankOnline;
-  $('rkCpuC').hidden = rankOnline;
-  if (rankOnline) renderNetRanks();
+  if (!NET.ok || !eqOk()) rankTeams = false;
+  $('rkEqBtn').hidden = !eqOk();
+  $('rkCpuBtn').setAttribute('aria-pressed', String(!rankOnline && !rankTeams));
+  $('rkNetBtn').setAttribute('aria-pressed', String(rankOnline && !rankTeams));
+  $('rkEqBtn').setAttribute('aria-pressed', String(rankTeams));
+  $('rkNetC').hidden = !rankOnline || rankTeams;
+  $('rkEqC').hidden = !rankTeams;
+  $('rkCpuC').hidden = rankOnline || rankTeams;
+  if (rankTeams) renderTeamRanks();
+  else if (rankOnline) renderNetRanks();
   else {
     const rows = RIVALS.slice().reverse();
     const pos = RT ? rows.filter(r => r.elo > RT.elo).length : -1;
@@ -2135,8 +2147,9 @@ function renderRanked() {
   }
   if (restore && !focused.isConnected) $('v-clasificacion').querySelector(restore)?.focus({ preventScroll: true });
 }
-on('rkCpuBtn', 'click', () => { rankOnline = false; renderRanked(); });
-on('rkNetBtn', 'click', () => { rankOnline = true; renderRanked(); });
+on('rkCpuBtn', 'click', () => { rankOnline = rankTeams = false; renderRanked(); });
+on('rkNetBtn', 'click', () => { rankOnline = true; rankTeams = false; renderRanked(); });
+on('rkEqBtn', 'click', () => { rankTeams = true; renderRanked(); });
 on('rkTable', 'click', e => { if (e.target.closest('#rkSort')) { rankAscending = !rankAscending; renderRanked(); } });
 on('rkJump', 'click', () => {
   const me = $('rkMeRow');

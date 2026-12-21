@@ -34,7 +34,7 @@ def recurso(m):
     with open(os.path.join(AQUI, nombre), 'rb') as f:
         return 'url(data:' + tipo + ';base64,' + base64.b64encode(f.read()).decode() + ')'
 
-css = '\n'.join(leer(f) for f in ('estudio.css', 'archivo.css', 'tablero.css', 'final.css', 'partida-movil.css'))
+css = '\n'.join(leer(f) for f in ('estudio.css', 'archivo.css', 'tablero.css', 'final.css', 'partida-movil.css', 'equipos.css'))
 css = re.sub(r'url\((fuentes/[^)]+\.woff2|texturas/[^)]+\.webp)\)', recurso, css)
 marca = leer('pwa/icono.svg')
 GANCHO = "  window.__ajz = { get G() { return G; }, E, setView, render, startPuzzle, um: u => userMove(findUci(u)), get RT() { return RT; }, get PROF() { return PROF; } };\n"
@@ -104,7 +104,7 @@ def montar(idioma):
     eng, hnd, app = leer('engine.js'), js('handle.js'), js('app.js')
     eng = motor_local(eng, hnd)
     interfaz = '\n'.join(js(f) for f in ('estudios.js', 'interfaz.js', 'archivo.js', 'foto.js', 'cuenta.js'))
-    app = app.replace('/*INTERFAZ*/', interfaz).replace('/*EN_LINEA*/', js('relevo.js') + '\n' + js('enlinea.js'))
+    app = app.replace('/*INTERFAZ*/', interfaz).replace('/*EN_LINEA*/', js('relevo.js') + '\n' + js('enlinea.js') + '\n' + js('equipos.js'))
     supa = json.loads(leer('supabase-web.json')) if os.path.isfile(os.path.join(AQUI, 'supabase-web.json')) else None
     app = app.replace('/*SUPABASE_WEB*/ null', json.dumps(supa).replace('<', '\\u003c'))
     cuenta = json.loads(leer('firebase-web.json')) if os.path.isfile(os.path.join(AQUI, 'firebase-web.json')) else None

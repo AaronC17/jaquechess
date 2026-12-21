@@ -96,8 +96,8 @@ function netOn(m) {
     case 'welcomeRatings': { NET.ratings = m.ratings || {}; NET.top = {}; const t = $('rkNet'); if (t) delete t.dataset.asked; renderNet(); renderHeaderChip(); return; }
     case 'pong': { const r = performance.now() - m.at; NET.rtt = Math.round(NET.rtt * 0.6 + r * 0.4); netSend({ t: 'rtt', ms: NET.rtt }); return; }
     case 'lobby': NET.lobby = m; if (ROUTE === 'jugar' && idle() && PP.mode === 'net') renderNetPanel(); return;
-    case 'seeking': NET.seek = { variant: m.variant, tc: m.tc, rated: m.rated, rating: m.rating, since: Date.now() }; renderNetPanel(); renderCards(); return;
-    case 'cancelled': NET.seek = NET.invite = null; renderNetPanel(); renderCards(); return;
+    case 'seeking': NET.seek = { variant: m.variant, tc: m.tc, rated: m.rated, rating: m.rating, since: Date.now(), torneo: m.torneo || null }; renderNetPanel(); renderCards(); return;
+    case 'cancelled': NET.seek = NET.invite = null; renderNetPanel(); renderCards(); if (ROUTE === 'equipos') eqPaint(); return;
     case 'invite': NET.seek = null; NET.invite = { code: m.code, url: location.origin + (WEB_PATHS ? routeUrl('jugar') : location.pathname) + '#reto=' + m.code, variant: m.variant, tc: m.tc }; renderNetPanel(); renderCards(); return;
     case 'start': NET.seek = null; NET.invite = null; closeModals(true); startOnline(m.game); return;
     case 'game': {
@@ -135,7 +135,7 @@ function startOnline(o, quiet) {
   NET.seek = NET.invite = null;
   const me = o.color === 'b' ? -1 : 1, opp = me > 0 ? o.black : o.white, mine = me > 0 ? o.white : o.black;
   setup(newG({ kind: 'online', mode: 'play', variant: o.variant, fen0: o.fen0, me, tc: o.tc, flip: me < 0, id: 'o' + o.id,
-    online: { id: o.id, rated: o.rated, opp, mine, drawOffered: !!o.drawOffer && o.drawOffer !== o.color, drawSent: o.drawOffer === o.color, goneAt: o.oppGone ? Date.now() : 0, claimMs: o.claimMs ?? 30000 } }), o.moves);
+    online: { id: o.id, rated: o.rated, torneo: /^t[a-f0-9]{10}$/.test(o.torneo || '') ? o.torneo : null, opp, mine, drawOffered: !!o.drawOffer && o.drawOffer !== o.color, drawSent: o.drawOffer === o.color, goneAt: o.oppGone ? Date.now() : 0, claimMs: o.claimMs ?? 30000 } }), o.moves);
   G.clock = { w: o.clock.w, b: o.clock.b, inc: o.clock.inc, t0: performance.now() - Math.min(500, NET.rtt / 2), run: !!o.clock.running };
   G.online.firstUntil = o.firstMoveMs ? performance.now() + o.firstMoveMs : 0;
   setView(G.ucis.length, false);
@@ -395,6 +395,7 @@ on('ppNetRated', 'click', e => { const b = e.target.closest('.opt'); if (b && !b
 function renderNet() {
   const dot = $('ppDot'); if (dot) dot.classList.toggle('on', netReady());
   renderNetPanel();
+  if (ROUTE === 'equipos') eqPaint();
   if (ROUTE === 'clasificacion' || ROUTE === 'progreso') renderRanked();
   if (ROUTE === 'inicio') renderHome();
   if (G && idle()) renderCards();

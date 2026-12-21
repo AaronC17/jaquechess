@@ -163,6 +163,7 @@
 <!--PIEZAS-->
 <!--NOTAS-->
 <!--RETRATOS-->
+<linearGradient id="eqLuz" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
 <linearGradient id="pieceIvory" x2="0" y2="1"><stop stop-color="#fffdf1"/><stop offset="1" stop-color="#e1c8a4"/></linearGradient>
 <linearGradient id="pieceEbony" x2="0" y2="1"><stop stop-color="#53594f"/><stop offset="1" stop-color="#222a26"/></linearGradient>
 <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".15" d="M3.5 10q0-1 .9-1.7l6.2-5a2.3 2.3 0 0 1 2.8 0l6.2 5q.9.7.9 1.7v8a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3Z"/><path d="M9 16.5h6"/></symbol>
@@ -282,6 +283,7 @@
 <a href="/aprender/" data-route="aprender" data-tip="Aprender"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Aprender</span></a>
 <a href="/analizar/" data-route="analizar" data-tip="Analizar"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Analizar</span></a>
 <a href="/clasificacion/" data-route="clasificacion" data-tip="Clasificación"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Clasificación</span></a>
+<a href="/equipos/" data-route="equipos" data-tip="Equipos"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Equipos</span></a>
 <a href="/progreso/" data-route="progreso" data-tip="Progreso"><svg class="i" aria-hidden="true"><use href="#i-stats"/></svg><span>Progreso</span></a>
 </nav>
 <button class="railBtn" id="bRailMore" type="button" data-tip="Más" aria-haspopup="dialog" aria-controls="mMore"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span>Más</span></button>
@@ -422,6 +424,7 @@
 <li><a href="/aprender/">Aprender</a></li>
 <li><a href="/analizar/">Analizar</a></li>
 <li><a href="/clasificacion/">Clasificación</a></li>
+<li><a href="/equipos/">Equipos</a></li>
 <li><a href="/progreso/">Progreso</a></li>
 </ul>
 </nav>
@@ -783,6 +786,7 @@
 <div id="rkModes" class="seg" role="group" aria-label="Clasificación por modalidad" hidden>
 <button type="button" class="segB" aria-pressed="true" aria-controls="rkCpuC" id="rkCpuBtn"><svg class="i" aria-hidden="true"><use href="#i-cpu"/></svg>Computadora</button>
 <button type="button" class="segB" aria-pressed="false" aria-controls="rkNetC" id="rkNetBtn"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>En línea</button>
+<button type="button" class="segB" aria-pressed="false" aria-controls="rkEqC" id="rkEqBtn" hidden><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Equipos</button>
 </div>
 <div id="rkCpuC">
 <div class="rkMe homeJournal" id="rkMe"></div>
@@ -793,6 +797,15 @@
 <div id="rkTable"></div>
 </div>
 <div id="rkNetC" hidden><div id="rkNet"></div></div>
+<div id="rkEqC" hidden><div id="rkEq"></div></div>
+</div>
+</section>
+
+<section class="view vEquipos" id="v-equipos" data-view="equipos" aria-labelledby="eqT" hidden>
+<div class="wrap">
+<div id="eqTop"></div>
+<header class="vHead"><div class="vHeadTx"><h1 id="eqT" tabindex="-1">Equipos</h1><p id="eqSub">Crea el equipo de tu colegio, universidad, club o grupo de amigos, sube en la clasificación y compitan en torneos entre equipos.</p></div></header>
+<div id="eqBody"></div>
 </div>
 </section>
 
@@ -959,12 +972,20 @@
 <div class="mact" id="pfCropActions" hidden><button class="btn" id="pfBack" type="button">Volver</button><button class="btn pri" id="pfUse" type="button">Usar foto</button></div>
 </div></div>
 
+<div class="modal" id="mEq" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mEqT">
+<div class="grab" aria-hidden="true"></div>
+<div class="mHead"><h2 id="mEqT">Equipos</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mBody" id="mEqBody"></div>
+<div class="mact" id="mEqAct"></div>
+</div></div>
+
 <div class="modal" id="mMore" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mMoreT">
 <div class="grab" aria-hidden="true"></div>
 <div class="mHead"><h2 id="mMoreT">Más</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div class="mBody menuList">
 <a href="/analizar/" data-route="analizar" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Analizar</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
 <a href="/clasificacion/" data-route="clasificacion" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg><span>Clasificación</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
+<a href="/equipos/" data-route="equipos" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span>Equipos</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
 <a href="/progreso/" data-route="progreso" class="mItem"><svg class="i" aria-hidden="true"><use href="#i-stats"/></svg><span>Progreso</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></a>
 <button type="button" class="mItem" id="bMoreSet"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span>Ajustes</span><svg class="i chev" aria-hidden="true"><use href="#i-next"/></svg></button>
 <button type="button" class="mItem" id="bMoreTheme"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span id="bMoreThemeL">Apariencia</span><span class="mVal" id="bMoreThemeV"></span></button>

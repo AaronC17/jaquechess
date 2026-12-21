@@ -31,6 +31,11 @@
    "es": { "slug": "clasificacion", "nombre": "Clasificación", "titulo": "Clasificación y Elo | JaqueChess", "descripcion": "Tu Elo contra la computadora y la clasificación de ajedrez en línea de JaqueChess." },
    "en": { "slug": "leaderboard", "nombre": "Leaderboard", "titulo": "Leaderboard and Elo | JaqueChess", "descripcion": "Your Elo against the computer and the JaqueChess online chess leaderboard." }
   },
+  "equipos": {
+   "indexar": true,
+   "es": { "slug": "equipos", "nombre": "Equipos", "titulo": "Equipos de ajedrez y torneos para colegios y amigos | JaqueChess", "descripcion": "Crea el equipo de ajedrez de tu colegio, universidad, club o grupo de amigos, invítalos con un enlace y compitan en torneos entre equipos. Gratis." },
+   "en": { "slug": "teams", "nombre": "Teams", "titulo": "Chess Teams and Tournaments for Schools and Friends | JaqueChess", "descripcion": "Create a chess team for your school, university, club or friends, invite them with a link and compete in team tournaments. Free." }
+  },
   "progreso": {
    "indexar": false,
    "es": { "slug": "progreso", "nombre": "Progreso", "titulo": "Tu progreso | JaqueChess", "descripcion": "Tus estadísticas en JaqueChess: partidas, ejercicios resueltos y racha de días." },
