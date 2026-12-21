@@ -1009,7 +1009,9 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .graphEmpty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 16px 0 44px; color: var(--mute); font-size: 13px; text-align: center; background: color-mix(in srgb, var(--pan) 80%, transparent); }
 .graphPosition { min-height: 1.5em; margin-top: 4px; font-size: 13px; }
 .engNm { margin-top: 4px; font-size: 12px; }
-.timeline { display: grid; grid-template-columns: minmax(64px, auto) minmax(40px, 1fr) auto; align-items: center; gap: 12px; margin-top: 4px; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+.timeline { display: grid; grid-template-columns: auto minmax(64px, auto) minmax(40px, 1fr) auto; align-items: center; gap: 12px; margin-top: 4px; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tlFirst { width: 36px; height: 36px; border-radius: 9px; background: var(--pan2); color: var(--ink); }
+.tlFirst:disabled { opacity: .4; }
 .timeline input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 #movePosition { color: var(--ink); }
 .kHd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }

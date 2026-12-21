@@ -216,7 +216,7 @@
 
 /* Botones cerca del pulgar. En horizontal ocupan la columna lateral completa. */
 .live .gamebar {
-  grid-area: dock; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-area: dock; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   height: 100%; background: var(--railBg); box-shadow: inset 0 1px var(--line);
   container: mando / inline-size;
 }

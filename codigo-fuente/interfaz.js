@@ -848,7 +848,10 @@ function renderGameBar() {
   const hintOk = !$('bHint').hidden;
   $('gbHint').disabled = !hintOk;
   $('gbHint').hidden = past || !hintOk;
-  $('gbFlip').hidden = past || hintOk;
+  // En una partida terminada, «Inicio» lleva a la posición inicial; «Girar» sigue en Opciones.
+  const first = !!G.over && k > 0;
+  $('gbFirst').hidden = !first;
+  $('gbFlip').hidden = past || hintOk || first;
   $('gbNow').hidden = !past;
   setText('mGameT', G.over || G.mode === 'review' || G.study ? (past ? 'Revisando jugadas' : 'Revisión') : past ? 'Revisando jugadas' : E.turn() === G.me ? 'Tu turno' : 'Turno del rival');
   $('myTime').hidden = !G.clock;
@@ -976,6 +979,7 @@ function renderTimeline() {
   $('movePosition').textContent = label;
   $('moveCount').textContent = k + ' / ' + n;
   $('timeline').hidden = !n;
+  $('bTlFirst').disabled = !G.view;
   const active = document.activeElement;
   for (const [id, disabled] of [['bFirst', !k], ['bPrev', !k], ['bNext', k === n], ['bLast', k === n]]) {
     const el = $(id);
@@ -1431,20 +1435,11 @@ function endReview() {
   if (coach) { window.scrollTo(0, 0); pump(); }
   else if (isPhone()) $('gtabs').scrollIntoView({ block: 'start', behavior: 'auto' });
 }
-// Dónde empieza la revisión: en tu primer momento clave (un error o una brillante); si no tuviste,
-// en el del rival, y si no hay ninguno, en la última jugada (no en la posición inicial, donde el
-// entrenador no tiene nada que comentar). Si al pulsar «Revisar partida» aún falta analizar y no hay
-// un momento tuyo, empieza en la última jugada y, al terminar el análisis, salta al momento clave si
-// no te has movido de ahí (reviewRetarget, desde onAnalyzed).
+// La revisión empieza en la primera jugada (no en la posición inicial, donde el entrenador no tiene nada
+// que comentar) y se recorre en orden; «Siguiente momento clave» lleva a los errores y «Inicio» vuelve al principio.
 let REVIEW_WAIT = null;
 function reviewStart() {
-  const km = keyMoments(), mine = km.find(x => x[1].mover === G.me);
-  if (mine) return [mine[0] + 1, true];
-  const done = !fullAnalysis(G) || allAnalyzed();
-  // Sin un momento clave tuyo, la revisión abre en tu última jugada y no en la respuesta del rival.
-  let last = G.ucis.length - 1;
-  while (last >= 0 && G.snaps[last]?.t !== G.me) last--;
-  return [done && km.length ? km[0][0] + 1 : last >= 0 ? last + 1 : G.ucis.length, done];
+  return [Math.min(1, G.ucis.length), true];
 }
 function reviewRetarget() {
   const w = REVIEW_WAIT;
@@ -2253,6 +2248,7 @@ on('bProfTop', 'click', () => openProf());
 on('bKeys', 'click', () => openModal('mKeys'));
 on('bFaq', 'click', () => openModal('mFaq'));
 on('bNextKey', 'click', nextKeyMoment);
+on('bTlFirst', 'click', () => $('bFirst').click());
 on('bEndRev', 'click', endReview);
 on('bAfterRev', 'click', endReview);
 on('bEndAgain', 'click', endAgain);
@@ -2336,6 +2332,7 @@ on('oNew', 'click', () => { closeModals(true); $('bAfterNew').click(); });
 on('oAgain', 'click', () => { closeModals(true); $('bAfterAgain').click(); });
 on('gbHint', 'click', () => hint());
 on('gbNow', 'click', () => $('bResumeBoard').click());
+on('gbFirst', 'click', () => $('bFirst').click());
 on('gbFlip', 'click', () => $('bFlip').click());
 function repeatBtn(id, fn) {
   let t = 0, iv = 0;

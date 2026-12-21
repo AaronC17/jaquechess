@@ -861,6 +861,7 @@
   "Ir a la última jugada": "Go to the last move",
   "Ir a la última jugada (Fin)": "Go to the last move (End)",
   "Ir al inicio": "Go to the start",
+  "Ir al inicio de la partida": "Go to the start of the game",
   "Ir al inicio (Inicio)": "Go to the start (Home)",
   "Ir al principio o a la última jugada": "Go to the start or to the last move",
   "Isabela": "Isabela",
@@ -2141,6 +2142,12 @@
    "archivo": "page.html",
    "buscar": "<html lang=\"es\"",
    "poner": "<html lang=\"en\"",
+   "veces": 1
+  },
+  {
+   "archivo": "page.html",
+   "buscar": "id=\"gbFirst\" aria-label=\"Ir al inicio de la partida\" hidden><svg class=\"i\" aria-hidden=\"true\"><use href=\"#i-first\"/></svg><span>Inicio</span>",
+   "poner": "id=\"gbFirst\" aria-label=\"Go to the start of the game\" hidden><svg class=\"i\" aria-hidden=\"true\"><use href=\"#i-first\"/></svg><span>Start</span>",
    "veces": 1
   },
   {

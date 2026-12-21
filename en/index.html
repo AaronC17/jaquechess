@@ -1112,7 +1112,9 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .graphEmpty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 16px 0 44px; color: var(--mute); font-size: 13px; text-align: center; background: color-mix(in srgb, var(--pan) 80%, transparent); }
 .graphPosition { min-height: 1.5em; margin-top: 4px; font-size: 13px; }
 .engNm { margin-top: 4px; font-size: 12px; }
-.timeline { display: grid; grid-template-columns: minmax(64px, auto) minmax(40px, 1fr) auto; align-items: center; gap: 12px; margin-top: 4px; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+.timeline { display: grid; grid-template-columns: auto minmax(64px, auto) minmax(40px, 1fr) auto; align-items: center; gap: 12px; margin-top: 4px; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tlFirst { width: 36px; height: 36px; border-radius: 9px; background: var(--pan2); color: var(--ink); }
+.tlFirst:disabled { opacity: .4; }
 .timeline input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 #movePosition { color: var(--ink); }
 .kHd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -3676,7 +3678,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 
 /* Botones cerca del pulgar. En horizontal ocupan la columna lateral completa. */
 .live .gamebar {
-  grid-area: dock; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-area: dock; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   height: 100%; background: var(--railBg); box-shadow: inset 0 1px var(--line);
   container: mando / inline-size;
 }
@@ -5335,7 +5337,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <div class="gBarW" id="gBarW" hidden><i id="gBar"></i></div>
 <div class="fig" id="fig"><svg id="graph" role="img" aria-describedby="graphPosition" aria-label="Winning chances by move. Tap the chart to go to that move."></svg><p class="graphEmpty" id="graphEmpty" hidden></p></div>
 <p class="small graphPosition" id="graphPosition"></p>
-<div class="timeline" id="timeline" hidden><label for="moveRange" id="movePosition">Starting position</label><input id="moveRange" type="range" min="0" max="0" value="0" aria-label="Step through moves"><span id="moveCount"></span></div>
+<div class="timeline" id="timeline" hidden><button class="iconBtn tlFirst" id="bTlFirst" type="button" aria-label="Go to the start of the game" title="Go to the start"><svg class="i" aria-hidden="true"><use href="#i-first"/></svg></button><label for="moveRange" id="movePosition">Starting position</label><input id="moveRange" type="range" min="0" max="0" value="0" aria-label="Step through moves"><span id="moveCount"></span></div>
 <p class="small engNm">Engine: <span id="engName">built-in engine</span></p>
 </div>
 <div class="keyCard" id="keyCard"><div class="kHd"><h3>Key moments</h3><button class="btn sm" id="bNextKey" type="button" hidden>Next key moment<svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div><div id="keys"></div></div>
@@ -5349,6 +5351,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <button type="button" id="gbOpts" aria-haspopup="dialog" aria-controls="mOpts"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>Options</span></button>
 <button type="button" id="gbHint"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg><span>Hint</span></button>
 <button type="button" id="gbFlip" hidden><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg><span>Flip</span></button>
+<button type="button" id="gbFirst" aria-label="Go to the start of the game" hidden><svg class="i" aria-hidden="true"><use href="#i-first"/></svg><span>Start</span></button>
 <button type="button" id="gbNow" aria-label="Return to the current position" hidden><svg class="i" aria-hidden="true"><use href="#i-last"/></svg><span>Return</span></button>
 <button type="button" id="gbDetails" aria-haspopup="dialog" aria-controls="mGame" aria-label="Game and analysis"><svg class="i" aria-hidden="true"><use href="#i-sheet"/></svg><span>Game</span></button>
 <button type="button" id="gbPrev" aria-label="Previous move"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg><span>Back</span></button>
@@ -11265,7 +11268,10 @@ function renderGameBar() {
   const hintOk = !$('bHint').hidden;
   $('gbHint').disabled = !hintOk;
   $('gbHint').hidden = past || !hintOk;
-  $('gbFlip').hidden = past || hintOk;
+  // En una partida terminada, «Inicio» lleva a la posición inicial; «Girar» sigue en Opciones.
+  const first = !!G.over && k > 0;
+  $('gbFirst').hidden = !first;
+  $('gbFlip').hidden = past || hintOk || first;
   $('gbNow').hidden = !past;
   setText('mGameT', G.over || G.mode === 'review' || G.study ? (past ? 'Reviewing moves' : 'Review') : past ? 'Reviewing moves' : E.turn() === G.me ? 'Your turn' : 'Opponent\'s turn');
   $('myTime').hidden = !G.clock;
@@ -11393,6 +11399,7 @@ function renderTimeline() {
   $('movePosition').textContent = label;
   $('moveCount').textContent = k + ' / ' + n;
   $('timeline').hidden = !n;
+  $('bTlFirst').disabled = !G.view;
   const active = document.activeElement;
   for (const [id, disabled] of [['bFirst', !k], ['bPrev', !k], ['bNext', k === n], ['bLast', k === n]]) {
     const el = $(id);
@@ -11848,20 +11855,11 @@ function endReview() {
   if (coach) { window.scrollTo(0, 0); pump(); }
   else if (isPhone()) $('gtabs').scrollIntoView({ block: 'start', behavior: 'auto' });
 }
-// Dónde empieza la revisión: en tu primer momento clave (un error o una brillante); si no tuviste,
-// en el del rival, y si no hay ninguno, en la última jugada (no en la posición inicial, donde el
-// entrenador no tiene nada que comentar). Si al pulsar «Revisar partida» aún falta analizar y no hay
-// un momento tuyo, empieza en la última jugada y, al terminar el análisis, salta al momento clave si
-// no te has movido de ahí (reviewRetarget, desde onAnalyzed).
+// La revisión empieza en la primera jugada (no en la posición inicial, donde el entrenador no tiene nada
+// que comentar) y se recorre en orden; «Siguiente momento clave» lleva a los errores y «Inicio» vuelve al principio.
 let REVIEW_WAIT = null;
 function reviewStart() {
-  const km = keyMoments(), mine = km.find(x => x[1].mover === G.me);
-  if (mine) return [mine[0] + 1, true];
-  const done = !fullAnalysis(G) || allAnalyzed();
-  // Sin un momento clave tuyo, la revisión abre en tu última jugada y no en la respuesta del rival.
-  let last = G.ucis.length - 1;
-  while (last >= 0 && G.snaps[last]?.t !== G.me) last--;
-  return [done && km.length ? km[0][0] + 1 : last >= 0 ? last + 1 : G.ucis.length, done];
+  return [Math.min(1, G.ucis.length), true];
 }
 function reviewRetarget() {
   const w = REVIEW_WAIT;
@@ -12670,6 +12668,7 @@ on('bProfTop', 'click', () => openProf());
 on('bKeys', 'click', () => openModal('mKeys'));
 on('bFaq', 'click', () => openModal('mFaq'));
 on('bNextKey', 'click', nextKeyMoment);
+on('bTlFirst', 'click', () => $('bFirst').click());
 on('bEndRev', 'click', endReview);
 on('bAfterRev', 'click', endReview);
 on('bEndAgain', 'click', endAgain);
@@ -12753,6 +12752,7 @@ on('oNew', 'click', () => { closeModals(true); $('bAfterNew').click(); });
 on('oAgain', 'click', () => { closeModals(true); $('bAfterAgain').click(); });
 on('gbHint', 'click', () => hint());
 on('gbNow', 'click', () => $('bResumeBoard').click());
+on('gbFirst', 'click', () => $('bFirst').click());
 on('gbFlip', 'click', () => $('bFlip').click());
 function repeatBtn(id, fn) {
   let t = 0, iv = 0;
@@ -13327,7 +13327,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('abbbcb399fd0')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('c07d61db7951')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }

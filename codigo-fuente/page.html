@@ -657,7 +657,7 @@
 <div class="gBarW" id="gBarW" hidden><i id="gBar"></i></div>
 <div class="fig" id="fig"><svg id="graph" role="img" aria-describedby="graphPosition" aria-label="Probabilidad de ganar por jugada. Toca la gráfica para ir a esa jugada."></svg><p class="graphEmpty" id="graphEmpty" hidden></p></div>
 <p class="small graphPosition" id="graphPosition"></p>
-<div class="timeline" id="timeline" hidden><label for="moveRange" id="movePosition">Posición inicial</label><input id="moveRange" type="range" min="0" max="0" value="0" aria-label="Recorrer jugadas"><span id="moveCount"></span></div>
+<div class="timeline" id="timeline" hidden><button class="iconBtn tlFirst" id="bTlFirst" type="button" aria-label="Ir al inicio de la partida" title="Ir al inicio"><svg class="i" aria-hidden="true"><use href="#i-first"/></svg></button><label for="moveRange" id="movePosition">Posición inicial</label><input id="moveRange" type="range" min="0" max="0" value="0" aria-label="Recorrer jugadas"><span id="moveCount"></span></div>
 <p class="small engNm">Motor: <span id="engName">motor propio</span></p>
 </div>
 <div class="keyCard" id="keyCard"><div class="kHd"><h3>Momentos clave</h3><button class="btn sm" id="bNextKey" type="button" hidden>Siguiente momento clave<svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div><div id="keys"></div></div>
@@ -671,6 +671,7 @@
 <button type="button" id="gbOpts" aria-haspopup="dialog" aria-controls="mOpts"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>Opciones</span></button>
 <button type="button" id="gbHint"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg><span>Pista</span></button>
 <button type="button" id="gbFlip" hidden><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg><span>Girar</span></button>
+<button type="button" id="gbFirst" aria-label="Ir al inicio de la partida" hidden><svg class="i" aria-hidden="true"><use href="#i-first"/></svg><span>Inicio</span></button>
 <button type="button" id="gbNow" aria-label="Volver a la posición actual" hidden><svg class="i" aria-hidden="true"><use href="#i-last"/></svg><span>Volver</span></button>
 <button type="button" id="gbDetails" aria-haspopup="dialog" aria-controls="mGame" aria-label="Partida y análisis"><svg class="i" aria-hidden="true"><use href="#i-sheet"/></svg><span>Partida</span></button>
 <button type="button" id="gbPrev" aria-label="Jugada anterior"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg><span>Atrás</span></button>
