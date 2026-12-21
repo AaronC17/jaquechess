@@ -1011,7 +1011,7 @@ function renderAnalysis() {
   for (let i = 0; i <= n; i++) {
     const p = G.an[i];
     if (p?.failed) failed++;
-    else if (p) { done++; engines.add(p.sf ? 'Stockfish' : 'motor propio'); }
+    else if (p) { done++; engines.add(p.tb ? 'tablas de finales' : p.sf ? 'Stockfish' : 'motor propio'); }
   }
   const hide = liveHidden();
   $('gProg').innerHTML = hide ? 'Disponible al terminar la partida' : failed ? done + ' de ' + (n + 1) + ' posiciones evaluadas' : !n ? '' : done < n + 1 ? '<span class="spin" aria-hidden="true"></span> Analizando ' + done + ' de ' + (n + 1) + '…' : 'Análisis completo';

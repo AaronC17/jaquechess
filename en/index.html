@@ -6593,7 +6593,10 @@ function createEngine() {
     if (Math.abs(r.score) > MB) res.mate = Math.sign(r.score) * side * Math.ceil((MATE - Math.abs(r.score)) / 2);
     const bto = (r.move >> 7) & 127, bfl = r.move >> 17;
     if (bfl < 3 && (board[bto] || bfl === 2)) { res.cap = bfl === 2 ? 1 : Math.abs(board[bto]); res.capSq = sqName(bto); res.gain = bfl === 2 ? 100 : seeAt(bto); }
-    if (o.second && lm.length > 1) { const r2 = idSearch(time * 0.5, r.move); res.second = r2.score * side; }
+    if (o.second && lm.length > 1) {
+      const r2 = idSearch(time * 0.5, r.move);
+      res.second = r2.score * side; res.secondUci = uci(r2.move); res.secondDepth = r2.depth;
+    }
     if (o.threat && !chk && V !== 6) {
       makeNull();
       const r3 = idSearch(time * 0.6, 0);
@@ -6931,7 +6934,10 @@ function createEngine() {
     if (Math.abs(r.score) > MB) res.mate = Math.sign(r.score) * side * Math.ceil((MATE - Math.abs(r.score)) / 2);
     const bto = (r.move >> 7) & 127, bfl = r.move >> 17;
     if (bfl < 3 && (board[bto] || bfl === 2)) { res.cap = bfl === 2 ? 1 : Math.abs(board[bto]); res.capSq = sqName(bto); res.gain = bfl === 2 ? 100 : seeAt(bto); }
-    if (o.second && lm.length > 1) { const r2 = (yield* idSearch(time * 0.5, r.move)); res.second = r2.score * side; }
+    if (o.second && lm.length > 1) {
+      const r2 = (yield* idSearch(time * 0.5, r.move));
+      res.second = r2.score * side; res.secondUci = uci(r2.move); res.secondDepth = r2.depth;
+    }
     if (o.threat && !chk && V !== 6) {
       makeNull();
       const r3 = (yield* idSearch(time * 0.6, 0));
@@ -7055,8 +7061,8 @@ const normTc = id => (TC_ALIAS[id] || id) && TCS.some(t => t.id === (TC_ALIAS[id
 const tcCat = t => { const d = t.base + 40 * t.inc; return d < 180 ? 'bala' : d < 480 ? 'blitz' : d < 1500 ? 'rapida' : 'clasica'; };
 const CLS = {
   maestra: { label: 'Brilliant', col: 'light-dark(#74458d,#8752c2)', desc: 'A sacrifice that works or a hard-to-find defense that saves the position.' },
-  excelente: { label: 'Excellent', col: 'light-dark(#178a47,#22b35e)', desc: 'The engine\'s best move, an equivalent alternative or a mate.' },
-  muybueno: { label: 'Very good', col: 'light-dark(#0c8597,#13a3b9)', desc: 'Almost the best: you lose very little.' },
+  excelente: { label: 'Excellent', col: 'light-dark(#178a47,#22b35e)', desc: 'A standout move or checkmate. In endgames it must make a difference compared with the alternatives.' },
+  muybueno: { label: 'Very good', col: 'light-dark(#0c8597,#13a3b9)', desc: 'Holds the position or loses very little, even when several moves are equally good.' },
   bueno: { label: 'Good', col: 'light-dark(#45648e,#5677a4)', desc: 'Correct, but there was a stronger move.' },
   impreciso: { label: 'Inaccuracy', col: 'light-dark(#946c00,#d9a514)', desc: 'You give up part of your advantage or miss something better, but it isn\'t a mistake.' },
   malo: { label: 'Mistake', col: '#af3933', desc: 'Loses material, an advantage or the game, even if you were already far ahead or far behind. With two signs (??) it\'s a blunder.' },
@@ -7383,8 +7389,110 @@ const load = k => { try { const v = localStorage.getItem(k); return v ? JSON.par
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fig = s => String(s || '').replace(/[KQRBN]/g, c => FIG[c] + VS);
-const winPct = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+// Todas las evaluaciones llegan desde blancas. La nota se calcula desde el
+// bando que acaba de mover, tanto en la partida como en la revisión y el repaso.
+const MATEV = 100000, VALS = [0, 100, 300, 300, 500, 900, 20000];
+const winPct = cp => 100 / (1 + Math.exp(-0.00368208 * cp));
 const accOf = loss => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
+
+function materialAtStake(a, b, uci, meta) {
+  // Al coronar solo se arriesga el peón. Descontar también la captura
+  // realizada y el material que se perdía incluso con la mejor jugada.
+  const promo = uci.length > 4 ? VALS['nbrq'.indexOf(uci[4]) + 2] - 100 : 0;
+  const took = VALS[meta.ct || 0] + promo, dest = uci.slice(2, 4);
+  let hang = Math.max((b.lastSac || 0) - promo, b.cap && b.capSq !== dest ? b.gain - took : 0);
+  if (a.reply && b.best === a.reply && a.bl != null && b.bl != null) hang = Math.min(hang, a.bl - (took - b.bl));
+  const miss = a.cap && uci !== a.best && a.capSq !== dest ? a.gain - took : 0;
+  return { hang, miss, took };
+}
+
+// Una ventaja decisiva satura la curva de probabilidad. Conservar sensibilidad
+// al perder varios peones de evaluación, sin contar el ruido de +40 a +30.
+function positionalLoss(cp, next) {
+  const clamp = score => Math.max(-1600, Math.min(1600, score));
+  const margin = Math.max(25, Math.min(Math.abs(cp), Math.abs(next)) * .1);
+  return Math.min(7.5, Math.max(0, clamp(cp) - clamp(next) - margin) / 45);
+}
+
+function gradeMove(a, b, uci, mover, meta, recap, late = false) {
+  const cp = a.score * mover, next = b.score * mover, cpLoss = Math.max(0, cp - next);
+  const before = winPct(cp), after = winPct(next);
+  const forced = a.n === 1, mate = b.over === 'mate', draw = !!b.over && !mate;
+  const isBest = uci === a.best, hadMate = a.mate * mover > 0, keptMate = b.mate * mover > 0;
+  const matedAnyway = a.mate * mover < 0, allowsMate = b.mate * mover < 0;
+  const wloss = isBest || mate || forced ? 0 : Math.max(0, before - after);
+  // El atacante ya gastó una de sus jugadas; al defenderse todavía le
+  // quedan al rival las mismas. Mates y centipeones no son intercambiables.
+  const delay = hadMate && keptMate ? 1 + Math.abs(b.mate) - Math.abs(a.mate) : 0;
+  const sooner = matedAnyway && allowsMate ? Math.abs(a.mate) - Math.abs(b.mate) : 0;
+  let loss = wloss, why = '', mat = '';
+  if (!isBest && !mate && !forced) {
+    if (!a.mate && !b.mate) {
+      loss = Math.max(loss, after > 10 && after < 90 ? (winPct(cpLoss) - 50) * .5 : positionalLoss(cp, next));
+    }
+    if (delay > 0) {
+      const short = Math.abs(a.mate) <= 4;
+      loss = Math.abs(a.mate) === 1 ? 6.5 : Math.min(short ? 7 : 4.5, delay * (short ? 2 : 1));
+      why = 'slower';
+    }
+    if (sooner > 0) {
+      loss = Math.min(6, sooner * 1.5);
+      why = 'sooner';
+    }
+    // Entrar en una tabla de finales puede revelar un mate largo que la
+    // búsqueda anterior aún no veía en una posición ya perdida.
+    if (allowsMate && !matedAnyway && !(b.tb && before <= 2.5 && Math.abs(b.mate) > 3)) {
+      loss = Math.max(loss, before >= 25 ? 25 : before > 2.5 || Math.abs(b.mate) <= 3 ? 10 : 6);
+    }
+    if (hadMate && !keptMate) {
+      loss = Math.max(loss, after >= 97.5 || Math.abs(a.mate) > 4 ? 6 : 8.5);
+      why = 'missed';
+    }
+    if (!keptMate && !matedAnyway) {
+      const { hang, miss } = materialAtStake(a, b, uci, meta);
+      const cost = v => {
+        if (late && v === 100 && !a.mate && !b.mate && cpLoss >= 85) return 5.5;
+        if (v < 200 || (!hadMate && cpLoss < v / 2)) return 0;
+        return (winPct(Math.min(v, hadMate ? 900 : cpLoss, 900)) - 50) * .5;
+      };
+      const mh = cost(hang), mm = after >= 97.5 || before <= 2.5 ? Math.min(cost(miss), 7.5) : cost(miss);
+      if (Math.max(mh, mm) > loss) { loss = Math.max(mh, mm); mat = mh >= mm ? 'hang' : 'miss'; }
+    }
+  }
+
+  // La segunda línea solo acredita ESA jugada, no todas las jugadas que
+  // parecen iguales al volver a buscar desde la posición siguiente.
+  const comparable = a.second != null && (a.secondDepth == null || Math.abs(a.depth - a.secondDepth) <= 1);
+  const gap = comparable ? (a.score - a.second) * mover : null;
+  const second = comparable ? winPct(a.second * mover) : null;
+  const deciding = late || before >= 95 || before <= 5 || hadMate || matedAnyway || draw;
+  const tied = !deciding && a.secondUci === uci && comparable && gap >= 0 && gap <= 3 &&
+    !b.mate && Math.abs(cp - next) <= 5 && loss <= .4 && !!a.sf === !!b.sf &&
+    (a.secondDepth == null || a.depth === a.secondDepth);
+  // La primera opción de una lista de tablas o mates equivalentes no es
+  // especial. Reservar la estrella para una diferencia que importe.
+  const precise = comparable && (hadMate ? keptMate && delay <= 0 && gap >= 2 :
+    gap >= 25 && before - second >= 2 && second < 95);
+  const consistent = !matedAnyway && !allowsMate && (!hadMate || keptMate && delay <= 0) &&
+    (!draw || before <= 52) && before - after <= 2.5 && (!late || cpLoss <= 50 || keptMate);
+  const standout = isBest && consistent && (!deciding || precise);
+  let c = forced ? 'forzada' : mate || standout || tied ? 'excelente' :
+    loss <= 1.6 ? 'muybueno' : loss <= 5 ? 'bueno' : loss <= 8 ? 'impreciso' : 'malo';
+  if (c === 'excelente' && isBest && !mate && !recap && after >= 38 && a.n > 1 && !a.tb && !draw) {
+    const regained = meta.esc && meta.cap && b.bl != null && materialAtStake(a, b, uci, meta).took - b.bl > -200;
+    const sac = meta.pc >= 2 && meta.pc <= 5 && b.lastSac >= 200 && !regained && (before < 96 || (second != null && second < 85));
+    const only = second != null && second < 30 && before - second >= 22 && !meta.cap && !meta.chk && !meta.esc && after <= 93;
+    if (sac || only) { c = 'maestra'; why = sac ? 'sac' : 'only'; }
+  }
+  if (!forced && !mate && !why && c === 'muybueno') {
+    if (hadMate && keptMate && delay === 0) why = 'sameMate';
+    else if (matedAnyway && allowsMate && sooner === 0) why = 'defense';
+    else if (a.tb && b.tb && cp === 0 && next === 0) why = 'holds';
+    else if (isBest) why = 'preferred';
+  }
+  return { c, loss, wloss, before, after, isBest, why, mat, best: a.bestSan, bestUci: a.best, mover };
+}
+
 const nameSq = n => (8 - (n.charCodeAt(1) - 48)) * 16 + (n.charCodeAt(0) - 97);
 
 function normStats(o) {
@@ -7491,7 +7599,111 @@ const idle = () => G?.mode === 'idle';
 const unfinishedLocal = s => s?.kind === 'play' && s.mode === 'play' && !s.over;
 const parkedGame = () => unfinishedLocal(savedSession) ? savedSession : null;
 const live = () => G.view === G.ucis.length;
-function snap() { return { b: E.boardCopy(), chk: E.inCheck(), k: E.king(), t: E.turn(), pk: E.pocket(), ck: E.checks() }; }
+// Dos reyes y una torre, dama o peón. Casillas de 0 (a8) a 63 (h1), con el
+// bando fuerte jugando hacia arriba. También lo usa el generador de las tablas.
+function endingIndex(piece, strong, weak, man, defending) {
+  if (piece === 1) {
+    const flip = man & 4 ? 7 : 0;
+    const pawn = ((man >> 3) - 1) * 4 + ((man ^ flip) & 7);
+    return ((20 + pawn) * 4096 + (strong ^ flip) * 64 + (weak ^ flip)) * 2 + Number(defending);
+  }
+  // Las ocho simetrías del tablero dejan al rey defensor en diez casillas.
+  const flip = (weak & 4 ? 7 : 0) ^ (weak & 32 ? 56 : 0);
+  weak ^= flip; strong ^= flip; man ^= flip;
+  const x = weak & 7, y = weak >> 3, hi = Math.max(x, y);
+  if (y > x) {
+    strong = (strong & 7) * 8 + (strong >> 3);
+    man = (man & 7) * 8 + (man >> 3);
+  }
+  const king = hi * (hi + 1) / 2 + Math.min(x, y);
+  return (((piece - 4) * 10 + king) * 4096 + man * 64 + strong) * 2 + Number(defending);
+}
+
+// La fase depende del material, también al importar un FEN en la jugada 1.
+function endingPhase(board) {
+  let pieces = 0, phase = 0;
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 8) { sq += 7; continue; }
+    const p = Math.abs(board[sq]);
+    if (!p || p === 6) continue;
+    pieces++;
+    if (p > 1) phase += p === 5 ? 4 : p === 4 ? 2 : 1;
+  }
+  return { three: pieces === 1, late: phase <= 6 || pieces <= 8 };
+}
+
+// Se descomprime una sola vez, al llegar a un final de tres piezas, incluso sin red.
+let endingData;
+function loadEndings() {
+  if (!endingData) endingData = (async () => {
+    const bytes = Uint8Array.from(atob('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'), c => c.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    const table = new Uint8Array(await new Response(stream).arrayBuffer());
+    return table.length === 44 * 4096 ? table : null;
+  })().catch(() => null);
+  return endingData;
+}
+
+function threePieceEval(engine, table) {
+  if (!table || engine.status().over) return null;
+  const fen = engine.fen().split(' '), half = Number(fen[4]);
+  if (fen[2] !== '-') return null; // El enroque exige búsqueda normal.
+  const board = engine.boardCopy();
+  let man = -1;
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 8) { sq += 7; continue; }
+    if (!board[sq] || Math.abs(board[sq]) === 6) continue;
+    if (man !== -1) return null;
+    man = sq;
+  }
+  const piece = Math.abs(board[man]), strong = Math.sign(board[man]), turn = engine.turn();
+  // Con un peón y el contador muy avanzado importa el tiempo hasta el próximo avance.
+  if (![1, 4, 5].includes(piece) || (piece === 1 && half > 44)) return null;
+  const square = sq => ((sq >> 4) * 8 + (sq & 7)) ^ (strong < 0 ? 56 : 0);
+  const strongKing = square(board.indexOf(strong * 6));
+  function probe(king, weak, pc, pos) {
+    return table[endingIndex(pc, king, weak, pos, false) >> 1];
+  }
+  // Cada valor incluye la jugada que acabamos de hacer. La defensa elige
+  // tablas si puede (incluida la repetición), o el mate más lejano.
+  function distance(m) {
+    const end = engine.status();
+    if (end.over) return end.reason === 'mate' ? 1 : 0;
+    const to = square((m >> 7) & 127);
+    if (turn !== strong) return probe(strongKing, to, piece, square(man));
+    const movedKing = (m & 127) !== man;
+    const pc = (m >> 14) & 7 || piece, king = movedKing ? to : strongKing, pos = movedKing ? square(man) : to;
+    let longest = 0;
+    for (const reply of engine.legal()) {
+      const weak = square((reply >> 7) & 127);
+      if (weak === pos) return 0;
+      const value = probe(king, weak, pc, pos);
+      if (!value) return 0;
+      if (half >= 6) {
+        engine.make(reply);
+        try { if (engine.status().over) return 0; } finally { engine.unmake(); }
+      }
+      longest = Math.max(longest, value);
+    }
+    return longest + 1;
+  }
+  const lines = engine.legal().map(m => {
+    let plies;
+    engine.make(m);
+    try { plies = distance(m); } finally { engine.unmake(); }
+    if (piece !== 1 && half + plies > 100) plies = 0;
+    return { uci: engine.uci(m), score: plies ? strong * (MATEV - plies) : 0, mate: strong * Math.ceil(plies / 2) };
+  });
+  lines.sort((a, b) => (b.score - a.score) * turn);
+  const [best, second] = lines;
+  return { tb: true, sf: false, best: best.uci, score: best.score, mate: best.mate,
+    second: second?.score ?? null, secondUci: second?.uci || '' };
+}
+
+function snap() {
+  const b = E.boardCopy();
+  return { b, ...endingPhase(b), chk: E.inCheck(), k: E.king(), t: E.turn(), pk: E.pocket(), ck: E.checks() };
+}
 function findUci(u) { const lm = E.legal(); for (let i = 0; i < lm.length; i++) if (E.uci(lm[i]) === u) return lm[i]; return 0; }
 function moveMeta(engine, m) {
   const from = m & 127, to = (m >> 7) & 127;
@@ -7540,7 +7752,13 @@ function setup(g, ucis) {
 }
 function restore(o) {
   setup(newG(o), Array.isArray(o.ucis) ? o.ucis : []);
-  if (Array.isArray(o.an)) G.an = o.an.slice(0, G.ucis.length + 1).map(a => (a && typeof a === 'object' ? a : undefined));
+  if (Array.isArray(o.an)) G.an = o.an.slice(0, G.ucis.length + 1).map((a, i) => {
+    if (!a || typeof a !== 'object') return undefined;
+    // Recalcular los finales guardados sin tabla o sin la segunda línea identificada.
+    const sn = G.snaps[i];
+    if (sn.late && !a.tb && !a.over && fullAnalysis(G) && (sn.three || a.second != null && !a.secondUci)) return undefined;
+    return a;
+  });
   if (G.tc !== 'none' && o.clock && typeof o.clock.w === 'number') G.clock = { w: o.clock.w, b: o.clock.b, inc: o.clock.inc || 0, t0: performance.now() };
   else if (G.tc !== 'none' && G.mode === 'play') initClock();
   if (G.mode === 'play' && !G.over) { const st = E.status(); if (st.over) G.over = { reason: st.reason, winner: st.winner || 0 }; }
@@ -7669,71 +7887,7 @@ function classify(i) {
   const a = G.an[i], b = G.an[i + 1];
   if (!a || !b || a.failed || b.failed || i >= G.ucis.length) return null;
   const recap = G.meta[i - 1]?.cap && landingSquare(G.moves[i - 1]) === landingSquare(G.moves[i]);
-  return (G.cls[i] = gradeMove(a, b, G.ucis[i], G.snaps[i].t, G.meta[i], recap));
-}
-// Material que la jugada regala o deja de ganar frente a la mejor, según el intercambio estático (SEE):
-// hang, lo que puede ganar el rival: la pieza que llega a una casilla atacada (b.lastSac, neto de lo que
-// capturó) u otra que su mejor respuesta captura; miss, lo que ganaba tu mejor jugada si era una captura.
-// Al coronar, la pieza nueva solo arriesga el peón.
-function materialAtStake(a, b, uci, meta) {
-  const promo = uci.length > 4 ? VALS['nbrq'.indexOf(uci[4]) + 2] - 100 : 0, took = VALS[meta.ct || 0] + promo, dest = uci.slice(2, 4);
-  let hang = Math.max((b.lastSac || 0) - promo, b.cap && b.gain >= 200 && b.capSq !== dest ? b.gain - took : 0);
-  // Si el rival hace la misma captura que contra la mejor jugada (a.reply), se comparan los dos cambios
-  // completos (bl): lo que también se perdía con la mejor no es culpa de esta.
-  if (a.reply && b.best === a.reply && a.bl != null && b.bl != null) hang = Math.min(hang, a.bl - (took - b.bl));
-  const miss = a.cap && a.gain >= 200 && uci !== a.best && a.capSq !== dest ? a.gain - took : 0;
-  return { hang, miss, took };
-}
-// Tanto la exhibición como el entrenador puntúan desde el lado que acaba de mover.
-// La pérdida se mide en puntos de probabilidad de ganar (como lichess y chess.com): Muy buena ≤ 1,6 ·
-// Buena ≤ 5 · Imprecisión ≤ 8 · Error > 8 (grave desde 25). Esa probabilidad casi no se mueve cuando la
-// partida ya está decidida (de +12 a +3, o de −11 a −20, sigue cerca del 100 % o del 0 %), así que
-// regalar material se mide aparte, con su valor confirmado por la evaluación: una pieza nunca sale como Buena.
-function gradeMove(a, b, uci, mover, meta, recap) {
-  const before = winPct(a.score * mover), after = winPct(b.score * mover);
-  const mate = b.over === 'mate', isBest = uci === a.best;
-  const forced = a.n === 1;
-  const wloss = isBest || mate || forced ? 0 : Math.max(0, before - after);
-  // Evitar que las oscilaciones del motor al comparar dos mates o dos posiciones
-  // ya decididas se conviertan en errores de cien o más centipeones.
-  const cpLoss = Math.max(0, (a.score - b.score) * mover);
-  const hadMate = a.mate * mover > 0, keptMate = b.mate * mover > 0, allowsMate = b.mate * mover < 0, matedAnyway = a.mate * mover < 0;
-  let loss = wloss, why = '', mat = '';
-  if (!isBest && !mate && !forced) {
-    if (!a.mate && !b.mate && after > 10 && after < 90) loss = Math.max(loss, (winPct(cpLoss) - 50) * .5);
-    // Permitir mate: error grave si no ibas perdiendo (25 % o más) y error si ya ibas perdiendo; solo es una
-    // imprecisión si perdías de mucho (−10 o menos) y el mate es largo (más de 3 jugadas): con más tiempo
-    // el motor suele verlo ya antes de la jugada.
-    if (allowsMate && !matedAnyway) loss = Math.max(loss, before >= 25 ? 25 : before > 2.5 || Math.abs(b.mate) <= 3 ? 10 : 6);
-    // Dejar pasar un mate: error si era corto (mate en 4 o menos) y tras la jugada ya no ganas por +10 o
-    // más; si no, imprecisión.
-    if (hadMate && !keptMate) { loss = Math.max(loss, after >= 97.5 || a.mate * mover > 4 ? 6 : 8.5); why = 'missed'; }
-    // Material regalado o no tomado (desde dos peones), si la evaluación confirma al menos la mitad. No
-    // cuenta si conservas tu mate o si el rival ya tenía mate antes de tu jugada.
-    if (!keptMate && !matedAnyway) {
-      const { hang, miss } = materialAtStake(a, b, uci, meta);
-      const cost = v => v < 200 || !(hadMate || (!a.mate && cpLoss >= v / 2)) ? 0 : (winPct(Math.min(v, hadMate ? 900 : cpLoss, 900)) - 50) * .5;
-      // Lo que regalas cuenta entero. Lo que no tomas, como mucho una imprecisión si la partida ya estaba
-      // decidida (sigues ganando por +10 o más, o perdías por −10 o más incluso tomándolo).
-      const mh = cost(hang), mm = after >= 97.5 || before <= 2.5 ? Math.min(cost(miss), 7.5) : cost(miss);
-      if (Math.max(mh, mm) > loss) { loss = Math.max(mh, mm); mat = mh >= mm ? 'hang' : 'miss'; }
-    }
-  }
-  // Contrastar con la segunda línea: un cambio de evaluación tras buscar un
-  // turno más no significa que dos movimientos fueran equivalentes.
-  const tied = a.second != null && Math.abs(a.score - a.second) <= 8 && cpLoss <= 8 && loss <= .4;
-  let c = forced ? 'forzada' : (isBest || mate || tied) ? 'excelente' :
-    loss <= 1.6 ? 'muybueno' : loss <= 5 ? 'bueno' : loss <= 8 ? 'impreciso' : 'malo';
-  // Una recaptura, un cambio equivalente o un mate inmediato no son sacrificios. Tampoco la pieza atacada que
-  // captura antes de caer y recupera lo dado al momento (lo capturado menos b.bl, tras la respuesta y la tuya).
-  if (c === 'excelente' && isBest && !mate && !recap && after >= 38 && a.n > 1) {
-    const second = a.second == null ? null : winPct(a.second * mover);
-    const regained = meta.esc && meta.cap && b.bl != null && materialAtStake(a, b, uci, meta).took - b.bl > -200;
-    const sac = meta.pc >= 2 && meta.pc <= 5 && b.lastSac >= 200 && !regained && (before < 96 || (second != null && second < 85));
-    const only = second != null && second < 30 && before - second >= 22 && !meta.cap && !meta.chk && !meta.esc && after <= 93;
-    if (sac || only) { c = 'maestra'; why = sac ? 'sac' : 'only'; }
-  }
-  return { c, loss, wloss, before, after, isBest, why, mat, best: a.bestSan, bestUci: a.best, mover };
+  return (G.cls[i] = gradeMove(a, b, G.ucis[i], G.snaps[i].t, G.meta[i], recap, G.snaps[i].late));
 }
 const liveHidden = () => G.mode === 'play' && !G.over && (!S.live || !!G.comp || G.kind === 'online');
 const shownCls = i => (liveHidden() ? null : classify(i));
@@ -7760,11 +7914,41 @@ function statsFor(color) {
 }
 function allAnalyzed() { for (let i = 0; i <= G.ucis.length; i++) if (!G.an[i] || G.an[i].failed) return false; return true; }
 
+// Comentarios comunes a la franja y al detalle, desde ambos lados del tablero.
+function endingComment(i, r, brief) {
+  const a = G.an[i], b = G.an[i + 1];
+  if (b.over && b.over !== 'mate') {
+    const result = 'Draw ' + reasonText({ reason: b.over }) + '.';
+    if (!brief && !r.isBest && r.loss > 5 && r.best) return result + ' A better move was ' + fig(r.best) + '.';
+    return result;
+  }
+  if (a.tb && b.tb) {
+    if (a.mate && !b.mate && r.loss >= 25) return 'The endgame was winning. Now it’s a draw. Better was ' + fig(r.best) + '.';
+    if (!a.mate && b.mate && r.loss >= 25) return 'With ' + fig(r.best) + ' the draw could have been saved. Now it’s mate in ' + Math.abs(b.mate) + '.';
+    if (r.c === 'excelente') {
+      if (!a.mate) return 'It was the only move that held the draw.';
+      if (!a.second) return 'It was the only winning move.';
+      return 'It was the only move that forced mate in ' + Math.abs(a.mate) + '.';
+    }
+  }
+  if (r.why === 'slower') {
+    const faster = 'Mate in ' + Math.abs(a.mate) + ' with ' + fig(r.best) + '.';
+    return brief ? faster : faster + ' The move played stretches it to mate in ' + (Math.abs(b.mate) + 1) + '.';
+  }
+  if (r.why === 'sooner') return 'With ' + fig(r.best) + ' the defense would have lasted longer. Now it\'s mate in ' + Math.abs(b.mate) + '.';
+  if (r.why === 'sameMate') return 'Keeps the shortest path to checkmate.';
+  if (r.why === 'holds') return 'Holds the draw.';
+  if (r.why === 'defense') return 'The best defense found, but mate is inevitable.';
+  if (r.why === 'preferred') return 'The top choice in the analysis.';
+  return '';
+}
 function coachText(i, r, rIdx) {
   const mine = r.mover === G.me, L = lb(), b = G.an[i + 1], bw = r.bestUci ? moveWords(r.bestUci, G.snaps[i].b, r.mover) : '';
   const best = r.best ? fig(r.best) + (S.learn && bw ? ' (' + bw + ')' : '') : '';
   if (r.c === 'forzada') return 'It was the only legal move' + (G.meta[i].chk ? ' to get out of check' : '') + '. It doesn\'t affect accuracy.';
   if (b.over === 'mate') return mine ? 'You deliver mate with ' + fig(G.sans[i]) + '. The opponent\'s king has no escape.' : cap1(L.opp) + ' found mate with ' + fig(G.sans[i]) + '. Your king had no escape.';
+  const ending = endingComment(i, r, false);
+  if (ending) return ending;
   if (r.why === 'missed' && r.c !== 'malo') return (mine ? 'You had' : cap1(L.opp) + ' had') + ' a forced mate that started with ' + best + '.';
   if (mine) {
     if (r.c === 'maestra') return r.why === 'sac' ? 'You give up material for a stronger position. The engine confirms it was the best move.' : 'It was the only move that saved your position, and you found it.';
@@ -8085,6 +8269,9 @@ function renderCoachNote() {
 // El detalle conserva el comentario, la respuesta y las alternativas del motor.
 function briefComment(i, r) {
   if (r.c === 'forzada') return 'It was the only legal move.';
+  if (G.an[i + 1].over === 'mate') return 'Checkmate';
+  const ending = endingComment(i, r, true);
+  if (ending) return ending;
   if (r.why === 'sac') return 'The sacrifice improves the position.';
   if (r.why === 'only') return 'It was the only defense that worked.';
   if (r.why === 'missed') return 'There was mate starting with ' + fig(r.best) + '.';
@@ -8171,7 +8358,7 @@ function renderCoach() {
       const b0 = mine ? r.before : 100 - r.before, b1 = mine ? r.after : 100 - r.after;
       delta = Math.round(b0) + '% → ' + Math.round(b1) + '%';
       text = coachText(i, r, rIdx);
-      show.best = !r.isBest && !!r.bestUci && r.c !== 'excelente';
+      show.best = !r.isBest && !!r.bestUci && r.c !== 'excelente' && !['sameMate', 'holds', 'defense'].includes(r.why);
       show.undo = G.mode === 'play' && !G.over && !THINKING && mine && r.c === 'malo' && i >= G.ucis.length - 2 && live();
     } else if (liveHidden()) { title = 'Move recorded'; text = G.comp ? 'Grades and analysis will be available when the game ends.' : 'You chose to see the grades at the end. You\'ll see them when the game is over.'; }
     else if (G.an[i]?.failed || G.an[i + 1]?.failed) { title = 'No evaluation'; text = 'The engine couldn\'t evaluate this move. You can retry from the Analysis tab.'; }
@@ -8664,7 +8851,7 @@ function pump() {
   pump.going.add(need);
   const game = G, position = G.snaps[need], pre = G.ucis.slice(0, need);
   const cached = game.variant === 'standard' && game.fen0 === START ? openingEval(pre.join(' ')) : null;
-  if (!cached && game.mode !== 'puzzle') sfInit();
+  if (!cached && !position.three && game.mode !== 'puzzle') sfInit();
   const time = NOWORKER ? 200 : playing && !liveHidden() ? (SF.ok ? 390 : 255) : playing || G.mode === 'puzzle' ? 700 : 450;
   const done = res => {
     pump.going.delete(need);
@@ -8672,7 +8859,7 @@ function pump() {
     analysisTimer = setTimeout(pump, 0);
   };
   const local = () => ana.call({ type: 'analyze', variant: game.variant, fen0: game.fen0, ucis: pre, time, second: true });
-  (cached || SF.ok ? sfAnalyze(need, time, cached).catch(local) : local()).then(done, () => done({ failed: true, score: 0, best: '', bestSan: '' }));
+  analyzePosition(need, time, local, cached, SF.ok).then(done, () => done({ failed: true, score: 0, best: '', bestSan: '' }));
   // Si queda otro Stockfish libre, la siguiente posición empieza ya.
   if (cached || pump.going.size > 1 || SF.ok) analysisTimer = setTimeout(pump, 0);
 }
@@ -9621,7 +9808,6 @@ function saveProfile() {
 const FEM = t => t === 4 || t === 5;
 const loT = t => 'it';
 const oaT = t => '';
-const MATEV = 100000, VALS = [0, 100, 300, 300, 500, 900, 20000];
 function atPos(k, fn) {
   const n = G.ucis.length;
   for (let j = n; j > k; j--) E.unmake();
@@ -9658,7 +9844,7 @@ function moveFacts(i) {
     });
     if (take) f.hang = { t: pt, sq: E.sqName(to), kind: 'moved', defended: take.def, by: take.san, byUci: take.uci };
   }
-  if (G.ucis[i] !== a.best && a.cap && a.gain >= 200 && a.capSq) f.missCap = { t: a.cap, sq: a.capSq, san: a.bestSan };
+  if (G.ucis[i] !== a.best && a.cap && (a.gain >= 200 || G.cls[i]?.mat === 'miss') && a.capSq) f.missCap = { t: a.cap, sq: a.capSq, san: a.bestSan };
   f.replyChk = b.best ? atPos(i + 1, () => { const r = findUci(b.best); if (!r) return false; E.make(r); const c = E.inCheck(); E.unmake(); return c; }) : false;
   return (G.facts[i] = f);
 }
@@ -9764,9 +9950,9 @@ function lessonsList() {
     if (r.c !== 'malo' && r.c !== 'impreciso' && r.c !== 'bueno') continue;
     const f = moveFacts(i);
     if (!f) continue;
-    if (f.allowsMate) A.mate.push(i);
+    if (f.allowsMate && !(G.an[i].mate * me < 0)) A.mate.push(i);
     // Un mate largo (más de 4 jugadas) que se pasa no es una lección de «busca el mate».
-    else if (f.hadMate && !f.keptMate && f.hadMate <= 4) A.missMate.push(i);
+    else if (f.hadMate && (!f.keptMate || r.why === 'slower') && f.hadMate <= 4) A.missMate.push(i);
     else if (f.hang && r.c === 'malo') A.hang.push(i);
     else if (f.missCap && (r.loss >= 8 || r.mat === 'miss')) A.missCap.push(i);
     else if (r.c === 'malo' && (f.replyChk || (G.an[i + 1] && G.an[i + 1].cap))) A.forcing.push(i);
@@ -9851,10 +10037,10 @@ function practiceCheck() {
   if (u === P.best) { practiceGood(true); return; }
   PZBUSY = true; note('Checking your move…'); renderCards();
   const local = () => ana.call({ type: 'analyze', variant: G.variant, fen0: G.fen0, ucis: G.ucis.slice(), time: 650 });
-  (a?.sf && SF.ok ? sfAnalyze(k, 650).catch(local) : local()).then(res => {
+  analyzePosition(k, 650, local, null, a?.sf && SF.ok).then(res => {
     if (G !== game || G.ucis.length !== k) return;
     PZBUSY = false;
-    const r = a && !a.failed ? gradeMove(a, res, u, G.me, G.meta[k - 1], false) : null;
+    const r = a && !a.failed ? gradeMove(a, res, u, G.me, G.meta[k - 1], false, G.snaps[k - 1].late) : null;
     const ok = r ? r.c === 'maestra' || r.c === 'excelente' || r.c === 'muybueno' || r.c === 'bueno' : winPct(P.score * G.me) - winPct(res.score * G.me) <= 4;
     if (ok) practiceGood(false); else practiceBad(k);
   }, () => { if (G === game) { PZBUSY = false; practiceBad(k); } });
@@ -9981,7 +10167,7 @@ function sfPump() {
   if (SF.extra.length) SF.idleTimer = setTimeout(sfShrink, 30000);
 }
 function sfStart(slot, job) {
-  slot.cur = job; slot.pv = [];
+  slot.cur = job; slot.pv = []; slot.pair = null;
   const time = Math.max(80, Math.round(job.q.time)), fail = () => (slot === SF ? sfFail() : sfDrop(slot));
   sfWatch(job, 'timer', time + 5000, fail);
   try {
@@ -9990,8 +10176,8 @@ function sfStart(slot, job) {
       slot.w.postMessage('setoption name UCI_Chess960 value ' + chess960);
       slot.chess960 = chess960;
     }
-    slot.w.postMessage('position fen ' + job.q.fen);
-    slot.w.postMessage('go depth ' + SF_DEPTH + ' movetime ' + time);
+    slot.w.postMessage('position fen ' + job.q.fen + (job.q.moves ? ' moves ' + job.q.moves : ''));
+    slot.w.postMessage('go depth ' + (job.q.late ? 24 : SF_DEPTH) + ' movetime ' + time);
   } catch (e) { fail(); }
 }
 // Al revisar una partida se suman ayudantes (el mismo Stockfish en otro hilo) hasta SF_MAX.
@@ -10033,14 +10219,33 @@ function sfLine(slot, line) {
     if (/ (upperbound|lowerbound)/.test(line)) return;
     const mp = line.match(/ multipv (\d+)/), sc = line.match(/ score (cp|mate) (-?\d+)/), pv = line.match(/ pv (.+)$/);
     if (!sc) return;
-    slot.pv[mp ? +mp[1] : 1] = { t: sc[1], v: +sc[2], first: pv ? pv[1].split(' ')[0] : '', line: pv ? pv[1].split(' ', 6) : [] };
+    const moves = pv ? pv[1].trim().split(/\s+/, 6) : [];
+    const index = mp ? +mp[1] : 1;
+    slot.pv[index] = { t: sc[1], v: +sc[2], depth: Number(line.match(/ depth (\d+)/)?.[1] || 0), first: moves[0], line: moves };
+    const first = slot.pv[1], second = slot.pv[2];
+    if (index === 2 && first && first.depth === second.depth && first.first !== second.first) slot.pair = [first, second];
   } else if (line.startsWith('bestmove')) {
     slot.cur = null;
     clearTimeout(c.timer);
     const bm = line.split(/\s+/)[1] || '';
-    c.res({ best: bm === '(none)' ? '' : bm, l1: slot.pv[1] || null, l2: slot.pv[2] || null });
+    // Si se agotó el tiempo en mitad de una iteración, no mezclar dos
+    // profundidades ni atribuir a bestmove la evaluación de otra jugada.
+    let l1 = slot.pv[1], l2 = null;
+    const prev = slot.pair?.[0];
+    if (prev && prev.first === bm && l1.depth - prev.depth <= 1 &&
+        (l1.first !== bm || (l1.t === prev.t && Math.abs(l1.v - prev.v) <= (l1.t === 'mate' ? 0 : 10)))) [l1, l2] = slot.pair;
+    c.res({ best: bm === '(none)' ? '' : bm, l1: l1?.first === bm ? l1 : null, l2 });
     sfPump();
   }
+}
+async function analyzePosition(k, time, local, cached, useStockfish) {
+  const game = G, position = game.snaps[k];
+  if (position.three && fullAnalysis(game)) {
+    const table = await loadEndings();
+    if (G !== game || game.snaps[k] !== position) throw new Error('stale');
+    cached = atPos(k, () => threePieceEval(E, table));
+  }
+  return cached || useStockfish ? sfAnalyze(k, time, cached).catch(local) : local();
 }
 function sfAnalyze(k, time, cached) {
   const game = G, position = game.snaps[k];
@@ -10060,10 +10265,17 @@ function sfAnalyze(k, time, cached) {
   const fen = base.fen;
   delete base.fen;
   if (base.over) return Promise.resolve(base);
-  const result = cached ? Promise.resolve(cached) : sfRun({ fen, time, chess960: game.variant === 'chess960' }).then(o => {
+  // Un FEN aislado no informa de las repeticiones. Reproducir solo el tramo
+  // reversible, también al revisar una partida desde una posición importada.
+  const back = cached ? 0 : Math.min(k, Number(fen.split(' ')[4]));
+  const result = cached ? Promise.resolve(cached) : sfRun({
+    fen: back ? atPos(k - back, () => E.fen()) : fen, moves: back ? game.ucis.slice(k - back, k).join(' ') : '',
+    time, late: position.late, chess960: game.variant === 'chess960'
+  }).then(o => {
     const t = base.turn, conv = l => (l.t === 'mate' ? (l.v > 0 ? MATEV - (2 * l.v - 1) : -MATEV + 2 * -l.v) : l.v) * t;
     if (!o.best || !o.l1) throw new Error('sf empty');
-    return { best: o.best, score: conv(o.l1), mate: o.l1.t === 'mate' ? o.l1.v * t : 0, second: o.l2 ? conv(o.l2) : null, line: o.l1.line };
+    return { best: o.best, score: conv(o.l1), mate: o.l1.t === 'mate' ? o.l1.v * t : 0, depth: o.l1.depth,
+      second: o.l2 ? conv(o.l2) : null, secondUci: o.l2?.first || '', line: o.l1.line };
   });
   return result.then(o => {
     Object.assign(base, o);
@@ -11431,7 +11643,7 @@ function renderAnalysis() {
   for (let i = 0; i <= n; i++) {
     const p = G.an[i];
     if (p?.failed) failed++;
-    else if (p) { done++; engines.add(p.sf ? 'Stockfish' : 'built-in engine'); }
+    else if (p) { done++; engines.add(p.tb ? 'endgame tables' : p.sf ? 'Stockfish' : 'built-in engine'); }
   }
   const hide = liveHidden();
   $('gProg').innerHTML = hide ? 'Available when the game ends' : failed ? done + ' of ' + (n + 1) + ' positions evaluated' : !n ? '' : done < n + 1 ? '<span class="spin" aria-hidden="true"></span> Analyzing ' + done + ' of ' + (n + 1) + '…' : 'Analysis complete';
@@ -13326,7 +13538,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('5646019abeea')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('ca394ea900ab')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }

@@ -27,6 +27,8 @@ for nombre in ('peon1', 'peon2', 'peon3', 'pieza1', 'pieza2', 'pieza3', 'roce1',
         sonidos[nombre] = base64.b64encode(wav.readframes(wav.getnframes())).decode()
 SONIDOS = json.dumps(sonidos)[1:-1]
 APERTURAS = leer('aperturas.json').strip()[1:-1]
+with open(os.path.join(AQUI, 'finales.dtm'), 'rb') as f:
+    FINALES = leer('finales.js').replace('/*FINALES_DTM*/', base64.b64encode(f.read()).decode())
 # Fuentes y muestras de madera dentro del HTML, también sin internet.
 def recurso(m):
     nombre = m.group(1)
@@ -110,6 +112,7 @@ def montar(idioma):
     cuenta = json.loads(leer('firebase-web.json')) if os.path.isfile(os.path.join(AQUI, 'firebase-web.json')) else None
     app = app.replace('/*FIREBASE_WEB*/ null', json.dumps(cuenta).replace('<', '\\u003c'))
     app = app.replace('/*SONIDOS*/', SONIDOS).replace('/*APERTURAS*/', APERTURAS)
+    app = app.replace('/*FINALES*/', FINALES).replace('/*NOTAS*/', leer('notas.js'))
     app = app.replace('/*APERTURAS_OTRO_IDIOMA*/', json.dumps(otro_idioma(idioma), ensure_ascii=False)[1:-1])
     page = leer('page.html')
     if idioma == 'es':

@@ -872,7 +872,10 @@ function createEngine() {
     if (Math.abs(r.score) > MB) res.mate = Math.sign(r.score) * side * Math.ceil((MATE - Math.abs(r.score)) / 2);
     const bto = (r.move >> 7) & 127, bfl = r.move >> 17;
     if (bfl < 3 && (board[bto] || bfl === 2)) { res.cap = bfl === 2 ? 1 : Math.abs(board[bto]); res.capSq = sqName(bto); res.gain = bfl === 2 ? 100 : seeAt(bto); }
-    if (o.second && lm.length > 1) { const r2 = idSearch(time * 0.5, r.move); res.second = r2.score * side; }
+    if (o.second && lm.length > 1) {
+      const r2 = idSearch(time * 0.5, r.move);
+      res.second = r2.score * side; res.secondUci = uci(r2.move); res.secondDepth = r2.depth;
+    }
     if (o.threat && !chk && V !== 6) {
       makeNull();
       const r3 = idSearch(time * 0.6, 0);
