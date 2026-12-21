@@ -10,7 +10,24 @@ const EQ_RITMOS = ['1+0', '2+1', '3+0', '3+2', '5+0', '5+3', '10+0', '10+5', '15
 const EQ_DURACIONES = [20, 30, 45, 60, 90, 120];
 const EQ_ERR = {
   perfil: 'Crea tu perfil para usar los equipos.',
-  nombre: 'El nombre debe tener al menos 3 letras.',
+  nombre: 'El nombre debe tener al menos 3 letras o números.',
+  texto_enlace: 'Quita el enlace o el correo: los nombres y lemas no pueden llevar direcciones.',
+  texto_feo: 'Ese texto tiene una palabra que no se permite. Prueba con otro.',
+  texto_raro: 'Evita repetir tantas veces la misma letra o signo.',
+  repetido: 'Ya hay un equipo con ese nombre. Prueba con otro o agrega tu ciudad o colegio.',
+  lim_equipos_dia: 'Puedes crear hasta 3 equipos al día. Vuelve a intentarlo mañana.',
+  lim_equipos_mes: 'Puedes crear hasta 10 equipos al mes. Si tienes alguno sin usar, ciérralo y únete a los que ya existen.',
+  lim_nombre: 'El nombre del equipo se puede cambiar hasta 3 veces por semana. Vuelve a intentarlo en unos días.',
+  lim_editar: 'Ya hiciste muchos cambios hoy en este equipo. Vuelve a intentarlo mañana.',
+  lim_enlace: 'Ya creaste 10 enlaces nuevos hoy. El último sigue funcionando.',
+  lim_unirse: 'Te uniste a muchos equipos hoy. Vuelve a intentarlo mañana.',
+  lim_admin: 'Hiciste muchos cambios de jugadores seguidos. Espera un rato y vuelve a intentarlo.',
+  quitado: 'Un capitán te quitó de este equipo hace poco. Podrás volver a unirte en unos días.',
+  lleno_equipo: 'Este equipo ya tiene 200 jugadores, que es el máximo.',
+  lim_torneos_activos: 'Ya organizas 5 torneos que no han terminado. Espera a que termine alguno para crear otro.',
+  lim_torneos_equipo: 'Tu equipo ya organiza 3 torneos que no han terminado. Espera a que termine alguno.',
+  lim_torneos_dia: 'Puedes crear hasta 5 torneos al día. Vuelve a intentarlo mañana.',
+  lim_inscripciones: 'Tu equipo ya está en 5 torneos que no han terminado, que es el máximo a la vez.',
   demasiados: 'Ya estás en 10 equipos. Sal de alguno para unirte a otro.',
   limite: 'Llegaste al límite por ahora. Vuelve a intentarlo más tarde.',
   permiso: 'Solo un capitán del equipo puede hacer eso.',
@@ -94,10 +111,20 @@ function eqNeedProfile(next) {
   if (!PROF) { openProf(() => eqHello().then(ok => ok ? next() : toast('No se pudo conectar. Revisa tu conexión y vuelve a intentarlo.'))); return; }
   eqHello().then(ok => ok ? next() : toast('No se pudo conectar. Revisa tu conexión y vuelve a intentarlo.'));
 }
-function eqFail(r) {
-  if (!r) toast('No se pudo conectar. Revisa tu conexión y vuelve a intentarlo.');
-  else if (r.error) toast(EQ_ERR[r.error] || 'No se pudo completar. Vuelve a intentarlo.');
-  return !r || !!r.error;
+// Revisión rápida de textos antes de enviarlos (la que cuenta es la del servidor).
+function eqTextoMal(t) {
+  t = String(t || '');
+  if (!t.trim()) return '';
+  if (/(https?:|www\.|:\/\/|\.(com|net|org|io|gg|ly|me|xyz|ru|tk|co|cr|es|mx)(\b|\/)|[a-z0-9._-]+@[a-z0-9-]+\.)/i.test(t)) return 'texto_enlace';
+  if (/(.)\1{5,}/u.test(t)) return 'texto_raro';
+  return '';
+}
+// Si hay un aviso en el formulario (el), el error se muestra ahí; si no, como mensaje flotante.
+function eqFail(r, el) {
+  const msg = !r ? 'No se pudo conectar. Revisa tu conexión y vuelve a intentarlo.' : r.error ? (EQ_ERR[r.error] || 'No se pudo completar. Vuelve a intentarlo.') : '';
+  if (msg && el) { el.textContent = msg; el.hidden = false; el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  else if (msg) toast(msg);
+  return !!msg;
 }
 async function eqLoad() {
   const req = ++EQ.req, p = EQ.page;
@@ -178,8 +205,10 @@ function eqHubHTML() {
       '<ul class="eqPerks"><li>' + ic('link') + 'Invita con un enlace por WhatsApp</li><li>' + ic('trophy') + 'Clasificación de equipos</li><li>' + ic('swords') + 'Torneos entre equipos</li></ul></div>' +
       '<div class="eqIntroAct"><button type="button" class="btn pri big" data-eqa="crear">' + ic('plus') + 'Crear equipo</button><button type="button" class="btn big eqGlass" data-eqa="pegar">' + ic('link') + 'Tengo un enlace</button></div></section>';
   } else {
-    h += '<div class="rkHeading"><h2>Mis equipos</h2><div class="eqHeadBtns"><button type="button" class="lnk" data-eqa="pegar">' + ic('link') + 'Unirme con un enlace</button><button type="button" class="btn sm" data-eqa="crear">' + ic('plus') + 'Crear equipo</button></div></div>' +
-      '<div class="eqGrid">' + mine.map(eqCardHTML).join('') + '</div>';
+    h += '<div class="rkHeading eqH"><h2>Mis equipos <span class="eqCount">' + mine.length + '</span></h2></div>' +
+      '<div class="eqGrid">' + mine.map(eqCardHTML).join('') +
+      '<div class="eqAdd"><span class="eqAddIc">' + ic('plus') + '</span><b>Otro equipo</b><span>Crea uno nuevo o únete con el enlace que te enviaron.</span>' +
+      '<div class="eqAddBtns"><button type="button" class="btn sm pri" data-eqa="crear">' + ic('plus') + 'Crear equipo</button><button type="button" class="btn sm" data-eqa="pegar">' + ic('link') + 'Tengo un enlace</button></div></div></div>';
   }
   // Torneos: los de mis equipos y luego los públicos, sin repetir.
   const seen = new Set(), tors = [];
@@ -187,20 +216,21 @@ function eqHubHTML() {
   // En curso primero, luego los próximos (el más cercano antes) y al final los terminados (el más reciente antes).
   const rank = t => ({ en_curso: 0, cerrando: 1, proximo: 2 })[t.estado] ?? 3;
   tors.sort((a, b) => rank(a) - rank(b) || (rank(a) < 3 ? Date.parse(a.inicio) - Date.parse(b.inicio) : Date.parse(b.fin) - Date.parse(a.fin)));
-  h += '<div class="rkHeading"><h2>Torneos</h2>' + (mine?.some(e => e.rol === 'capitan') ? '<button type="button" class="btn sm" data-eqa="nuevoTorneo">' + ic('trophy') + 'Crear torneo</button>' : '') + '</div>';
+  h += '<div class="rkHeading eqH"><h2>Torneos</h2>' + (mine?.some(e => e.rol === 'capitan') ? '<button type="button" class="btn sm" data-eqa="nuevoTorneo">' + ic('trophy') + 'Crear torneo</button>' : '') + '</div>';
   h += tors.length ? '<div class="eqTorList">' + tors.map(eqTorCardHTML).join('') + '</div>' :
     '<p class="empty eqNote">' + (mine?.some(e => e.rol === 'capitan') ? 'Aún no hay torneos. Crea uno y comparte el enlace con los capitanes de otros equipos.' : 'Aún no hay torneos abiertos. Los capitanes pueden crear uno desde la ficha de su equipo.') + '</p>';
   // Clasificación de equipos (los 5 primeros).
-  h += '<div class="rkHeading"><h2>Mejores equipos</h2><a class="lnk" href="/clasificacion/" data-eqrank="">Ver clasificación' + ic('next') + '</a></div>';
+  h += '<div class="rkHeading eqH"><h2>Mejores equipos</h2><a class="lnk" href="/clasificacion/" data-eqrank="">Ver clasificación' + ic('next') + '</a></div>';
   h += !top ? '<p class="empty eqNote">Cargando…</p>' : !top.length ? '<p class="empty eqNote">Todavía no hay equipos con partidas con Elo. Cuando sus jugadores jueguen en línea con Elo, aparecerán aquí.</p>' :
     eqRankTable(top.slice(0, 5), EQ.key);
   return h;
 }
 function eqCardHTML(e) {
-  return '<a class="eqCard" href="' + esc(eqUrl({ equipo: e.id })) + '" data-eqnav="equipo:' + e.id + '">' + eqShield(e) +
-    '<span class="eqCardTx"><b>' + esc(e.nombre) + '</b><span>' + esc(eqWhere(e)) + '</span>' +
-    '<span class="eqCardMeta">' + eqPlural(e.total, 'jugador', 'jugadores') + (e.elo ? ' · Elo ' + e.elo : '') + (e.trofeos ? ' · ' + ic('trophy') + e.trofeos : '') + '</span></span>' +
-    (e.rol === 'capitan' ? '<em class="ia">Capitán</em>' : '') + ic('next') + '</a>';
+  const stats = [[e.total, e.total === 1 ? 'jugador' : 'jugadores'], [e.elo || '–', 'Elo'], [e.trofeos, e.trofeos === 1 ? 'trofeo' : 'trofeos']];
+  return '<a class="eqCard" style="--eq:' + eqColor(e.color) + '" href="' + esc(eqUrl({ equipo: e.id })) + '" data-eqnav="equipo:' + e.id + '">' +
+    '<span class="eqCardTop">' + eqShield(e) + '<span class="eqCardTx"><b>' + esc(e.nombre) + '</b><span>' + esc(eqWhere(e)) + '</span></span>' +
+    (e.rol === 'capitan' ? '<em class="ia cap">Capitán</em>' : '') + '</span>' +
+    '<span class="eqCardStats">' + stats.map(([v, k]) => '<span><b>' + esc(String(v)) + '</b>' + esc(k) + '</span>').join('') + ic('next') + '</span></a>';
 }
 function eqWhen(t, short) {
   const now = eqNow(), a = Date.parse(t.inicio), b = Date.parse(t.fin);
@@ -223,13 +253,19 @@ function eqRel(ms) {
   if (days === 1) return 'mañana a las ' + hour;
   return 'el ' + d.toLocaleDateString(document.documentElement.lang, { weekday: 'long', day: 'numeric', month: 'short' }) + ' a las ' + hour;
 }
+// Tarjeta de torneo: a la izquierda, cuándo (en vivo con su reloj, la fecha si es próximo o el campeón).
 function eqTorCardHTML(t) {
-  const w = eqWhen(t);
+  const w = eqWhen(t), d = new Date(Date.parse(t.inicio)), lang = document.documentElement.lang;
+  let side;
+  if (w.k === 'live') side = '<span class="eqTorWhen live"><i aria-hidden="true"></i><b>En vivo</b><span data-eqcount="' + esc(t.fin) + '">' + eqClock(Date.parse(t.fin) - eqNow()) + '</span></span>';
+  else if (w.k === 'soon') side = '<span class="eqTorWhen soon"><b>' + d.getDate() + '</b><span>' + esc(d.toLocaleDateString(lang, { month: 'short' }).replace('.', '')) + '</span><small>' + esc(d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' })) + '</small></span>';
+  else if (t.ganador) side = '<span class="eqTorWhen won">' + eqShield(t.ganador, 'sm') + '</span>';
+  else side = '<span class="eqTorWhen ' + w.k + '">' + ic(w.k === 'off' ? 'close' : 'trophy') + '</span>';
   const champ = t.ganador ? '<span class="eqChamp">' + ic('trophy') + 'Ganó ' + esc(t.ganador.nombre) + '</span>' : '';
-  return '<a class="eqTor" href="' + esc(eqUrl({ torneo: t.id })) + '" data-eqnav="torneo:' + t.id + '">' +
-    '<span class="eqTorIc">' + ic('trophy') + '</span>' +
+  return '<a class="eqTor k-' + w.k + '" href="' + esc(eqUrl({ torneo: t.id })) + '" data-eqnav="torneo:' + t.id + '">' + side +
     '<span class="eqTorTx"><span class="eqPill ' + w.k + '" data-eqwhen="' + esc(t.inicio) + '|' + esc(t.fin) + '|' + t.estado + '">' + esc(w.label) + '</span>' +
-    '<b>' + esc(t.nombre) + '</b><span>' + esc(eqTcName(t.ritmo)) + ' · ' + eqPlural(t.equipos, 'equipo', 'equipos') + ' · organiza ' + esc(t.organiza?.nombre || '') + '</span>' + champ + '</span>' + ic('next') + '</a>';
+    '<b>' + esc(t.nombre) + '</b><span class="eqTags"><span class="eqTag">' + ic('clock') + esc(eqTcName(t.ritmo)) + '</span><span class="eqTag">' + ic('users') + eqPlural(t.equipos, 'equipo', 'equipos') + '</span>' +
+    (t.organiza ? '<span class="eqTag">' + eqShield(t.organiza, 'xs') + 'Organiza ' + esc(t.organiza.nombre) + '</span>' : '') + '</span>' + champ + '</span>' + ic('next') + '</a>';
 }
 function eqRankTable(rows, key) {
   return '<table class="ladder eqLadder" aria-label="Clasificación de equipos"><thead><tr><th><span aria-label="Puesto">#</span></th><th>Equipo</th><th class="eqRankN">Jugadores</th><th class="rankScore">Elo</th></tr></thead><tbody>' +
@@ -247,17 +283,20 @@ const eqCats = (key, act) => '<div class="seg onTabs eqCatSeg" role="group" aria
 function eqTeamHTML(t) {
   const cap = t.rol === 'capitan', member = !!t.rol;
   const stats = [['Jugadores', t.total], ['Elo del equipo', t.elo || '–', t.elo ? eqCatName(EQ.key) : 'Sin partidas'], ['Puesto', t.elo ? '#' + t.puesto : '–'], ['Torneos ganados', t.trofeos]];
-  let h = '<section class="homeJournal eqHero" aria-label="Resumen del equipo">' + eqShield(t, 'xl') +
-    '<div class="eqHeroTx">' + (t.lema ? '<p class="eqLema">«' + esc(t.lema) + '»</p>' : '') +
-    '<dl class="eqStats">' + stats.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(String(v)) + (s ? '<small>' + esc(s) + '</small>' : '') + '</dd></div>').join('') + '</dl></div>' +
+  const role = cap ? 'Eres capitán de este equipo' : member ? 'Eres parte de este equipo' : '';
+  let h = '<section class="homeJournal eqHero" aria-label="Resumen del equipo" style="--eq:' + eqColor(t.color) + '">' + eqShield(t, 'xl') +
+    '<div class="eqHeroTx">' + (t.lema ? '<p class="eqLema">«' + esc(t.lema) + '»</p>' : '') + (role ? '<p class="eqRole">' + ic(cap ? 'crown' : 'users') + esc(role) + '</p>' : '') + '</div>' +
     '<div class="eqHeroAct">' + (member ? '<button type="button" class="btn pri" data-eqa="invitar" aria-expanded="' + EQ.invOpen + '" aria-controls="eqInvite">' + ic('users') + 'Invitar jugadores</button>' : '') +
     (cap ? '<button type="button" class="btn eqGlass" data-eqa="nuevoTorneo">' + ic('trophy') + 'Crear torneo</button>' : '') +
-    (member ? '<button type="button" class="btn eqGlass eqMore" data-eqa="opciones" aria-label="Opciones del equipo">' + ic('more') + '</button>' : '') + '</div>';
+    (member ? '<button type="button" class="btn eqGlass eqMore" data-eqa="opciones" aria-label="Opciones del equipo">' + ic('more') + '</button>' : '') + '</div>' +
+    '<dl class="eqFacts">' + stats.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(String(v)) + (s ? '<small>' + esc(s) + '</small>' : '') + '</dd></div>').join('') + '</dl>';
   if (member && EQ.invOpen) {
-    const url = eqShareUrl({ unirse: t.codigo });
-    h += '<div class="eqInvite" id="eqInvite"><p><b>Comparte este enlace</b> por WhatsApp o en el grupo de tu clase. Quien lo abra podrá unirse a ' + esc(t.nombre) + '.</p>' +
-      '<div class="eqLinkRow"><input class="inp" id="eqInvUrl" readonly value="' + esc(url) + '" aria-label="Enlace de invitación"><button type="button" class="btn pri" data-eqa="copiarInv">' + ic(navigator.share && isPhone() ? 'link' : 'copy') + (navigator.share && isPhone() ? 'Compartir' : 'Copiar') + '</button></div>' +
-      (cap ? '<button type="button" class="lnk eqSmallLnk" data-eqa="nuevoCodigo">' + ic('refresh') + 'Crear un enlace nuevo (el anterior deja de funcionar)</button>' : '') + '</div>';
+    const url = eqShareUrl({ unirse: t.codigo }), share = navigator.share && isPhone();
+    const wa = 'https://wa.me/?text=' + encodeURIComponent('Únete a mi equipo ' + t.nombre + ' en JaqueChess: ' + url);
+    h += '<div class="eqInvite" id="eqInvite"><span class="eqInvIc">' + ic('link') + '</span><div class="eqInvTx"><b>Invita a tu equipo</b><p>Quien abra este enlace podrá unirse a ' + esc(t.nombre) + '. Compártelo por WhatsApp o en el grupo de tu clase.</p></div>' +
+      '<div class="eqLinkRow"><input class="inp" id="eqInvUrl" readonly value="' + esc(url) + '" aria-label="Enlace de invitación"><button type="button" class="btn pri" data-eqa="copiarInv">' + ic(share ? 'link' : 'copy') + (share ? 'Compartir' : 'Copiar') + '</button></div>' +
+      '<div class="eqInvFoot">' + (share ? '' : '<a class="btn sm eqGlass" href="' + esc(wa) + '" target="_blank" rel="noopener">' + eqWaIcon() + 'Enviar por WhatsApp</a>') +
+      (cap ? '<button type="button" class="lnk eqSmallLnk" data-eqa="nuevoCodigo">' + ic('refresh') + 'Crear un enlace nuevo</button>' : '') + '</div></div>';
   }
   h += '</section>';
   if (!member) h += '<p class="eqNotice">' + ic('info') + '<span>Para unirte a este equipo, pide el enlace de invitación a uno de sus jugadores.</span></p>';
@@ -276,6 +315,9 @@ function eqTeamHTML(t) {
   h += t.torneos.length ? '<div class="eqTorList">' + t.torneos.map(eqTorCardHTML).join('') + '</div>' : '<p class="empty eqNote">' + (cap ? 'Este equipo todavía no ha jugado torneos. Crea uno y reta a otros equipos.' : 'Este equipo todavía no ha jugado torneos.') + '</p>';
   return h;
 }
+
+// Globo de conversación para el botón de WhatsApp.
+const eqWaIcon = () => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5 5.6 16A8 8 0 1 1 8.4 18.6Z"/><path d="M9 9.5c.3 1.9 1.7 3.6 3.6 4.4l1-.9 1.6.7"/></svg>';
 
 // Invitación: lo que ve quien abre el enlace.
 function eqInviteHTML(e) {
@@ -328,18 +370,17 @@ function eqTorneoHTML(t) {
   // Tabla de equipos.
   h += '<div class="rkHeading"><h2>Tabla de equipos</h2><span class="small">Suman los ' + t.lideres + ' mejores de cada equipo</span></div>';
   h += !t.tabla.length ? '<p class="empty eqNote">Todavía no hay equipos inscritos.</p>' : '<ol class="eqTable">' + t.tabla.map((e, i) => eqTorRowHTML(t, e, i)).join('') + '</ol>';
-  h += '<section class="eqRules" aria-labelledby="eqRulesT"><h3 id="eqRulesT">Cómo se juega</h3><ul>' +
-    '<li>' + ic('bolt') + '<span>Mientras dura el torneo, juega todas las partidas que quieras. Siempre contra alguien de otro equipo.</span></li>' +
-    '<li>' + ic('medal') + '<span>Victoria: 2 puntos. Tablas: 1 punto. Las partidas cuentan para tu Elo en línea.</span></li>' +
-    '<li>' + ic('users') + '<span>El puntaje del equipo es la suma de sus ' + t.lideres + ' mejores jugadores.</span></li>' +
-    '<li>' + ic('refresh') + '<span>Contra un mismo rival cuentan como máximo 3 partidas.</span></li></ul></section>';
+  const rules = [['bolt', 'Juega cuantas quieras', 'Mientras dura el torneo, cada partida es contra alguien de otro equipo.'], ['medal', 'Victoria 2 · Tablas 1', 'Las partidas también cuentan para tu Elo en línea.'],
+    ['users', 'Suman los ' + t.lideres + ' mejores', 'El puntaje del equipo es la suma de sus ' + t.lideres + ' mejores jugadores.'], ['refresh', 'Máximo 3 por rival', 'Contra un mismo rival cuentan como máximo 3 partidas.']];
+  h += '<section class="eqRules" aria-labelledby="eqRulesT"><h2 id="eqRulesT">Cómo se juega</h2><ul>' + rules.map(([i, b, p]) => '<li><span class="eqRuleIc">' + ic(i) + '</span><span><b>' + esc(b) + '</b>' + esc(p) + '</span></li>').join('') + '</ul></section>';
   return h;
 }
 function eqTorRowHTML(t, e, i) {
   const mine = e.id === t.mi_equipo || t.mis_equipos.some(m => m.id === e.id), open = EQ.menu === 'row-' + e.id || (EQ.menu == null && mine);
-  const players = e.lideres.filter(p => p.partidas > 0);
-  return '<li class="eqRow' + (mine ? ' me' : '') + '"><div class="eqRowMain"><span class="lpos' + (e.puntos && i < 3 ? ' medal place' + (i + 1) : '') + '">' + (i + 1) + '</span>' + eqShield(e, 'sm') +
-    '<span class="eqRowTx"><b>' + esc(e.nombre) + '</b><span>' + (t.estado === 'proximo' ? esc(eqWhere(e)) : eqPlural(e.jugadores, 'jugador', 'jugadores') + ' · ' + eqPlural(e.partidas, 'partida', 'partidas')) + '</span></span>' +
+  const players = e.lideres.filter(p => p.partidas > 0), top = Math.max(1, ...t.tabla.map(x => x.puntos));
+  const bar = t.estado !== 'proximo' ? '<span class="eqBar" aria-hidden="true"><i style="width:' + Math.round(e.puntos / top * 100) + '%"></i></span>' : '';
+  return '<li class="eqRow' + (mine ? ' me' : '') + '" style="--eq:' + eqColor(e.color) + '"><div class="eqRowMain"><span class="lpos' + (e.puntos && i < 3 ? ' medal place' + (i + 1) : '') + '">' + (i + 1) + '</span>' + eqShield(e, 'sm') +
+    '<span class="eqRowTx"><b>' + esc(e.nombre) + (mine ? ' <em class="ia you">' + 'Tu equipo' + '</em>' : '') + '</b><span>' + (t.estado === 'proximo' ? esc(eqWhere(e)) : eqPlural(e.jugadores, 'jugador', 'jugadores') + ' · ' + eqPlural(e.partidas, 'partida', 'partidas')) + '</span>' + bar + '</span>' +
     (t.estado === 'proximo' ? '<span class="eqPts"><span class="eqPill done">' + 'Inscrito' + '</span></span>' : '<span class="eqPts"><b>' + e.puntos + '</b><span>' + (e.puntos === 1 ? 'punto' : 'puntos') + '</span></span>') +
     (players.length ? '<button type="button" class="iconBtn eqExpand" data-eqa="fila" data-id="' + e.id + '" data-eqk="row-' + e.id + '" aria-expanded="' + open + '" aria-label="Jugadores de ' + esc(e.nombre) + '">' + ic('chevron') + '</button>' : '<span class="eqExpand" aria-hidden="true"></span>') + '</div>' +
     (players.length && open ? '<ol class="eqLeaders">' + players.map((p, j) => '<li class="' + (j < t.lideres ? 'counts' : '') + (p.id === t.yo ? ' you' : '') + '">' + playerAvatar(p, 'xs') + '<span><b>' + esc(p.name) + (p.id === t.yo ? ' <em class="ia you">' + 'Tú' + '</em>' : '') + '</b><small>' + eqPlural(p.ganadas, 'victoria', 'victorias') + ' en ' + eqPlural(p.partidas, 'partida', 'partidas') + '</small></span><em>' + p.puntos + '</em></li>').join('') + '</ol>' : '') + '</li>';
@@ -413,7 +454,7 @@ async function eqAction(a, el) {
     const go2 = e => eqConfirm('¿Retirar a ' + e.nombre + '?', 'Tu equipo dejará el torneo. Podrás volver a inscribirlo antes de que empiece.', 'Retirar equipo', true, async () => {
       const r = await eqRpc('jc_torneo_retirar', { p_torneo: tor.id, p_equipo: e.id });
       if (!eqFail(r)) { toast(e.nombre + ' ya no está en el torneo.'); eqLoad(); }
-    });
+    }, 'exit');
     if (mine.length === 1) go2(mine[0]); else eqPick('¿Qué equipo retiras?', mine, go2);
     return;
   }
@@ -421,7 +462,7 @@ async function eqAction(a, el) {
     eqConfirm('¿Cancelar el torneo?', 'Se cancela para todos los equipos inscritos. No se puede deshacer.', 'Cancelar torneo', true, async () => {
       const r = await eqRpc('jc_torneo_retirar', { p_torneo: tor.id, p_equipo: tor.organiza.id });
       if (!eqFail(r)) { toast('Torneo cancelado.'); eqNav({}, { replace: true }); }
-    });
+    }, 'close');
     return;
   }
   if (a === 'jugar' && tor) { if (NET.seek && NET.seek.torneo === tor.id) { cancelSeek(); eqPaint(); } else eqPlay(tor); return; }
@@ -435,36 +476,43 @@ function eqCopyText(url, done) {
 }
 
 // ───── Ventana de Equipos (formularios, confirmaciones y menús)
-function eqDialog(title, body, actions, wide) {
+function eqDialog(title, body, actions, wide, intro) {
   setText('mEqT', title);
+  setText('mEqIntro', intro || ''); $('mEqIntro').hidden = !intro;
   $('mEqBody').innerHTML = body;
   $('mEqAct').innerHTML = actions;
   $('mEqAct').hidden = !actions;
-  $('mEq').querySelector('.mbox').style.setProperty('--dw', wide ? '560px' : '440px');
+  const box = $('mEq').querySelector('.mbox');
+  box.style.setProperty('--dw', wide === 2 ? '780px' : wide ? '580px' : '440px');
+  box.dataset.eqkind = EQ.form?.kind || '';
   openModal('mEq');
 }
-function eqConfirm(title, text, label, danger, fn) {
+// Confirmación con su icono: rojo si borra o saca a alguien.
+function eqConfirm(title, text, label, danger, fn, icon) {
   EQ.form = { kind: 'confirm', fn };
-  eqDialog(title, '<p class="eqDlgTx">' + esc(text) + '</p>', '<button type="button" class="btn" data-close>Volver</button><button type="button" class="btn ' + (danger ? 'warnb' : 'pri') + '" data-eqf="ok">' + esc(label) + '</button>');
+  eqDialog(title, '<div class="eqConfirm' + (danger ? ' danger' : '') + '"><span class="eqConfIc">' + ic(icon || (danger ? 'trash' : 'refresh')) + '</span><p class="eqDlgTx">' + esc(text) + '</p></div>',
+    '<button type="button" class="btn" data-close>Volver</button><button type="button" class="btn ' + (danger ? 'warnb' : 'pri') + '" data-eqf="ok">' + esc(label) + '</button>');
 }
 function eqPick(title, teams, fn) {
   EQ.form = { kind: 'pick', fn, teams };
-  eqDialog(title, '<div class="menuList">' + teams.map(e => '<button type="button" class="mItem eqPickI" data-eqf="pick" data-id="' + e.id + '">' + eqShield(e, 'xs') + '<span>' + esc(e.nombre) + '</span>' + ic('next') + '</button>').join('') + '</div>', '');
+  eqDialog(title, '<div class="eqMenu">' + teams.map(e => '<button type="button" class="eqMenuI" data-eqf="pick" data-id="' + e.id + '">' + eqShield(e, 'xs') + '<span><b>' + esc(e.nombre) + '</b>' + (e.rol === 'capitan' ? '<small>Eres capitán</small>' : '') + '</span>' + ic('next') + '</button>').join('') + '</div>', '');
 }
+// Menú con una cabecera (escudo o avatar) y opciones con su explicación; las que borran, aparte y en rojo.
+const eqMenuItem = (f, icon, t, d, cls) => '<button type="button" class="eqMenuI' + (cls ? ' ' + cls : '') + '" data-eqf="' + f + '"><span class="eqMenuIc">' + ic(icon) + '</span><span><b>' + esc(t) + '</b><small>' + esc(d) + '</small></span></button>';
 function eqTeamMenu(t) {
   const cap = t.rol === 'capitan';
   EQ.form = { kind: 'menu', t };
-  eqDialog(t.nombre, '<div class="menuList">' +
-    (cap ? '<button type="button" class="mItem" data-eqf="editar">' + ic('edit') + '<span>Editar nombre y escudo</span></button>' : '') +
-    '<button type="button" class="mItem warnI" data-eqf="salir">' + ic('exit') + '<span>Salir del equipo</span></button>' +
-    (cap ? '<button type="button" class="mItem warnI" data-eqf="cerrar">' + ic('trash') + '<span>Cerrar el equipo</span></button>' : '') + '</div>', '');
+  eqDialog('Opciones del equipo', '<div class="eqMenuHead">' + eqShield(t, 'sm') + '<span><b>' + esc(t.nombre) + '</b><small>' + (cap ? 'Eres capitán' : 'Eres jugador') + ' · ' + eqPlural(t.total, 'jugador', 'jugadores') + '</small></span></div>' +
+    '<div class="eqMenu">' + (cap ? eqMenuItem('editar', 'edit', 'Editar nombre y escudo', 'Cambia el nombre, el tipo, el lema, la pieza o el color.') : '') + '</div>' +
+    '<div class="eqMenu eqMenuDanger">' + eqMenuItem('salir', 'exit', 'Salir del equipo', 'Podrás volver con un enlace de invitación.', 'warnI') +
+    (cap ? eqMenuItem('cerrar', 'trash', 'Cerrar el equipo', 'Desaparece de la clasificación y nadie más podrá unirse.', 'warnI') : '') + '</div>', '');
 }
 function eqMemberMenu(t, m) {
   if (!m) return;
   EQ.form = { kind: 'member', t, m };
-  eqDialog(m.name, '<div class="menuList">' +
-    (m.rol === 'capitan' ? '<button type="button" class="mItem" data-eqf="miembro">' + ic('user') + '<span>Quitarle la capitanía</span></button>' : '<button type="button" class="mItem" data-eqf="capitan">' + ic('crown') + '<span>Hacerlo capitán</span><span class="mVal">Podrá invitar, editar y crear torneos</span></button>') +
-    '<button type="button" class="mItem warnI" data-eqf="quitar">' + ic('close') + '<span>Quitar del equipo</span></button></div>', '');
+  eqDialog('Opciones del jugador', '<div class="eqMenuHead">' + playerAvatar(m) + '<span><b>' + esc(m.name) + '</b><small>' + (m.rol === 'capitan' ? 'Capitán' : 'Jugador') + (m.games ? ' · Elo ' + m.rating : '') + '</small></span></div>' +
+    '<div class="eqMenu">' + (m.rol === 'capitan' ? eqMenuItem('miembro', 'user', 'Quitarle la capitanía', 'Seguirá en el equipo como jugador.') : eqMenuItem('capitan', 'crown', 'Hacerlo capitán', 'Podrá invitar, editar el equipo y crear torneos.')) + '</div>' +
+    '<div class="eqMenu eqMenuDanger">' + eqMenuItem('quitar', 'close', 'Quitar del equipo', 'Saldrá del equipo y de sus próximos torneos.', 'warnI') + '</div>', '');
 }
 // Crear o editar un equipo, con vista previa del escudo.
 function eqTeamForm(t) {
@@ -472,35 +520,50 @@ function eqTeamForm(t) {
   const country = t ? t.pais : countryCode(PROF?.country) || '';
   const opts = '<option value="">Sin indicar</option>' + countries().ordered.map(c => '<option value="' + c.code + '"' + (c.code === country ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('');
   eqDialog(t ? 'Editar equipo' : 'Crear equipo',
-    '<div class="eqPreview" aria-hidden="true"><span id="eqPrevShield"></span><span><b id="eqPrevName"></b><span id="eqPrevWhere"></span></span></div>' +
+    '<div class="eqForm"><div class="eqPreview" aria-hidden="true"><span class="eqPrevShield" id="eqPrevShield"></span><b id="eqPrevName"></b><span id="eqPrevWhere"></span><i id="eqPrevLema"></i></div>' +
+    '<div class="eqFields"><div class="eqGroup"><p class="eqGroupT">Datos</p>' +
     '<div class="mSec"><label class="lbl" for="eqName">Nombre del equipo</label><input class="inp" id="eqName" maxlength="32" autocomplete="off" placeholder="Por ejemplo: Colegio San José" value="' + esc(t ? t.nombre : '') + '"><p class="err" id="eqNameErr" hidden></p></div>' +
     '<div class="mSec"><span class="lbl" id="eqTipoL">Tipo</span><div class="eqChips" role="radiogroup" aria-labelledby="eqTipoL">' + Object.entries(EQ_TIPOS).map(([k, v]) => '<button type="button" class="eqChip" role="radio" data-eqtipo="' + k + '" aria-checked="' + (f.tipo === k) + '">' + esc(v) + '</button>').join('') + '</div></div>' +
-    '<div class="mSec"><label class="lbl" for="eqPais">País</label><select class="sel" id="eqPais">' + opts + '</select></div>' +
-    '<div class="mSec"><label class="lbl" for="eqLema">Lema <span>(opcional)</span></label><input class="inp" id="eqLema" maxlength="80" autocomplete="off" placeholder="Por ejemplo: Pensamos antes de mover" value="' + esc(t ? t.lema : '') + '"></div>' +
-    '<div class="mSec"><span class="lbl" id="eqPzL">Pieza del escudo</span><div class="eqPieces" role="radiogroup" aria-labelledby="eqPzL">' + [2, 3, 4, 5, 6, 1].map(n => '<button type="button" role="radio" data-eqpz="' + n + '" aria-checked="' + (f.emblema === n) + '" aria-label="' + EQ_PIEZAS[n] + '"><span class="mp">' + glyph(n) + '</span></button>').join('') + '</div></div>' +
-    '<div class="mSec"><span class="lbl" id="eqColL">Color</span><div class="eqColors" role="radiogroup" aria-labelledby="eqColL">' + EQ_COLORES.map(([c, n], i) => '<button type="button" role="radio" data-eqcol="' + i + '" aria-checked="' + (f.color === i) + '" aria-label="' + esc(n) + '" style="--eq:' + c + '"></button>').join('') + '</div></div>',
-    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="guardarEquipo">' + (t ? 'Guardar cambios' : 'Crear equipo') + '</button>', true);
+    '<div class="eqTwo"><div class="mSec"><label class="lbl" for="eqPais">País</label><select class="sel" id="eqPais">' + opts + '</select></div>' +
+    '<div class="mSec"><label class="lbl" for="eqLema">Lema <span>(opcional)</span></label><input class="inp" id="eqLema" maxlength="80" autocomplete="off" placeholder="Pensamos antes de mover" value="' + esc(t ? t.lema : '') + '"></div></div></div>' +
+    '<div class="eqGroup"><p class="eqGroupT">Escudo</p>' +
+    '<div class="mSec"><span class="lbl" id="eqPzL">Pieza</span><div class="eqPieces" role="radiogroup" aria-labelledby="eqPzL">' + [2, 3, 4, 5, 6, 1].map(n => '<button type="button" class="lvO" role="radio" data-eqpz="' + n + '" aria-checked="' + (f.emblema === n) + '"><span class="mp" aria-hidden="true">' + glyph(n) + '</span><span class="lvE">' + EQ_PIEZAS[n] + '</span></button>').join('') + '</div></div>' +
+    '<div class="mSec"><div class="lblRow"><span class="lbl" id="eqColL">Color</span><span class="lblAside" id="eqColName"></span></div><div class="eqColors" role="radiogroup" aria-labelledby="eqColL">' + EQ_COLORES.map(([c, n], i) => '<button type="button" role="radio" data-eqcol="' + i + '" aria-checked="' + (f.color === i) + '" aria-label="' + esc(n) + '" title="' + esc(n) + '" style="--eq:' + c + '"></button>').join('') + '</div></div></div><p class="err eqFormErr" id="eqTeamErr" role="alert" hidden></p></div></div>',
+    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="guardarEquipo">' + ic(t ? 'check' : 'plus') + (t ? 'Guardar cambios' : 'Crear equipo') + '</button>', 2,
+    t ? '' : 'Tu equipo entra en la clasificación cuando sus jugadores juegan partidas con Elo.');
   eqPreview();
   if (!isPhone()) $('eqName').focus();
 }
 function eqPreview() {
   const f = EQ.form;
   if (!f || f.kind !== 'team' || !$('eqPrevShield')) return;
-  $('eqPrevShield').innerHTML = eqShield({ color: f.color, emblema: f.emblema }, 'lg');
+  $('eqPrevShield').innerHTML = eqShield({ color: f.color, emblema: f.emblema }, 'xl');
+  $('eqPrevShield').closest('.eqPreview').style.setProperty('--eq', eqColor(f.color));
   setText('eqPrevName', $('eqName').value.trim() || 'Tu equipo');
   setText('eqPrevWhere', eqWhere({ tipo: f.tipo, pais: $('eqPais').value }));
+  const lema = $('eqLema').value.trim();
+  setText('eqPrevLema', lema ? '«' + lema + '»' : '');
+  setText('eqColName', (EQ_COLORES[f.color] || EQ_COLORES[0])[1]);
   document.querySelectorAll('#mEq [data-eqtipo]').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.eqtipo === f.tipo)); b.tabIndex = b.dataset.eqtipo === f.tipo ? 0 : -1; });
   document.querySelectorAll('#mEq [data-eqpz]').forEach(b => { b.setAttribute('aria-checked', String(+b.dataset.eqpz === f.emblema)); b.tabIndex = +b.dataset.eqpz === f.emblema ? 0 : -1; });
   document.querySelectorAll('#mEq [data-eqcol]').forEach(b => { b.setAttribute('aria-checked', String(+b.dataset.eqcol === f.color)); b.tabIndex = +b.dataset.eqcol === f.color ? 0 : -1; });
 }
 async function eqSaveTeam(btn) {
   const f = EQ.form, name = $('eqName').value.replace(/\s+/g, ' ').trim();
+  $('eqTeamErr').hidden = true;
+  const bad = name.replace(/[^\p{L}\p{N}]/gu, '').length < 3 ? 'nombre' : eqTextoMal(name);
+  if (bad) { $('eqNameErr').textContent = EQ_ERR[bad]; $('eqNameErr').hidden = false; $('eqName').setAttribute('aria-invalid', 'true'); $('eqName').focus(); return; }
+  const badL = eqTextoMal($('eqLema').value);
+  if (badL) { $('eqTeamErr').textContent = 'Lema: ' + EQ_ERR[badL]; $('eqTeamErr').hidden = false; $('eqLema').focus(); return; }
   if (name.length < 3) { $('eqNameErr').textContent = EQ_ERR.nombre; $('eqNameErr').hidden = false; $('eqName').setAttribute('aria-invalid', 'true'); $('eqName').focus(); return; }
   btn.disabled = true;
   const args = { p_nombre: name, p_tipo: f.tipo, p_pais: $('eqPais').value, p_lema: $('eqLema').value.trim(), p_color: f.color, p_emblema: f.emblema };
   const r = f.t ? await eqRpc('jc_equipo_editar', Object.assign({ p_equipo: f.t.id }, args)) : await eqRpc('jc_equipo_crear', args);
   btn.disabled = false;
-  if (eqFail(r)) return;
+  // Errores del nombre, junto al nombre; los del lema, con «Lema:» delante.
+  if (r && (r.error === 'nombre' || r.error === 'repetido' || r.campo === 'nombre')) { $('eqNameErr').textContent = EQ_ERR[r.error]; $('eqNameErr').hidden = false; $('eqName').setAttribute('aria-invalid', 'true'); $('eqName').focus(); return; }
+  if (r && r.campo === 'lema') { $('eqTeamErr').textContent = 'Lema: ' + EQ_ERR[r.error]; $('eqTeamErr').hidden = false; $('eqLema').focus(); return; }
+  if (eqFail(r, $('eqTeamErr'))) return;
   closeModals(true);
   if (f.t) { toast('Cambios guardados.'); eqLoad(); return; }
   toast('Creaste ' + name + '. Ahora invita a tus compañeros.');
@@ -511,8 +574,9 @@ async function eqSaveTeam(btn) {
 // Pegar un enlace de invitación (por ejemplo, recibido en otro aparato).
 function eqPasteForm() {
   EQ.form = { kind: 'paste' };
-  eqDialog('Unirme con un enlace', '<div class="mSec"><label class="lbl" for="eqPaste">Enlace de invitación</label><input class="inp" id="eqPaste" autocomplete="off" inputmode="url" placeholder="Pega aquí el enlace que te enviaron"><p class="err" id="eqPasteErr" hidden></p><p class="help">Un capitán o jugador del equipo te lo puede enviar desde la ficha del equipo, con «Invitar jugadores».</p></div>',
-    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="pegar">Continuar</button>');
+  eqDialog('Unirme con un enlace', '<div class="mSec"><label class="lbl" for="eqPaste">Enlace de invitación</label><div class="eqPasteBox">' + ic('link') + '<input class="inp" id="eqPaste" autocomplete="off" inputmode="url" placeholder="Pega aquí el enlace que te enviaron"></div><p class="err" id="eqPasteErr" hidden></p></div>' +
+    '<ol class="eqSteps"><li>Pídele el enlace a un jugador del equipo. Lo encuentra en la ficha del equipo, en «Invitar jugadores».</li><li>Pégalo aquí y toca Continuar.</li><li>Verás el equipo y podrás unirte. También sirve para el enlace de un torneo.</li></ol>',
+    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="pegar">Continuar' + ic('next') + '</button>', false, 'Únete a un equipo o a un torneo con el enlace que te enviaron.');
   $('eqPaste').focus();
 }
 function eqPasteGo() {
@@ -534,18 +598,22 @@ async function eqTorneoForm() {
   const pad = n => String(n).padStart(2, '0'), d = new Date(Date.now() + 864e5);
   d.setMinutes(0, 0, 0); d.setHours(16);
   const local = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  const cats = {};
+  for (const r of EQ_RITMOS) (cats[tcCat(tcObj(r))] ||= []).push(r);
   eqDialog('Crear torneo',
-    '<div class="mSec"><label class="lbl" for="eqTorName">Nombre del torneo</label><input class="inp" id="eqTorName" maxlength="40" autocomplete="off" placeholder="Por ejemplo: Copa Interescolar" value="' + esc('Torneo de ' + teams[0].nombre).slice(0, 40) + '"><p class="err" id="eqTorErr" hidden></p></div>' +
-    (teams.length > 1 ? '<div class="mSec"><label class="lbl" for="eqTorTeam">Organiza</label><select class="sel" id="eqTorTeam">' + teams.map(e => '<option value="' + e.id + '">' + esc(e.nombre) + '</option>').join('') + '</select></div>' : '') +
-    '<div class="mSec"><span class="lbl" id="eqWhenL">Empieza</span><div class="seg" role="radiogroup" aria-labelledby="eqWhenL">' + [['ahora', 'Ahora'], ['pronto', 'En 15 min'], ['otra', 'Otra hora']].map(([k, v]) => '<button type="button" class="segB" role="radio" data-eqwhen2="' + k + '" aria-checked="' + (f.cuando === k) + '">' + v + '</button>').join('') + '</div>' +
+    '<div class="eqGroup"><p class="eqGroupT">Datos</p><div class="mSec"><label class="lbl" for="eqTorName">Nombre del torneo</label><input class="inp" id="eqTorName" maxlength="40" autocomplete="off" placeholder="Por ejemplo: Copa Interescolar" value="' + esc('Torneo de ' + teams[0].nombre).slice(0, 40) + '"><p class="err" id="eqTorErr" hidden></p></div>' +
+    (teams.length > 1 ? '<div class="mSec"><label class="lbl" for="eqTorTeam">Organiza</label><select class="sel" id="eqTorTeam">' + teams.map(e => '<option value="' + e.id + '">' + esc(e.nombre) + '</option>').join('') + '</select></div>' : '') + '</div>' +
+    '<div class="eqGroup"><p class="eqGroupT">Cuándo</p><div class="mSec"><span class="lbl" id="eqWhenL">Empieza</span><div class="seg" role="radiogroup" aria-labelledby="eqWhenL">' + [['ahora', 'Ahora'], ['pronto', 'En 15 min'], ['otra', 'Otra hora']].map(([k, v]) => '<button type="button" class="segB" role="radio" data-eqwhen2="' + k + '" aria-checked="' + (f.cuando === k) + '">' + v + '</button>').join('') + '</div>' +
     '<input class="inp" type="datetime-local" id="eqTorDate" value="' + local + '" aria-label="Fecha y hora de inicio" hidden></div>' +
-    '<div class="mSec"><span class="lbl" id="eqDurL">Duración</span><div class="seg eqSeg6" role="radiogroup" aria-labelledby="eqDurL">' + EQ_DURACIONES.map(m => '<button type="button" class="segB" role="radio" data-eqdur="' + m + '" aria-checked="' + (f.minutos === m) + '">' + m + ' min</button>').join('') + '</div></div>' +
-    '<div class="mSec"><span class="lbl" id="eqTcL">Ritmo</span><div class="eqTcs" role="radiogroup" aria-labelledby="eqTcL">' + EQ_RITMOS.map(r => '<button type="button" class="eqChip" role="radio" data-eqtc="' + r + '" aria-checked="' + (f.ritmo === r) + '"><b>' + r + '</b><small>' + TCAT[tcCat(tcObj(r))] + '</small></button>').join('') + '</div></div>' +
+    '<div class="mSec"><span class="lbl" id="eqDurL">Duración</span><div class="seg eqSeg6" role="radiogroup" aria-labelledby="eqDurL">' + EQ_DURACIONES.map(m => '<button type="button" class="segB" role="radio" data-eqdur="' + m + '" aria-checked="' + (f.minutos === m) + '">' + m + ' min</button>').join('') + '</div></div></div>' +
+    '<div class="eqGroup"><p class="eqGroupT">Partidas</p><div class="mSec"><span class="lbl" id="eqTcL">Ritmo</span><div class="tcPick" role="radiogroup" aria-labelledby="eqTcL">' + Object.entries(cats).map(([c, rs]) => '<div class="tcRow"><span class="tcCat">' + TCAT[c] + '</span><div class="tcChips">' + rs.map(r => '<button type="button" class="tcO" role="radio" data-eqtc="' + r + '" aria-checked="' + (f.ritmo === r) + '">' + r + '</button>').join('') + '</div></div>').join('') + '</div></div>' +
     '<div class="eqTwo"><div class="mSec"><label class="lbl" for="eqLid">Suman puntos</label><select class="sel" id="eqLid">' + [3, 5, 8, 10].map(n => '<option value="' + n + '"' + (n === 5 ? ' selected' : '') + '>Los ' + n + ' mejores de cada equipo</option>').join('') + '</select></div>' +
-    '<div class="mSec"><label class="lbl" for="eqMax">Equipos</label><select class="sel" id="eqMax">' + [2, 4, 6, 8, 12, 16, 20].map(n => '<option value="' + n + '"' + (n === 8 ? ' selected' : '') + '>Hasta ' + n + ' equipos</option>').join('') + '</select></div></div>' +
-    '<div class="mSec"><span class="lbl" id="eqPubL">Quién puede inscribirse</span><div class="seg" role="radiogroup" aria-labelledby="eqPubL"><button type="button" class="segB" role="radio" data-eqpub="1" aria-checked="true">' + ic('globe') + 'Cualquier equipo</button><button type="button" class="segB" role="radio" data-eqpub="0" aria-checked="false">' + ic('link') + 'Solo con enlace</button></div>' +
-    '<p class="help" id="eqPubHelp">Aparece en la lista de torneos de Equipos.</p></div>',
-    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="crearTorneo">' + ic('trophy') + 'Crear torneo</button>', true);
+    '<div class="mSec"><label class="lbl" for="eqMax">Cupo</label><select class="sel" id="eqMax">' + [2, 4, 6, 8, 12, 16, 20].map(n => '<option value="' + n + '"' + (n === 8 ? ' selected' : '') + '>Hasta ' + n + ' equipos</option>').join('') + '</select></div></div></div>' +
+    '<div class="eqGroup"><p class="eqGroupT" id="eqPubL">Quién puede inscribirse</p><div class="eqOpts" role="radiogroup" aria-labelledby="eqPubL">' +
+    '<button type="button" class="eqOpt" role="radio" data-eqpub="1" aria-checked="true"><span class="eqOptIc">' + ic('globe') + '</span><span><b>Cualquier equipo</b><small>Aparece en la lista de torneos de Equipos.</small></span></button>' +
+    '<button type="button" class="eqOpt" role="radio" data-eqpub="0" aria-checked="false"><span class="eqOptIc">' + ic('link') + '</span><span><b>Solo con enlace</b><small>Se inscriben los equipos que reciban el enlace.</small></span></button></div></div>',
+    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="crearTorneo">' + ic('trophy') + 'Crear torneo</button>', true,
+    'Los jugadores de cada equipo juegan contra los de otros equipos y suman puntos para el suyo.');
 }
 function eqTorneoSync() {
   const f = EQ.form;
@@ -555,19 +623,19 @@ function eqTorneoSync() {
   document.querySelectorAll('#mEq [data-eqtc]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.eqtc === f.ritmo)));
   document.querySelectorAll('#mEq [data-eqpub]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.eqpub === '1') === f.publico)));
   $('eqTorDate').hidden = f.cuando !== 'otra';
-  setText('eqPubHelp', f.publico ? 'Aparece en la lista de torneos de Equipos.' : 'No aparece en la lista: solo se inscriben los equipos que reciban el enlace.');
 }
 async function eqSaveTorneo(btn) {
   const f = EQ.form, name = $('eqTorName').value.replace(/\s+/g, ' ').trim(), err = $('eqTorErr');
   err.hidden = true;
-  if (name.length < 3) { err.textContent = EQ_ERR.nombre; err.hidden = false; $('eqTorName').focus(); return; }
+  const bad = name.replace(/[^\p{L}\p{N}]/gu, '').length < 3 ? 'nombre' : eqTextoMal(name);
+  if (bad) { err.textContent = EQ_ERR[bad]; err.hidden = false; $('eqTorName').focus(); return; }
   let start = f.cuando === 'ahora' ? eqNow() : f.cuando === 'pronto' ? eqNow() + 15 * 60000 : Date.parse($('eqTorDate').value);
   if (f.cuando === 'otra' && (!Number.isFinite(start) || start < Date.now() - 60000 || start > Date.now() + 60 * 864e5)) { err.textContent = EQ_ERR.fecha; err.hidden = false; $('eqTorDate').focus(); return; }
   if (f.cuando === 'otra') start = Math.max(start, eqNow());
   btn.disabled = true;
   const r = await eqRpc('jc_torneo_crear', { p_equipo: $('eqTorTeam')?.value || f.equipo, p_nombre: name, p_inicio: new Date(start).toISOString(), p_minutos: f.minutos, p_ritmo: f.ritmo, p_lideres: +$('eqLid').value, p_max: +$('eqMax').value, p_publico: f.publico });
   btn.disabled = false;
-  if (eqFail(r)) return;
+  if (eqFail(r, err)) return;
   closeModals(true);
   toast('Torneo creado. Comparte el enlace con los otros equipos.');
   eqNav({ torneo: r.id });
@@ -666,7 +734,7 @@ on('mEq', 'click', async e => {
       if (eqFail(r)) return;
       toast('Saliste de ' + t.nombre + '.');
       eqNav({}, { replace: true });
-    });
+    }, 'exit');
     return;
   }
   if (a === 'cerrar') {
@@ -688,12 +756,13 @@ on('mEq', 'click', async e => {
       toast(a === 'capitan' ? m.name + ' ahora es capitán.' : a === 'miembro' ? m.name + ' ya no es capitán.' : m.name + ' ya no está en el equipo.');
       eqLoad();
     };
-    if (a === 'quitar') eqConfirm('¿Quitar a ' + m.name + '?', 'Dejará de estar en ' + t.nombre + ' y en sus próximos torneos. Podrá volver solo con un enlace de invitación.', 'Quitar del equipo', true, run);
+    if (a === 'quitar') eqConfirm('¿Quitar a ' + m.name + '?', 'Dejará de estar en ' + t.nombre + ' y en sus próximos torneos. Podrá volver solo con un enlace de invitación.', 'Quitar del equipo', true, run, 'close');
     else run();
   }
 });
 on('mEq', 'input', e => {
   if (e.target.id === 'eqName') { $('eqNameErr').hidden = true; e.target.removeAttribute('aria-invalid'); eqPreview(); }
+  if (e.target.id === 'eqLema') { if ($('eqTeamErr')) $('eqTeamErr').hidden = true; eqPreview(); }
   if (e.target.id === 'eqPaste') { $('eqPasteErr').hidden = true; e.target.removeAttribute('aria-invalid'); }
 });
 on('mEq', 'change', e => { if (e.target.id === 'eqPais') eqPreview(); });

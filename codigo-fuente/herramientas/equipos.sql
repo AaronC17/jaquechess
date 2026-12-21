@@ -73,6 +73,19 @@ alter table public.jc_torneo_equipos enable row level security;
 alter table public.jc_torneo_jugadores enable row level security;
 revoke all on public.jc_equipos, public.jc_miembros, public.jc_torneos, public.jc_torneo_equipos, public.jc_torneo_jugadores from anon, authenticated;
 
+-- Límites: registro de acciones recientes (unirse, editar, nuevo enlace, quitar jugadores…) para frenar abusos.
+-- Se guarda solo quién, qué, sobre qué equipo y cuándo, y se borra a los 60 días.
+create table if not exists public.jc_acciones (
+  jugador text not null,
+  accion text not null,
+  clave text not null default '',
+  momento timestamptz not null default now()
+);
+create index if not exists jc_acciones_buscar on public.jc_acciones (accion, jugador, momento);
+create index if not exists jc_acciones_clave on public.jc_acciones (accion, clave, momento);
+alter table public.jc_acciones enable row level security;
+revoke all on public.jc_acciones from anon, authenticated;
+
 -- El resultado que cuenta es el que tenía la partida cuando se aplicó el Elo (jc_resultado).
 create or replace function public.jc_partida_aplicada() returns trigger
 language plpgsql set search_path = public as $$
@@ -113,6 +126,38 @@ language sql stable set search_path = public as $$
   select m.rol from public.jc_miembros m join public.jc_equipos e on e.id = m.equipo
   where m.equipo = p_equipo and m.jugador = p_jugador and e.borrado is null
 $$;
+-- Textos de equipos y torneos: sin enlaces ni correos, sin insultos y sin letras repetidas sin fin.
+-- Devuelve el código de error o null si el texto está bien.
+create or replace function public.jc_texto_mal(p text) returns text
+language plpgsql immutable as $$
+declare v text := translate(lower(coalesce(p, '')), 'áéíóúüñàèìòùâêîôû0134578@$', 'aeiouunaeiouaeiouoieastbas');
+begin
+  if p is null or p = '' then return null; end if;
+  if p ~* '(https?:|www\.|\.(com|net|org|io|gg|ly|me|xyz|ru|tk|co|cr|es|mx)(\M|/)|[a-z0-9._-]+@[a-z0-9-]+\.)' or p like '%://%' then return 'texto_enlace'; end if;
+  if p ~ '(.)\1{5,}' then return 'texto_raro'; end if;
+  v := regexp_replace(v, '[^a-z ]', '', 'g');
+  if v ~ ('\m(' || 'puta|puto|putas|putos|putita|hijueputa|hijeputa|hijodeputa|hdp|mierda|verga|vergas|pija|picha|mamaguevo|mamahuevo|' ||
+      'pendejo|pendeja|culero|culera|malparido|malparida|cabron|cabrona|maricon|marica|playo|zorra|chinga|chingada|' ||
+      'fuck|fucker|fucking|shit|bitch|cunt|pussy|nigger|nigga|faggot|fag|whore|slut|porn|porno|nazi|hitler|' ||
+      'sexo|xxx|onlyfans)s?\M') then return 'texto_feo'; end if;
+  return null;
+end $$;
+-- Cuántas veces hizo algo alguien (o se hizo sobre un equipo) en un rato.
+create or replace function public.jc_veces(p_accion text, p_jugador text, p_clave text, p_rato interval) returns int
+language sql stable set search_path = public as $$
+  select count(*)::int from public.jc_acciones
+  where accion = p_accion and momento > now() - p_rato
+    and (p_jugador is null or jugador = p_jugador) and (p_clave is null or clave = p_clave)
+$$;
+create or replace function public.jc_anotar(p_accion text, p_jugador text, p_clave text) returns void
+language sql volatile set search_path = public as $$
+  delete from public.jc_acciones where momento < now() - interval '60 days' and random() < 0.02;
+  insert into public.jc_acciones (jugador, accion, clave) values (p_jugador, p_accion, coalesce(p_clave, ''));
+$$;
+-- Nombre para comparar: sin mayúsculas, tildes ni espacios ni signos.
+create or replace function public.jc_nombre_base(p text) returns text
+language sql immutable as $$ select regexp_replace(translate(lower(coalesce(p, '')), 'áéíóúüñàèìòù', 'aeiouunaeiou'), '[^a-z0-9]', '', 'g') $$;
+
 -- Elo del equipo en una clave: promedio de sus 5 mejores jugadores con partidas en esa clave.
 create or replace function public.jc_equipo_elo(p_equipo text, p_clave text) returns jsonb
 language sql stable set search_path = public as $$
@@ -214,11 +259,17 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare v_yo text := public.jc_yo(p_token); v_id text; v_nombre text := public.jc_texto(p_nombre, 32);
 begin
   if v_yo is null then return jsonb_build_object('error', 'perfil'); end if;
-  if char_length(v_nombre) < 3 then return jsonb_build_object('error', 'nombre'); end if;
+  if char_length(public.jc_nombre_base(v_nombre)) < 3 then return jsonb_build_object('error', 'nombre'); end if;
+  if public.jc_texto_mal(v_nombre) is not null then return jsonb_build_object('error', public.jc_texto_mal(v_nombre), 'campo', 'nombre'); end if;
+  if public.jc_texto_mal(p_lema) is not null then return jsonb_build_object('error', public.jc_texto_mal(p_lema), 'campo', 'lema'); end if;
+  if exists (select 1 from public.jc_equipos where borrado is null and public.jc_nombre_base(nombre) = public.jc_nombre_base(v_nombre)) then
+    return jsonb_build_object('error', 'repetido'); end if;
   if (select count(*) from public.jc_miembros m join public.jc_equipos e on e.id = m.equipo where m.jugador = v_yo and e.borrado is null) >= 10 then
     return jsonb_build_object('error', 'demasiados'); end if;
-  if (select count(*) from public.jc_equipos where creador = v_yo and creado > now() - interval '1 day') >= 5 then
-    return jsonb_build_object('error', 'limite'); end if;
+  if (select count(*) from public.jc_equipos where creador = v_yo and creado > now() - interval '1 day') >= 3 then
+    return jsonb_build_object('error', 'lim_equipos_dia'); end if;
+  if (select count(*) from public.jc_equipos where creador = v_yo and creado > now() - interval '30 days') >= 10 then
+    return jsonb_build_object('error', 'lim_equipos_mes'); end if;
   v_id := 'e' || public.jc_azar(5);
   insert into public.jc_equipos (id, nombre, tipo, pais, lema, color, emblema, codigo, creador)
   values (v_id, v_nombre,
@@ -232,10 +283,21 @@ end $$;
 
 create or replace function public.jc_equipo_editar(p_token text, p_equipo text, p_nombre text, p_tipo text, p_pais text, p_lema text, p_color int, p_emblema int) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare v_yo text := public.jc_yo(p_token); v_nombre text := public.jc_texto(p_nombre, 32);
+declare v_yo text := public.jc_yo(p_token); v_nombre text := public.jc_texto(p_nombre, 32); v_antes text;
 begin
   if v_yo is null or public.jc_rol(p_equipo, v_yo) is distinct from 'capitan' then return jsonb_build_object('error', 'permiso'); end if;
-  if char_length(v_nombre) < 3 then return jsonb_build_object('error', 'nombre'); end if;
+  if char_length(public.jc_nombre_base(v_nombre)) < 3 then return jsonb_build_object('error', 'nombre'); end if;
+  if public.jc_texto_mal(v_nombre) is not null then return jsonb_build_object('error', public.jc_texto_mal(v_nombre), 'campo', 'nombre'); end if;
+  if public.jc_texto_mal(p_lema) is not null then return jsonb_build_object('error', public.jc_texto_mal(p_lema), 'campo', 'lema'); end if;
+  select nombre into v_antes from public.jc_equipos where id = p_equipo for update;
+  if public.jc_veces('editar', null, p_equipo, interval '1 day') >= 20 then return jsonb_build_object('error', 'lim_editar'); end if;
+  if v_antes is distinct from v_nombre then
+    if exists (select 1 from public.jc_equipos where borrado is null and id <> p_equipo and public.jc_nombre_base(nombre) = public.jc_nombre_base(v_nombre)) then
+      return jsonb_build_object('error', 'repetido'); end if;
+    if public.jc_veces('nombre', null, p_equipo, interval '7 days') >= 3 then return jsonb_build_object('error', 'lim_nombre'); end if;
+    perform public.jc_anotar('nombre', v_yo, p_equipo);
+  end if;
+  perform public.jc_anotar('editar', v_yo, p_equipo);
   update public.jc_equipos set nombre = v_nombre,
     tipo = case when p_tipo in ('colegio', 'universidad', 'club', 'amigos', 'empresa', 'otro') then p_tipo else tipo end,
     pais = public.jc_texto(p_pais, 28), lema = public.jc_texto(p_lema, 80),
@@ -290,7 +352,10 @@ begin
   if exists (select 1 from public.jc_miembros where equipo = e.id and jugador = v_yo) then return jsonb_build_object('id', e.id, 'ya', true); end if;
   if (select count(*) from public.jc_miembros m join public.jc_equipos x on x.id = m.equipo where m.jugador = v_yo and x.borrado is null) >= 10 then
     return jsonb_build_object('error', 'demasiados'); end if;
-  if (select count(*) from public.jc_miembros where equipo = e.id) >= 300 then return jsonb_build_object('error', 'lleno'); end if;
+  if public.jc_veces('quitado', v_yo, e.id, interval '7 days') > 0 then return jsonb_build_object('error', 'quitado'); end if;
+  if public.jc_veces('unirse', v_yo, null, interval '1 day') >= 10 then return jsonb_build_object('error', 'lim_unirse'); end if;
+  if (select count(*) from public.jc_miembros where equipo = e.id) >= 200 then return jsonb_build_object('error', 'lleno_equipo'); end if;
+  perform public.jc_anotar('unirse', v_yo, e.id);
   insert into public.jc_miembros (equipo, jugador) values (e.id, v_yo);
   return jsonb_build_object('id', e.id);
 end $$;
@@ -322,6 +387,8 @@ begin
   if v_yo is null or public.jc_rol(p_equipo, v_yo) is distinct from 'capitan' then return jsonb_build_object('error', 'permiso'); end if;
   perform 1 from public.jc_equipos where id = p_equipo for update;
   if p_accion = 'codigo' then
+    if public.jc_veces('enlace', null, p_equipo, interval '1 day') >= 10 then return jsonb_build_object('error', 'lim_enlace'); end if;
+    perform public.jc_anotar('enlace', v_yo, p_equipo);
     v_codigo := public.jc_azar(6);
     update public.jc_equipos set codigo = v_codigo where id = p_equipo;
     return jsonb_build_object('codigo', v_codigo);
@@ -332,7 +399,10 @@ begin
     return jsonb_build_object('ok', true);
   end if;
   if p_jugador is null or p_jugador = v_yo or public.jc_rol(p_equipo, p_jugador) is null then return jsonb_build_object('error', 'jugador'); end if;
+  if public.jc_veces('capitan', v_yo, null, interval '1 hour') >= 50 then return jsonb_build_object('error', 'lim_admin'); end if;
+  perform public.jc_anotar('capitan', v_yo, p_equipo);
   if p_accion = 'quitar' then
+    perform public.jc_anotar('quitado', p_jugador, p_equipo);
     delete from public.jc_miembros where equipo = p_equipo and jugador = p_jugador;
     delete from public.jc_torneo_jugadores tj using public.jc_torneos t where tj.torneo = t.id and tj.jugador = p_jugador and tj.equipo = p_equipo and t.fin > now();
   elsif p_accion = 'capitan' then update public.jc_miembros set rol = 'capitan' where equipo = p_equipo and jugador = p_jugador;
@@ -360,11 +430,16 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare v_yo text := public.jc_yo(p_token); v_id text; v_nombre text := public.jc_texto(p_nombre, 40); v_inicio timestamptz := greatest(coalesce(p_inicio, now()), now());
 begin
   if v_yo is null or public.jc_rol(p_equipo, v_yo) is distinct from 'capitan' then return jsonb_build_object('error', 'permiso'); end if;
-  if char_length(v_nombre) < 3 then return jsonb_build_object('error', 'nombre'); end if;
+  if char_length(public.jc_nombre_base(v_nombre)) < 3 then return jsonb_build_object('error', 'nombre'); end if;
+  if public.jc_texto_mal(v_nombre) is not null then return jsonb_build_object('error', public.jc_texto_mal(v_nombre)); end if;
   if p_inicio < now() - interval '5 minutes' or p_inicio > now() + interval '60 days' then return jsonb_build_object('error', 'fecha'); end if;
   if p_minutos not in (20, 30, 45, 60, 90, 120) then return jsonb_build_object('error', 'duracion'); end if;
   if p_ritmo not in ('1+0', '2+1', '3+0', '3+2', '5+0', '5+3', '10+0', '10+5', '15+10') then return jsonb_build_object('error', 'ritmo'); end if;
-  if (select count(*) from public.jc_torneos where organizador = v_yo and not cancelado and fin > now()) >= 5 then return jsonb_build_object('error', 'limite'); end if;
+  if (select count(*) from public.jc_torneos where organizador = v_yo and not cancelado and fin > now()) >= 5 then return jsonb_build_object('error', 'lim_torneos_activos'); end if;
+  if (select count(*) from public.jc_torneos where equipo_org = p_equipo and not cancelado and fin > now()) >= 3 then return jsonb_build_object('error', 'lim_torneos_equipo'); end if;
+  if (select count(*) from public.jc_torneos where organizador = v_yo and creado > now() - interval '1 day') >= 5 then return jsonb_build_object('error', 'lim_torneos_dia'); end if;
+  if (select count(*) from public.jc_torneo_equipos te join public.jc_torneos t on t.id = te.torneo where te.equipo = p_equipo and not t.cancelado and t.fin > now()) >= 5 then
+    return jsonb_build_object('error', 'lim_inscripciones'); end if;
   v_id := 't' || public.jc_azar(5);
   insert into public.jc_torneos (id, nombre, organizador, equipo_org, inicio, fin, ritmo, lideres, max_equipos, publico, codigo)
   values (v_id, v_nombre, v_yo, p_equipo, v_inicio, v_inicio + make_interval(mins => p_minutos), p_ritmo,
@@ -413,6 +488,8 @@ begin
   if not t.publico and p_codigo is distinct from t.codigo then return jsonb_build_object('error', 'codigo'); end if;
   if exists (select 1 from public.jc_torneo_equipos where torneo = t.id and equipo = p_equipo) then return jsonb_build_object('ok', true); end if;
   if (select count(*) from public.jc_torneo_equipos where torneo = t.id) >= t.max_equipos then return jsonb_build_object('error', 'lleno'); end if;
+  if (select count(*) from public.jc_torneo_equipos te join public.jc_torneos x on x.id = te.torneo where te.equipo = p_equipo and not x.cancelado and x.fin > now()) >= 5 then
+    return jsonb_build_object('error', 'lim_inscripciones'); end if;
   insert into public.jc_torneo_equipos (torneo, equipo) values (t.id, p_equipo);
   return jsonb_build_object('ok', true);
 end $$;
@@ -487,6 +564,7 @@ begin
       order by t.fin < now(), t.inicio limit 20) t), '[]'::jsonb));
 end $$;
 
+revoke all on function public.jc_texto_mal(text), public.jc_veces(text, text, text, interval), public.jc_anotar(text, text, text), public.jc_nombre_base(text) from public, anon, authenticated;
 revoke all on function public.jc_texto(text, int), public.jc_azar(int), public.jc_yo(text), public.jc_clave_ok(text), public.jc_rol(text, text),
   public.jc_equipo_elo(text, text), public.jc_equipo_json(public.jc_equipos, text), public.jc_torneo_margen(public.jc_torneos),
   public.jc_torneo_puntos(text), public.jc_torneo_tabla(text), public.jc_torneos_cerrar(), public.jc_torneo_estado(public.jc_torneos),

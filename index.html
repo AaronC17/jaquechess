@@ -3895,13 +3895,20 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 @keyframes cvSalta { 40% { transform: translateY(-3px) scale(1.04); } }
 @keyframes cvDice { from { opacity: .4; transform: scale(.96); } }
 
-/* ═════ Equipos: portada, ficha del equipo, invitación, torneos y clasificación de equipos ═════ */
+/* ═════ Equipos: portada, ficha del equipo, invitación, torneos y clasificación de equipos ═════
+   Ritmo vertical: 40 px entre bloques (32 px en celular), 16 px del título a su contenido, 12 px entre tarjetas. */
 #v-equipos .wrap { container: ranking / inline-size; }
 #rkEq { container: ranking / inline-size; }
+#v-equipos .vHead { margin-bottom: 28px; }
+#v-equipos .vHead p { max-width: 62ch; }
+#eqBody > .rkHeading { margin: 40px 0 16px; min-height: 40px; }
+#eqBody > .rkHeading:first-child { margin-top: 0; }
+#eqBody > .rkHeading h2 { display: flex; align-items: baseline; gap: 10px; }
+#eqBody > .rkHeading .small { color: var(--mute); }
 
 /* Escudo: color del equipo, brillo, borde dorado y pieza de marfil. */
 .eqShield { width: 56px; height: 63px; flex: none; overflow: visible; filter: drop-shadow(0 3px 4px #1208035c); }
-.eqShield.xs { width: 34px; height: 38px; }
+.eqShield.xs { width: 30px; height: 34px; }
 .eqShield.sm { width: 44px; height: 50px; }
 .eqShield.lg { width: 84px; height: 95px; }
 .eqShield.xl { width: 112px; height: 126px; }
@@ -3911,18 +3918,22 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .eqS3 { fill: #fff; opacity: .07; }
 .eqShield .pieceArt { filter: drop-shadow(0 2px 1.5px #12060266); }
 
-.eqCrumb { margin: -12px 0 6px; }
+.eqCrumb { margin: -12px 0 8px; }
 .eqCrumb a { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--accent); font: 600 14px var(--text); text-decoration: none; }
 .eqCrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .eqCrumb .i { width: 18px; height: 18px; }
 .eqLoading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 160px; color: var(--mute); }
 .eqEmpty { margin-top: 8px; }
-.eqNote { padding: 18px 20px; border: 1px dashed var(--line2); border-radius: 12px; }
-.eqHeadBtns { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
-.eqCount { margin-left: 6px; color: var(--mute); font: 600 .7em var(--text); vertical-align: middle; }
-.eqNotice { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--area); color: var(--ink); font-size: 14px; }
-.eqNotice .i { color: var(--accent); }
-.eqRule { margin-top: 10px; }
+.eqNote { display: flex; align-items: center; gap: 12px; padding: 20px 22px; border: 1px dashed var(--line2); border-radius: 14px; background: color-mix(in srgb, var(--pan) 55%, transparent); color: var(--mute); line-height: 1.5; }
+.eqCount { color: var(--mute); font: 600 15px var(--text); font-variant-numeric: tabular-nums; }
+.eqNotice { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); border-radius: 12px; background: var(--area); color: var(--ink); font-size: 14px; line-height: 1.5; }
+.eqNotice .i { flex: none; color: var(--accent); margin-top: 1px; }
+.eqRule { margin-top: 12px; color: var(--mute); }
+/* Etiqueta pequeña con icono (ritmo, equipos, organizador). */
+.eqTags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.eqTag { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 9px 2px 7px; border-radius: 7px; background: var(--pan2); color: var(--mute); font: 500 13px/1.2 var(--text); white-space: nowrap; }
+.eqTag .i { width: 15px; height: 15px; color: var(--accent); }
+.eqTag .eqShield.xs { width: 16px; height: 18px; filter: none; }
 
 /* Botones sobre la madera oscura. */
 .homeJournal .btn.pri { --teal: #f4cf8b; --onPri: #29190d; --priHover: #ffe0a6; }
@@ -3931,44 +3942,93 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .homeJournal .lnk { color: #f6cb88; }
 .homeJournal :focus-visible { outline-color: #ffe2ad; }
 
-/* Portada sin equipo */
-.eqIntro { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(18px, 3cqi, 36px); padding: clamp(20px, 3cqi, 32px) clamp(18px, 3.4cqi, 36px); }
+/* ───── Portada sin equipo */
+.eqIntro { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(20px, 3cqi, 40px); padding: clamp(24px, 3.4cqi, 40px) clamp(20px, 3.6cqi, 40px); }
 .eqTrio { display: flex; align-items: flex-end; }
 .eqTrio .eqShield.sm { width: 58px; height: 66px; margin-bottom: 4px; }
 .eqTrio .eqShield.lg { width: 92px; height: 104px; margin: 0 -14px; position: relative; z-index: 1; }
 .eqTrio.sm .eqShield { width: 50px; height: 56px; margin: 0 -8px; }
 .eqTrio.sm .eqShield.sm { width: 40px; height: 45px; }
 .eqIntroTx h2 { font-size: clamp(24px, 3cqi, 30px); }
-.eqIntroTx p { margin-top: 8px; max-width: 58ch; color: #f3dec5; line-height: 1.5; }
-.eqPerks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
-.eqPerks li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #130b0857; border: 1px solid #edbe7e33; color: #f6e2c6; font: 600 13px var(--text); }
+.eqIntroTx p { margin-top: 10px; max-width: 58ch; color: #f3dec5; line-height: 1.55; }
+.eqPerks { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.eqPerks li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #130b0857; border: 1px solid #edbe7e33; color: #f6e2c6; font: 600 13px var(--text); }
 .eqPerks .i { width: 16px; height: 16px; color: #f4cf8b; }
-.eqIntroAct { display: grid; gap: 10px; }
+.eqIntroAct { display: grid; gap: 10px; min-width: 200px; }
 .eqIntroAct .btn { white-space: nowrap; }
 
-/* Tarjetas de equipo y de torneo */
-.eqGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; }
-.eqCard, .eqTor { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--pan); color: var(--ink); text-decoration: none; box-shadow: var(--sh1); transition: background var(--m2), border-color var(--m2), transform var(--m1); }
-.eqCard:hover, .eqTor:hover { border-color: var(--line2); background: color-mix(in srgb, var(--pan) 85%, var(--pan2)); }
-.eqCard:active, .eqTor:active { transform: translateY(1px); }
-.eqCard > .i, .eqTor > .i { margin-left: auto; color: var(--mute); width: 18px; height: 18px; }
-.eqCardTx, .eqTorTx { display: grid; gap: 2px; min-width: 0; }
-.eqCardTx b, .eqTorTx b { font: 650 17px/1.25 var(--text); overflow-wrap: anywhere; }
-.eqCardTx > span, .eqTorTx > span:not(.eqPill):not(.eqChamp) { color: var(--mute); font-size: 13px; line-height: 1.35; }
-.eqCardMeta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 4px; font-variant-numeric: tabular-nums; }
-.eqCardMeta .i { width: 15px; height: 15px; color: var(--gold); margin-left: 2px; }
-.eqCard .ia { margin-left: auto; }
-.eqCard .ia + .i { margin-left: 0; }
+/* ───── Tarjeta de equipo: franja del color del equipo con el damero, escudo y tres cifras. */
+.eqGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.eqCard {
+  --edge: light-dark(#d6c6b2, #0c0907);
+  position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 16px; padding: 18px 18px 14px;
+  border: 1px solid var(--line); border-radius: 16px; color: var(--ink); text-decoration: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--eq) 30%, var(--pan)) 0, color-mix(in srgb, var(--eq) 9%, var(--pan)) 46%, var(--pan) 78%);
+  box-shadow: 0 3px 0 var(--edge), 0 10px 18px -12px #190e0340, inset 0 1px #fff1;
+  transition: transform var(--m1), box-shadow var(--m1), border-color var(--m2), filter var(--m2);
+}
+.eqCard::before {
+  content: ""; position: absolute; inset: -60% -20% 40% 40%; z-index: -1; opacity: .07; transform: rotate(-18deg);
+  background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 50% 50% / 44px 44px;
+  mask-image: linear-gradient(200deg, #000 10%, transparent 70%);
+}
+.eqCard:hover { border-color: var(--line2); filter: brightness(1.04); }
+.eqCard:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge), 0 6px 12px -10px #190e0340; }
+.eqCardTop { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.eqCardTop .eqShield { width: 60px; height: 68px; }
+.eqCardTx { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.eqCardTx b { font: 700 19px/1.2 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.eqCardTx > span { color: var(--mute); font-size: 14px; }
+.eqCardTop .ia { align-self: flex-start; }
+.eqCardStats { display: flex; align-items: center; gap: 0; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
+.eqCardStats > span { display: grid; flex: 1; gap: 1px; color: var(--mute); font: 500 12px/1.3 var(--text); }
+.eqCardStats > span + span { padding-left: 14px; border-left: 1px solid var(--line); }
+.eqCardStats b { color: var(--ink); font: 700 18px/1.15 var(--display); font-variant-numeric: tabular-nums; }
+.eqCardStats > .i { flex: none; width: 20px; height: 20px; color: var(--mute); transition: transform var(--m2) var(--ease); }
+.eqCard:hover .eqCardStats > .i { transform: translateX(3px); color: var(--accent); }
 .ia.cap { background: color-mix(in srgb, var(--gold) 22%, var(--pan2)); color: var(--accent); }
-.eqTorList { display: grid; gap: 10px; }
-.eqTorIc { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 12px; background: var(--area); color: var(--accent); }
-.eqTorIc .i { width: 24px; height: 24px; }
-.eqTorTx .eqPill { justify-self: start; margin-bottom: 4px; }
-.eqChamp { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; color: var(--gold); font: 600 13px var(--text); }
+/* Hueco para crear otro equipo o unirse con un enlace. */
+.eqAdd { display: grid; align-content: center; justify-items: start; gap: 6px; padding: 18px; border: 1.5px dashed var(--line2); border-radius: 16px; background: color-mix(in srgb, var(--pan) 45%, transparent); }
+.eqAddIc { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 4px; border-radius: 11px; background: var(--area); color: var(--accent); }
+.eqAdd b { font: 700 17px/1.2 var(--display); }
+.eqAdd > span:not(.eqAddIc) { color: var(--mute); font-size: 14px; line-height: 1.45; }
+.eqAddBtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* ───── Tarjeta de torneo: a la izquierda, el cuándo (reloj en vivo, fecha o campeón). */
+.eqTorList { display: grid; gap: 12px; }
+.eqTor {
+  --k: var(--line2);
+  position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 14px 18px 14px 14px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--pan); color: var(--ink); text-decoration: none;
+  box-shadow: inset 4px 0 var(--k), var(--sh1); transition: background var(--m2), border-color var(--m2), transform var(--m1);
+}
+.eqTor:hover { border-color: var(--line2); background: color-mix(in srgb, var(--pan) 82%, var(--pan2)); }
+.eqTor:active { transform: translateY(1px); }
+.eqTor > .i { width: 20px; height: 20px; color: var(--mute); }
+.eqTor.k-live { --k: light-dark(#2f8a4c, #6fcf8f); }
+.eqTor.k-soon { --k: var(--blue); }
+.eqTor.k-done, .eqTor.k-closing { --k: var(--gold); }
+.eqTor.k-off { --k: var(--red); opacity: .8; }
+.eqTorWhen { display: grid; place-items: center; align-content: center; gap: 1px; min-height: 84px; border-radius: 12px; background: var(--pan2); text-align: center; font-variant-numeric: tabular-nums; }
+.eqTorWhen > .i { width: 30px; height: 30px; color: var(--gold); }
+.eqTorWhen.soon b { font: 700 28px/1 var(--display); letter-spacing: -.03em; }
+.eqTorWhen.soon span { color: var(--blue); font: 700 12px/1.2 var(--text); letter-spacing: .08em; text-transform: uppercase; }
+.eqTorWhen.soon small { margin-top: 3px; color: var(--mute); font: 500 12px var(--text); }
+.eqTorWhen.live { background: color-mix(in srgb, #3e9b5c 15%, var(--pan2)); color: light-dark(#23733c, #8fd6a4); }
+.eqTorWhen.live i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 22%, transparent); }
+.eqTorWhen.live b { margin-top: 4px; font: 700 12px/1.2 var(--text); letter-spacing: .08em; text-transform: uppercase; }
+.eqTorWhen.live span { color: var(--ink); font: 700 19px/1.1 var(--display); }
+.eqTorWhen.won { background: color-mix(in srgb, var(--gold) 16%, var(--pan2)); }
+.eqTorWhen.won .eqShield { width: 48px; height: 54px; }
+@media (prefers-reduced-motion: no-preference) { .eqTorWhen.live i { animation: eqPulse 1.6s ease-in-out infinite; } }
+.eqTorTx { display: grid; gap: 6px; min-width: 0; }
+.eqTorTx > b { font: 700 19px/1.2 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.eqTorTx .eqPill { justify-self: start; }
+.eqChamp { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font: 600 13px var(--text); }
 .eqChamp .i { width: 15px; height: 15px; }
 
 /* Estado del torneo */
-.eqPill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--pan2); color: var(--mute); font: 650 12px/1.3 var(--text); letter-spacing: .01em; white-space: nowrap; }
+.eqPill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--pan2); color: var(--mute); font: 650 12px/1.4 var(--text); letter-spacing: .01em; white-space: nowrap; }
 .eqPill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .eqPill.soon { background: color-mix(in srgb, var(--blue) 16%, var(--pan)); color: var(--blue); }
 .eqPill.live { background: color-mix(in srgb, #3e9b5c 18%, var(--pan)); color: light-dark(#23733c, #8fd6a4); }
@@ -3979,176 +4039,278 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .homeJournal .eqPill { background: #130b0866; }
 .homeJournal .eqPill.soon { color: #b9cdfb; } .homeJournal .eqPill.live { color: #9fe3b4; } .homeJournal .eqPill.closing, .homeJournal .eqPill.done { color: #f4cf8b; } .homeJournal .eqPill.off { color: #ffa7a4; }
 
-/* Clasificación de equipos */
+/* ───── Clasificación de equipos */
 .eqLadder .eqRankN, .eqMembers .eqRankN { width: 110px; text-align: right; color: var(--mute); font-size: 14px; padding-right: 8px; }
 .eqRankN small { font-size: 12px; }
-.eqRankTeam { display: flex; align-items: center; gap: 12px; padding-right: 10px; color: inherit; text-decoration: none; }
-.eqRankTeam > span { display: grid; gap: 2px; min-width: 0; }
+.eqRankTeam { display: flex; align-items: center; gap: 14px; padding-right: 10px; color: inherit; text-decoration: none; }
+.eqRankTeam > span { display: grid; gap: 3px; min-width: 0; }
 .eqRankTeam b { font: 650 16px/1.25 var(--text); overflow-wrap: anywhere; }
 .eqRankTeam span span { color: var(--mute); font-size: 13px; font-weight: 400; }
 .eqRankTeam::after { content: ""; position: absolute; inset: 0; }
+.eqRankTeam .eqShield.xs { width: 36px; height: 41px; }
 .eqLadder tbody tr:has(.eqRankTeam:is(:hover, :focus-visible)) { background: var(--pan2); }
 .eqLadder .rankScore, .eqMembers .rankScore { width: 84px; }
-.eqCups { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; color: var(--gold); font: 700 13px var(--text); vertical-align: 1px; }
+.eqCups { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; color: var(--gold); font: 700 13px var(--text); vertical-align: 1px; }
 .eqCups .i { width: 15px; height: 15px; }
 .eqDash { color: var(--mute); font-weight: 500; }
 .eqMembers .eqAct { width: 56px; text-align: right; }
-.eqCatSeg { margin: 0 0 14px; }
+.eqMembers .rankPlayer b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.eqCatSeg { margin: 0 0 16px; max-width: 520px; }
 .eqRkMe .eqShield.lg { width: 76px; height: 86px; }
 
-/* Ficha del equipo */
-.eqHero { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px clamp(18px, 3cqi, 32px); padding: clamp(18px, 2.8cqi, 28px) clamp(18px, 3.2cqi, 32px); }
-.eqLema { margin: 0 0 12px; color: #f3dec5; font: italic 500 16px/1.45 var(--serif); }
-.eqStats { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: start; gap: 6px clamp(18px, 3.2cqi, 36px); margin: 0; }
-.eqStats div { display: grid; gap: 2px; }
-.eqStats dt { color: #e6cdb1; font: 600 12px/1.3 var(--text); letter-spacing: .05em; text-transform: uppercase; }
-.eqStats dd { margin: 0; color: #fff2dc; font: 700 26px/1.1 var(--display); font-variant-numeric: tabular-nums; }
-.eqStats small { display: block; margin-top: 2px; color: #e6cdb1; font: 500 12px var(--text); }
-.eqHeroAct { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.eqHeroAct .btn { min-height: 44px; }
-.eqMore { width: 44px; padding: 0; }
-.eqInvite { grid-column: 1 / -1; display: grid; gap: 10px; padding: 16px; border-radius: 12px; background: #130b0866; border: 1px solid #edbe7e40; }
-.eqInvite p { color: #f6e2c6; font-size: 14px; }
-.eqInvite b { color: #fff2dc; }
-.eqLinkRow { display: flex; gap: 8px; }
-.eqLinkRow .inp { background: #fff8ee; color: #2a1a0e; border-color: #edbe7e66; font-size: 14px; }
-.eqSmallLnk { justify-self: start; min-height: 32px; font-size: 13px; }
-.eqSmallLnk .i { width: 16px; height: 16px; }
+/* ───── Ficha del equipo: escudo, lema y acciones arriba; cuatro cifras en fichas debajo. */
+.eqHero { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px clamp(20px, 3cqi, 32px); padding: clamp(22px, 3cqi, 32px); }
+.eqHero > .eqShield.xl { width: 104px; height: 117px; }
+.eqHeroTx { display: grid; gap: 10px; min-width: 0; }
+.eqLema { margin: 0; color: #f6e4c9; font: italic 500 clamp(17px, 2cqi, 20px)/1.4 var(--serif); text-wrap: balance; }
+.eqRole { display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 5px 12px 5px 9px; border-radius: 999px; background: #130b0866; border: 1px solid #edbe7e33; color: #f6e2c6; font: 600 13px var(--text); }
+.eqRole .i { width: 16px; height: 16px; color: #f4cf8b; }
+.eqHeroAct { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.eqHeroAct .btn { min-height: 46px; white-space: nowrap; }
+.eqMore { width: 46px; padding: 0; }
+/* Fichas de cifras sobre la madera (ficha del equipo y torneo). */
+.eqFacts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.eqFacts div { display: grid; align-content: start; gap: 4px; padding: 14px 16px; border-radius: 12px; background: #130b0873; border: 1px solid #edbe7e26; box-shadow: inset 0 1px #f3c08e14; }
+.eqFacts dt { color: #e3c9aa; font: 500 13px/1.3 var(--text); }
+.eqFacts dd { margin: 0; color: #fff2dc; font: 700 22px/1.15 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.eqFacts dd small { display: block; margin-top: 3px; color: #d9bd9c; font: 500 12px/1.3 var(--text); letter-spacing: 0; }
+.eqTorHero .eqFacts dd { font-size: 17px; line-height: 1.3; }
+/* Invitar: enlace, copiar y WhatsApp. */
+.eqInvite { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 16px; padding: 18px; border-radius: 14px; background: #130b0880; border: 1px solid #edbe7e40; }
+.eqInvIc { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #f4cf8b24; color: #f4cf8b; }
+.eqInvTx b { color: #fff2dc; font: 700 17px/1.25 var(--display); }
+.eqInvTx p { margin-top: 4px; color: #ecd4b8; font-size: 14px; line-height: 1.5; }
+.eqLinkRow { grid-column: 1 / -1; display: flex; gap: 0; border-radius: 11px; background: #fff8ee; box-shadow: 0 0 0 1px #edbe7e66; }
+.eqLinkRow .inp { flex: 1; min-width: 0; border: 0; border-radius: 11px 0 0 11px; background: transparent; color: #2a1a0e; font: 500 14px var(--text); text-overflow: ellipsis; }
+.eqLinkRow .inp:focus-visible { outline-offset: -2px; }
+.eqLinkRow .btn { margin: 4px; min-height: 40px; border-radius: 8px; }
+.eqInvFoot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.eqInvFoot:empty { display: none; }
+.eqSmallLnk { min-height: 36px; font-size: 13px; }
+.eqSmallLnk .i, .eqInvFoot .btn .i { width: 16px; height: 16px; }
 
-/* Invitación */
-.eqJoin { justify-items: center; gap: 8px; max-width: 560px; margin: 0 auto; padding: 32px 24px; text-align: center; }
-.eqJoin .eyebrow { margin: 10px 0 0; color: #f4cf8b; }
-.eqJoin h2 { font-size: clamp(26px, 4cqi, 34px); }
+/* ───── Invitación */
+.eqJoin { justify-items: center; gap: 10px; max-width: 560px; margin: 0 auto; padding: 36px 28px 32px; text-align: center; }
+.eqJoin .eyebrow { margin: 12px 0 0; color: #f4cf8b; }
+.eqJoin h2 { font-size: clamp(28px, 4cqi, 36px); }
 .eqJoinWhere { color: #ecd4b8; font-size: 15px; }
-.eqJoin .eqLema { margin: 4px 0 0; }
-.eqJoin .btn.big { margin-top: 16px; width: min(100%, 360px); }
+.eqJoin .eqLema { margin-top: 4px; }
+.eqJoin .btn.big { margin-top: 18px; width: min(100%, 360px); }
 .eqJoinMe { color: #e6cdb1; font-size: 13px; }
 
-/* Torneo */
-.eqTorHero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 28px; padding: clamp(20px, 3cqi, 32px); }
-.eqClock { display: grid; gap: 10px; justify-items: start; }
-.eqCount2 { display: grid; gap: 2px; }
-.eqCount2 span { color: #e6cdb1; font: 600 12px var(--text); letter-spacing: .06em; text-transform: uppercase; }
-.eqCount2 b { color: #fff2dc; font: 700 clamp(40px, 6.5cqi, 60px)/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.eqWinner { display: flex; align-items: center; gap: 14px; }
+/* ───── Torneo */
+.eqTorHero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 22px 28px; padding: clamp(22px, 3cqi, 32px); }
+.eqClock { display: grid; gap: 12px; justify-items: start; }
+.eqCount2 { display: grid; gap: 4px; margin: 0; }
+.eqCount2 span { color: #e3c9aa; font: 500 14px var(--text); }
+.eqCount2 b { color: #fff2dc; font: 700 clamp(44px, 6.5cqi, 64px)/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.eqWinner { display: flex; align-items: center; gap: 16px; }
 .eqWinner .clubCup { width: clamp(70px, 10cqi, 104px); }
-.eqWinner h2 { font-size: clamp(24px, 3.4cqi, 32px); }
-.eqWinner .eyebrow { margin: 0 0 4px; color: #f4cf8b; }
-.eqWinner p:last-child { color: #ecd4b8; margin-top: 4px; }
-.eqFacts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; border-radius: 12px; overflow: hidden; background: #edbe7e2e; }
-.eqFacts div { padding: 12px 14px; background: #1a0f0ad9; }
-.eqFacts dt { color: #e6cdb1; font: 600 11px/1.3 var(--text); letter-spacing: .06em; text-transform: uppercase; }
-.eqFacts dd { margin: 3px 0 0; color: #fff2dc; font: 650 15px/1.3 var(--text); font-variant-numeric: tabular-nums; }
-.eqTorAct { grid-column: 2; grid-row: 1; display: grid; gap: 10px; justify-items: end; max-width: 340px; text-align: right; }
-.eqTorAct .btn.big { min-width: 240px; }
+.eqWinner h2 { font-size: clamp(26px, 3.4cqi, 34px); }
+.eqWinner .eyebrow { margin: 0 0 6px; color: #f4cf8b; }
+.eqWinner p:last-child { color: #ecd4b8; margin-top: 6px; }
+.eqTorAct { grid-column: 2; grid-row: 1; display: grid; gap: 12px; justify-items: end; max-width: 360px; text-align: right; }
+.eqTorAct .btn.big { min-width: 250px; }
 .eqPlay.searching { background: #f6e2c6; border-color: #f6e2c6; }
-.eqStatus { color: #f3dec5; font-size: 14px; line-height: 1.45; }
-.eqTools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: -4px; }
+.eqStatus { color: #f3dec5; font-size: 14px; line-height: 1.5; }
+.eqTools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 24px; padding-top: 2px; }
 .eqTools .lnk { min-height: 36px; font-size: 14px; }
 .homeJournal .lnk.eqDanger { color: #ffb3ab; }
 .eqTorHero.won { grid-template-columns: minmax(0, 1fr); }
 .eqTorHero.won .eqTorAct { grid-column: 1; grid-row: auto; justify-items: start; text-align: left; max-width: none; }
 .eqTorHero.won .eqTorAct:not(:has(*)) { display: none; }
 
-.eqTable { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.eqRow { border: 1px solid var(--line); border-radius: 12px; background: var(--pan); box-shadow: var(--sh1); overflow: hidden; }
-.eqRow.me { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: inset 3px 0 var(--accent), var(--sh1); }
-.eqRowMain { display: grid; grid-template-columns: 36px auto minmax(0, 1fr) auto 40px; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; }
+/* Tabla de equipos del torneo: fila con barra de puntos del color del equipo. */
+.eqTable { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.eqRow { border: 1px solid var(--line); border-radius: 14px; background: var(--pan); box-shadow: var(--sh1); overflow: hidden; }
+.eqRow.me { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: inset 4px 0 var(--accent), var(--sh1); }
+.eqRowMain { display: grid; grid-template-columns: 36px auto minmax(0, 1fr) auto 40px; align-items: center; gap: 14px; padding: 12px 12px 12px 16px; }
 .eqRowMain .lpos { justify-self: center; }
-.eqRowTx { display: grid; gap: 2px; }
-.eqRowTx b { font: 650 16px/1.25 var(--text); overflow-wrap: anywhere; }
-.eqRowTx span { color: var(--mute); font-size: 13px; }
-.eqPts { display: grid; justify-items: end; line-height: 1; }
-.eqPts b { font: 700 26px var(--display); font-variant-numeric: tabular-nums; }
-.eqPts span { color: var(--mute); font-size: 12px; margin-top: 3px; }
+.eqRowTx { display: grid; gap: 4px; min-width: 0; }
+.eqRowTx b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 650 17px/1.25 var(--text); overflow-wrap: anywhere; }
+.eqRowTx > span:not(.eqBar) { color: var(--mute); font-size: 13px; }
+.eqBar { display: block; height: 6px; max-width: 360px; margin-top: 4px; border-radius: 3px; background: var(--pan2); overflow: hidden; }
+.eqBar i { display: block; height: 100%; min-width: 6px; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--eq) 70%, #fff), var(--eq)); }
+.eqPts { display: grid; justify-items: end; line-height: 1; padding-left: 8px; }
+.eqPts b { font: 700 28px var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.eqPts span { color: var(--mute); font-size: 12px; margin-top: 4px; }
 .eqExpand .i { transition: transform var(--m2); }
 .eqExpand[aria-expanded=true] .i { transform: rotate(180deg); }
-.eqLeaders { display: grid; margin: 0; padding: 4px 12px 10px 62px; list-style: none; border-top: 1px solid var(--line); background: var(--pan3); counter-reset: lid; }
-.eqLeaders li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
+.eqLeaders { display: grid; margin: 0; padding: 6px 16px 10px 66px; list-style: none; border-top: 1px solid var(--line); background: var(--pan3); }
+.eqLeaders li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
 .eqLeaders li:last-child { border-bottom: 0; }
 .eqLeaders li.counts { color: var(--ink); }
-.eqLeaders li > span { display: grid; }
-.eqLeaders b { font: 600 14px var(--text); overflow-wrap: anywhere; }
+.eqLeaders li > span { display: grid; gap: 2px; }
+.eqLeaders b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font: 600 14px var(--text); overflow-wrap: anywhere; }
 .eqLeaders small { font-size: 12px; color: var(--mute); }
-.eqLeaders em { font: 700 17px var(--display); font-style: normal; font-variant-numeric: tabular-nums; }
-.eqLeaders .ia { margin-left: 4px; font-size: 11px; }
+.eqLeaders em { font: 700 18px var(--display); font-style: normal; font-variant-numeric: tabular-nums; }
+.eqLeaders .ia { font-size: 11px; }
 .eqLeaders li:not(.counts) { opacity: .72; }
 
-.eqRules { margin-top: 28px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--pan3); }
-.eqRules h3 { font-size: 17px; margin-bottom: 10px; }
-.eqRules ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin: 0; padding: 0; list-style: none; }
-.eqRules li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink); line-height: 1.45; }
-.eqRules .i { color: var(--accent); margin-top: 1px; }
+/* Cómo se juega: cuatro fichas con icono. */
+.eqRules { margin-top: 40px; }
+.eqRules h2 { margin-bottom: 16px; font-size: clamp(20px, 2.35cqi, 24px); }
+.eqRules ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.eqRules li { display: grid; align-content: start; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--pan3); font-size: 14px; line-height: 1.5; color: var(--mute); }
+.eqRules li > span:last-child { display: grid; gap: 4px; }
+.eqRules b { color: var(--ink); font: 700 16px/1.25 var(--display); letter-spacing: -.01em; }
+.eqRuleIc { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--area); color: var(--accent); }
+.eqRuleIc .i { width: 20px; height: 20px; }
 
-/* Ventana de Equipos */
-.eqDlgTx { color: var(--ink); font-size: 15px; line-height: 1.5; }
-#mEq .menuList { display: grid; gap: 2px; margin: 0 -12px; }
-#mEq .mVal { display: block; margin-left: auto; color: var(--mute); font: 400 12px var(--text); text-align: right; max-width: 18ch; }
-.eqPickI .eqShield { width: 30px; height: 34px; }
-.eqPickI .i:last-child { margin-left: auto; }
-.eqPreview { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(125deg, #321c11a8, #1c130ffd 92%), var(--veta) center / cover, #704527; background-blend-mode: normal, overlay; color: #fff2dc; }
-.eqPreview > span:last-child { display: grid; gap: 2px; min-width: 0; }
-.eqPreview b { font: 700 20px/1.2 var(--display); overflow-wrap: anywhere; }
-.eqPreview span span { color: #e6cdb1; font-size: 13px; }
-.eqChips, .eqTcs { display: flex; flex-wrap: wrap; gap: 8px; }
-.eqTcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.eqChip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--pan); color: var(--ink); font: 600 14px var(--text); transition: background var(--m2), border-color var(--m2); }
-.eqTcs .eqChip { border-radius: 10px; flex-direction: column; gap: 0; min-height: 52px; }
-.eqTcs .eqChip b { font: 700 16px var(--display); font-variant-numeric: tabular-nums; }
-.eqTcs .eqChip small { color: var(--mute); font-size: 12px; font-weight: 500; }
+/* ───── Ventana de Equipos */
+#mEq .mHead { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+#mEq .mHead .mIntro { margin-top: 6px; max-width: 52ch; }
+#mEq .mBody { padding-top: 20px; gap: 22px; }
+#mEq .lbl { margin-bottom: 8px; color: var(--ink); font: 600 14px/1.3 var(--text); letter-spacing: 0; text-transform: none; }
+#mEq .lbl span { color: var(--mute); font-weight: 400; }
+#mEq .lblRow { margin-bottom: 8px; } #mEq .lblRow .lbl { margin: 0; }
+#mEq .mact .btn .i { width: 18px; height: 18px; }
+.eqDlgTx { color: var(--ink); font-size: 15px; line-height: 1.55; }
+/* Grupos con su título pequeño, separados por una línea. */
+.eqGroup { display: grid; gap: 18px; }
+.eqGroup + .eqGroup { padding-top: 22px; border-top: 1px solid var(--line); }
+.eqGroupT { margin: 0 0 -6px; color: var(--accent); font: 700 12px/1.3 var(--text); letter-spacing: .1em; text-transform: uppercase; }
+/* Crear o editar equipo: vista previa a la izquierda (arriba en celular). */
+.eqForm { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
+.eqFields { display: grid; gap: 22px; min-width: 0; }
+.eqPreview {
+  position: sticky; top: 0; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 26px 18px 22px; border-radius: 16px; text-align: center; color: #fff2dc;
+  background: radial-gradient(120% 70% at 50% 0, color-mix(in srgb, var(--eq, #7a4526) 80%, transparent), transparent 75%), linear-gradient(160deg, #321c11c0, #1c130ffd 92%), var(--veta) center / cover, #704527;
+  background-blend-mode: normal, normal, overlay; border: 1px solid #513321; box-shadow: inset 0 1px #f3c08e55, inset 0 0 0 5px #23130733, 0 3px #1e110b;
+  transition: background var(--m3);
+}
+.eqPrevShield { display: block; margin-bottom: 10px; }
+.eqPreview b { font: 700 21px/1.2 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.eqPreview > span:not(.eqPrevShield) { color: #e6cdb1; font-size: 13px; }
+.eqPreview i { margin-top: 6px; color: #f6e4c9; font: italic 500 14px/1.4 var(--serif); overflow-wrap: anywhere; }
+.eqPreview i:empty { display: none; }
+.eqChips { display: flex; flex-wrap: wrap; gap: 8px; }
+.eqChip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--pan); color: var(--ink); font: 600 14px var(--text); transition: background var(--m2), border-color var(--m2); }
 .eqChip:hover { border-color: var(--line2); }
-.eqChip[aria-checked=true] { background: var(--area2); border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
-.eqPieces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.eqPieces button { display: grid; place-items: center; aspect-ratio: 1; max-height: 60px; border: 1px solid var(--line); border-radius: 12px; background: var(--pan2); }
-.eqPieces button .mp { display: block; width: 42px; height: 42px; max-width: 80%; max-height: 80%; }
-.eqPieces button .pieceArt { display: block; width: 100%; height: 100%; }
-.eqPieces button[aria-checked=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--area2); }
-.eqColors { display: grid; grid-template-columns: repeat(8, minmax(0, 40px)); gap: 10px; }
-.eqColors button { width: 100%; aspect-ratio: 1; height: auto; border-radius: 50%; border: 2px solid var(--pan); background: var(--eq); box-shadow: 0 0 0 1px var(--line2); }
-.eqColors button[aria-checked=true] { box-shadow: 0 0 0 2px var(--accent); }
-.eqColors button[aria-checked=true]::after { content: ""; display: block; width: 100%; height: 100%; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 55% no-repeat; }
+.eqChip[aria-checked=true] { background: var(--area2); border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.eqPieces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; container: niveles / inline-size; }
+.eqPieces .lvO { min-height: 74px; }
+.eqColors { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; max-width: 420px; }
+.eqColors button { width: 100%; max-width: 44px; aspect-ratio: 1; height: auto; padding: 0; border-radius: 50%; border: 3px solid var(--pan); background: radial-gradient(circle at 35% 30%, #fff4, transparent 55%), var(--eq); box-shadow: 0 0 0 1px var(--line2), 0 2px 4px -1px #0004; transition: transform var(--m2) var(--ease), box-shadow var(--m2); }
+.eqColors button:hover { transform: scale(1.06); }
+.eqColors button[aria-checked=true] { box-shadow: 0 0 0 2px var(--accent), 0 2px 6px -1px #0006; transform: scale(1.08); }
+.eqColors button[aria-checked=true]::after { content: ""; display: block; width: 100%; height: 100%; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 50% no-repeat; }
+#eqColName { color: var(--accent); font-weight: 600; }
 .eqTwo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .eqSeg6 { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row; }
-#eqTorDate { margin-top: 8px; }
+#eqTorDate { margin-top: 10px; }
+#mEq .tcRow { grid-template-columns: 96px minmax(0, 1fr); }
+#mEq .tcChips { grid-auto-columns: minmax(0, 72px); justify-content: start; }
+#mEq .tcO { min-height: 42px; font-size: 15px; }
+/* Opciones grandes (quién puede inscribirse). */
+.eqOpts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.eqOpt { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--pan); color: var(--ink); text-align: left; transition: border-color var(--m2), background var(--m2), box-shadow var(--m2); }
+.eqOpt:hover { border-color: var(--line2); }
+.eqOpt[aria-checked=true] { border-color: var(--accent); background: var(--area); box-shadow: inset 0 0 0 1px var(--accent); }
+.eqOpt > span:last-child { display: grid; gap: 3px; }
+.eqOpt b { font: 650 15px/1.25 var(--text); }
+.eqOpt small { color: var(--mute); font-size: 13px; line-height: 1.4; }
+.eqOptIc { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--pan2); color: var(--mute); }
+.eqOpt[aria-checked=true] .eqOptIc { background: var(--area2); color: var(--accent); }
+.eqOptIc .i { width: 18px; height: 18px; }
+/* Pegar un enlace: campo con icono y tres pasos. */
+.eqPasteBox { position: relative; }
+.eqPasteBox > .i { position: absolute; left: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--mute); pointer-events: none; }
+.eqPasteBox .inp { width: 100%; padding-left: 42px; }
+.eqSteps { display: grid; gap: 12px; margin: 0; padding: 16px 18px; border-radius: 12px; background: var(--pan3); border: 1px solid var(--line); list-style: none; counter-reset: paso; }
+.eqSteps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; color: var(--mute); font-size: 14px; line-height: 1.5; counter-increment: paso; }
+.eqSteps li::before { content: counter(paso); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--area2); color: var(--accent); font: 700 12px var(--text); }
+/* Menús de opciones: cabecera con escudo o avatar; lo que borra, aparte y en rojo. */
+.eqMenuHead { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--pan3); border: 1px solid var(--line); }
+.eqMenuHead > span { display: grid; gap: 3px; min-width: 0; }
+.eqMenuHead b { font: 700 17px/1.25 var(--display); overflow-wrap: anywhere; }
+.eqMenuHead small { color: var(--mute); font-size: 13px; }
+.eqMenuHead .avt { width: 44px; height: 44px; border-radius: 12px; }
+.eqMenu { display: grid; gap: 4px; margin: 0 -8px; }
+.eqMenu:empty { display: none; }
+.eqMenuDanger { padding-top: 10px; border-top: 1px solid var(--line); margin-top: -8px; }
+.eqMenuI { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); text-align: left; transition: background var(--m2); }
+.eqMenuI:hover { background: var(--pan2); }
+.eqMenuI > span:not(.eqMenuIc) { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.eqMenuI b { font: 600 15px/1.3 var(--text); overflow-wrap: anywhere; }
+.eqMenuI small { color: var(--mute); font: 400 13px/1.4 var(--text); }
+.eqMenuI > .i { flex: none; color: var(--mute); }
+.eqMenuIc { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--pan2); color: var(--accent); }
+.eqMenuIc .i { width: 19px; height: 19px; }
+.eqMenuI.warnI b { color: var(--red); }
+.eqMenuI.warnI .eqMenuIc { background: color-mix(in srgb, var(--red) 13%, var(--pan)); color: var(--red); }
+/* Confirmaciones */
+.eqConfirm { display: flex; gap: 16px; align-items: flex-start; }
+.eqConfIc { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--area2); color: var(--accent); }
+.eqConfirm.danger .eqConfIc { background: color-mix(in srgb, var(--red) 14%, var(--pan)); color: var(--red); }
+.eqConfirm .eqDlgTx { padding-top: 2px; }
 
-/* Celular */
+/* ───── Celular */
 @media (max-width: 767px) {
+  #eqBody > .rkHeading { margin: 32px 0 14px; }
   .eqIntro { grid-template-columns: 1fr; justify-items: start; }
   .eqIntroAct { grid-template-columns: 1fr; width: 100%; }
-  .eqHero { grid-template-columns: auto minmax(0, 1fr); }
-  .eqHero .eqShield.xl { width: 76px; height: 86px; align-self: start; }
-  .eqStats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
-  .eqStats dd { font-size: 22px; }
-  .eqHeroAct { grid-column: 1 / -1; justify-content: stretch; }
-  .eqHeroAct .btn.pri { flex: 1; }
+  .eqGrid { gap: 12px; }
+  .eqCard { padding: 16px 16px 12px; }
+  .eqTor { grid-template-columns: 68px minmax(0, 1fr) auto; gap: 14px; padding: 12px 12px 12px 10px; }
+  .eqTorWhen { min-height: 76px; }
+  .eqTorWhen.soon b { font-size: 24px; }
+  .eqTorWhen.live span { font-size: 16px; }
+  .eqTorTx > b { font-size: 17px; }
+  .eqTag:nth-child(3) { display: none; }
+  .eqHero { grid-template-columns: auto minmax(0, 1fr); gap: 18px 16px; }
+  .eqHero > .eqShield.xl { width: 64px; height: 72px; }
+  .eqHero { padding: 18px; }
+  .eqHeroAct { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; }
+  .eqHeroAct .btn { min-width: 0; padding-inline: 12px; }
+  .eqHeroAct .btn:only-child, .eqHeroAct .btn.pri:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .eqLema { font-size: 16px; }
+  .eqRole { padding: 4px 10px 4px 8px; border-radius: 12px; font-size: 12.5px; }
+  .eqFacts { grid-template-columns: 1fr 1fr; }
+  .eqFacts div { padding: 12px 14px; }
+  .eqFacts dd { font-size: 20px; }
+  .eqInvite { padding: 16px; gap: 12px 14px; }
   .eqTorHero { grid-template-columns: 1fr; }
   .eqTorHero > .eqTorAct { order: 1; }
   .eqTorHero > .eqFacts { order: 2; }
   .eqTorHero > .eqTools { order: 3; }
-  .rkHeading:has(> .small) { flex-direction: column; align-items: flex-start; gap: 2px; }
+  #eqBody > .rkHeading:has(> .small) { flex-direction: column; align-items: flex-start; gap: 2px; }
   .eqTorAct { grid-column: 1; grid-row: auto; justify-items: stretch; text-align: left; max-width: none; }
   .eqTorAct .btn.big { min-width: 0; width: 100%; }
-  .eqFacts { grid-template-columns: 1fr 1fr; }
-  .eqRules ul { grid-template-columns: 1fr; }
-  .eqRowMain { grid-template-columns: 26px auto minmax(0, 1fr) auto 36px; gap: 10px; padding: 10px 6px 10px 10px; }
+  .eqRowMain { grid-template-columns: 26px auto minmax(0, 1fr) auto 36px; gap: 10px; padding: 12px 6px 12px 10px; }
   .eqRowMain .eqShield.sm { width: 36px; height: 41px; }
+  .eqRowTx b { font-size: 16px; }
   .eqLeaders { padding-left: 16px; }
-  .eqLadder .eqRankN { display: none; }
-  .eqMembers .eqRankN { display: none; }
-  .eqRankTeam .eqShield.xs { width: 30px; height: 34px; }
+  .eqTorHero .eqFacts dd { font-size: 15px; }
+  .eqRules ul { gap: 10px; }
+  .eqRules li { grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 14px; }
+  .eqRuleIc { width: 34px; height: 34px; }
+  .eqLadder .eqRankN, .eqMembers .eqRankN { display: none; }
+  .eqRankTeam .eqShield.xs { width: 32px; height: 36px; }
+  .eqForm { grid-template-columns: 1fr; gap: 20px; }
+  .eqPreview { position: static; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 2px 16px; padding: 16px; text-align: left; }
+  .eqPrevShield { grid-row: span 3; margin: 0; }
+  .eqPrevShield .eqShield.xl { width: 64px; height: 72px; }
+  .eqPreview b { font-size: 18px; }
   .eqTwo { grid-template-columns: 1fr; }
   .eqSeg6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .eqPieces { gap: 6px; }
-  .eqColors { gap: 6px; justify-content: space-between; }
-  .eqHeadBtns .lnk { font-size: 13px; }
-  .rkHeading:has(.eqHeadBtns) { flex-wrap: wrap; }
+  .eqPieces .lvO { min-height: 64px; }
+  .eqPieces .lvO .mp { width: 32px; height: 32px; }
+  .eqColors { gap: 8px; }
+  .eqOpts { grid-template-columns: 1fr; }
+  #mEq .tcRow { grid-template-columns: 84px minmax(0, 1fr); }
+  #mEq .tcChips { grid-auto-columns: minmax(0, 1fr); }
 }
 @media (max-width: 400px) {
-  .eqLinkRow { flex-direction: column; }
-  .eqCard .ia { display: none; }
+  .eqCardStats > span + span { padding-left: 10px; }
+  .eqTor { grid-template-columns: 60px minmax(0, 1fr); }
+  .eqTor > .i { display: none; }
+  .eqPieces .lvO .lvE { font-size: 11px; }
 }
 .eqEndPts { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; color: var(--accent); font: 600 13px var(--text); }
 .eqEndPts .i { width: 16px; height: 16px; }
+.eqFormErr { margin: 0; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--red) 10%, var(--pan)); border: 1px solid color-mix(in srgb, var(--red) 30%, var(--line)); }
 
 </style>
 </head>
@@ -5492,7 +5654,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 
 <div class="modal" id="mEq" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mEqT">
 <div class="grab" aria-hidden="true"></div>
-<div class="mHead"><h2 id="mEqT">Equipos</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="mHead"><div class="eqHeadTx"><h2 id="mEqT">Equipos</h2><p class="mIntro" id="mEqIntro" hidden></p></div><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div class="mBody" id="mEqBody"></div>
 <div class="mact" id="mEqAct"></div>
 </div></div>
@@ -13166,7 +13328,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('8de0f633975a')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('abbbcb399fd0')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }
@@ -14140,7 +14302,24 @@ const EQ_RITMOS = ['1+0', '2+1', '3+0', '3+2', '5+0', '5+3', '10+0', '10+5', '15
 const EQ_DURACIONES = [20, 30, 45, 60, 90, 120];
 const EQ_ERR = {
   perfil: 'Crea tu perfil para usar los equipos.',
-  nombre: 'El nombre debe tener al menos 3 letras.',
+  nombre: 'El nombre debe tener al menos 3 letras o números.',
+  texto_enlace: 'Quita el enlace o el correo: los nombres y lemas no pueden llevar direcciones.',
+  texto_feo: 'Ese texto tiene una palabra que no se permite. Prueba con otro.',
+  texto_raro: 'Evita repetir tantas veces la misma letra o signo.',
+  repetido: 'Ya hay un equipo con ese nombre. Prueba con otro o agrega tu ciudad o colegio.',
+  lim_equipos_dia: 'Puedes crear hasta 3 equipos al día. Vuelve a intentarlo mañana.',
+  lim_equipos_mes: 'Puedes crear hasta 10 equipos al mes. Si tienes alguno sin usar, ciérralo y únete a los que ya existen.',
+  lim_nombre: 'El nombre del equipo se puede cambiar hasta 3 veces por semana. Vuelve a intentarlo en unos días.',
+  lim_editar: 'Ya hiciste muchos cambios hoy en este equipo. Vuelve a intentarlo mañana.',
+  lim_enlace: 'Ya creaste 10 enlaces nuevos hoy. El último sigue funcionando.',
+  lim_unirse: 'Te uniste a muchos equipos hoy. Vuelve a intentarlo mañana.',
+  lim_admin: 'Hiciste muchos cambios de jugadores seguidos. Espera un rato y vuelve a intentarlo.',
+  quitado: 'Un capitán te quitó de este equipo hace poco. Podrás volver a unirte en unos días.',
+  lleno_equipo: 'Este equipo ya tiene 200 jugadores, que es el máximo.',
+  lim_torneos_activos: 'Ya organizas 5 torneos que no han terminado. Espera a que termine alguno para crear otro.',
+  lim_torneos_equipo: 'Tu equipo ya organiza 3 torneos que no han terminado. Espera a que termine alguno.',
+  lim_torneos_dia: 'Puedes crear hasta 5 torneos al día. Vuelve a intentarlo mañana.',
+  lim_inscripciones: 'Tu equipo ya está en 5 torneos que no han terminado, que es el máximo a la vez.',
   demasiados: 'Ya estás en 10 equipos. Sal de alguno para unirte a otro.',
   limite: 'Llegaste al límite por ahora. Vuelve a intentarlo más tarde.',
   permiso: 'Solo un capitán del equipo puede hacer eso.',
@@ -14224,10 +14403,20 @@ function eqNeedProfile(next) {
   if (!PROF) { openProf(() => eqHello().then(ok => ok ? next() : toast('No se pudo conectar. Revisa tu conexión y vuelve a intentarlo.'))); return; }
   eqHello().then(ok => ok ? next() : toast('No se pudo conectar. Revisa tu conexión y vuelve a intentarlo.'));
 }
-function eqFail(r) {
-  if (!r) toast('No se pudo conectar. Revisa tu conexión y vuelve a intentarlo.');
-  else if (r.error) toast(EQ_ERR[r.error] || 'No se pudo completar. Vuelve a intentarlo.');
-  return !r || !!r.error;
+// Revisión rápida de textos antes de enviarlos (la que cuenta es la del servidor).
+function eqTextoMal(t) {
+  t = String(t || '');
+  if (!t.trim()) return '';
+  if (/(https?:|www\.|:\/\/|\.(com|net|org|io|gg|ly|me|xyz|ru|tk|co|cr|es|mx)(\b|\/)|[a-z0-9._-]+@[a-z0-9-]+\.)/i.test(t)) return 'texto_enlace';
+  if (/(.)\1{5,}/u.test(t)) return 'texto_raro';
+  return '';
+}
+// Si hay un aviso en el formulario (el), el error se muestra ahí; si no, como mensaje flotante.
+function eqFail(r, el) {
+  const msg = !r ? 'No se pudo conectar. Revisa tu conexión y vuelve a intentarlo.' : r.error ? (EQ_ERR[r.error] || 'No se pudo completar. Vuelve a intentarlo.') : '';
+  if (msg && el) { el.textContent = msg; el.hidden = false; el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  else if (msg) toast(msg);
+  return !!msg;
 }
 async function eqLoad() {
   const req = ++EQ.req, p = EQ.page;
@@ -14308,8 +14497,10 @@ function eqHubHTML() {
       '<ul class="eqPerks"><li>' + ic('link') + 'Invita con un enlace por WhatsApp</li><li>' + ic('trophy') + 'Clasificación de equipos</li><li>' + ic('swords') + 'Torneos entre equipos</li></ul></div>' +
       '<div class="eqIntroAct"><button type="button" class="btn pri big" data-eqa="crear">' + ic('plus') + 'Crear equipo</button><button type="button" class="btn big eqGlass" data-eqa="pegar">' + ic('link') + 'Tengo un enlace</button></div></section>';
   } else {
-    h += '<div class="rkHeading"><h2>Mis equipos</h2><div class="eqHeadBtns"><button type="button" class="lnk" data-eqa="pegar">' + ic('link') + 'Unirme con un enlace</button><button type="button" class="btn sm" data-eqa="crear">' + ic('plus') + 'Crear equipo</button></div></div>' +
-      '<div class="eqGrid">' + mine.map(eqCardHTML).join('') + '</div>';
+    h += '<div class="rkHeading eqH"><h2>Mis equipos <span class="eqCount">' + mine.length + '</span></h2></div>' +
+      '<div class="eqGrid">' + mine.map(eqCardHTML).join('') +
+      '<div class="eqAdd"><span class="eqAddIc">' + ic('plus') + '</span><b>Otro equipo</b><span>Crea uno nuevo o únete con el enlace que te enviaron.</span>' +
+      '<div class="eqAddBtns"><button type="button" class="btn sm pri" data-eqa="crear">' + ic('plus') + 'Crear equipo</button><button type="button" class="btn sm" data-eqa="pegar">' + ic('link') + 'Tengo un enlace</button></div></div></div>';
   }
   // Torneos: los de mis equipos y luego los públicos, sin repetir.
   const seen = new Set(), tors = [];
@@ -14317,20 +14508,21 @@ function eqHubHTML() {
   // En curso primero, luego los próximos (el más cercano antes) y al final los terminados (el más reciente antes).
   const rank = t => ({ en_curso: 0, cerrando: 1, proximo: 2 })[t.estado] ?? 3;
   tors.sort((a, b) => rank(a) - rank(b) || (rank(a) < 3 ? Date.parse(a.inicio) - Date.parse(b.inicio) : Date.parse(b.fin) - Date.parse(a.fin)));
-  h += '<div class="rkHeading"><h2>Torneos</h2>' + (mine?.some(e => e.rol === 'capitan') ? '<button type="button" class="btn sm" data-eqa="nuevoTorneo">' + ic('trophy') + 'Crear torneo</button>' : '') + '</div>';
+  h += '<div class="rkHeading eqH"><h2>Torneos</h2>' + (mine?.some(e => e.rol === 'capitan') ? '<button type="button" class="btn sm" data-eqa="nuevoTorneo">' + ic('trophy') + 'Crear torneo</button>' : '') + '</div>';
   h += tors.length ? '<div class="eqTorList">' + tors.map(eqTorCardHTML).join('') + '</div>' :
     '<p class="empty eqNote">' + (mine?.some(e => e.rol === 'capitan') ? 'Aún no hay torneos. Crea uno y comparte el enlace con los capitanes de otros equipos.' : 'Aún no hay torneos abiertos. Los capitanes pueden crear uno desde la ficha de su equipo.') + '</p>';
   // Clasificación de equipos (los 5 primeros).
-  h += '<div class="rkHeading"><h2>Mejores equipos</h2><a class="lnk" href="/clasificacion/" data-eqrank="">Ver clasificación' + ic('next') + '</a></div>';
+  h += '<div class="rkHeading eqH"><h2>Mejores equipos</h2><a class="lnk" href="/clasificacion/" data-eqrank="">Ver clasificación' + ic('next') + '</a></div>';
   h += !top ? '<p class="empty eqNote">Cargando…</p>' : !top.length ? '<p class="empty eqNote">Todavía no hay equipos con partidas con Elo. Cuando sus jugadores jueguen en línea con Elo, aparecerán aquí.</p>' :
     eqRankTable(top.slice(0, 5), EQ.key);
   return h;
 }
 function eqCardHTML(e) {
-  return '<a class="eqCard" href="' + esc(eqUrl({ equipo: e.id })) + '" data-eqnav="equipo:' + e.id + '">' + eqShield(e) +
-    '<span class="eqCardTx"><b>' + esc(e.nombre) + '</b><span>' + esc(eqWhere(e)) + '</span>' +
-    '<span class="eqCardMeta">' + eqPlural(e.total, 'jugador', 'jugadores') + (e.elo ? ' · Elo ' + e.elo : '') + (e.trofeos ? ' · ' + ic('trophy') + e.trofeos : '') + '</span></span>' +
-    (e.rol === 'capitan' ? '<em class="ia">Capitán</em>' : '') + ic('next') + '</a>';
+  const stats = [[e.total, e.total === 1 ? 'jugador' : 'jugadores'], [e.elo || '–', 'Elo'], [e.trofeos, e.trofeos === 1 ? 'trofeo' : 'trofeos']];
+  return '<a class="eqCard" style="--eq:' + eqColor(e.color) + '" href="' + esc(eqUrl({ equipo: e.id })) + '" data-eqnav="equipo:' + e.id + '">' +
+    '<span class="eqCardTop">' + eqShield(e) + '<span class="eqCardTx"><b>' + esc(e.nombre) + '</b><span>' + esc(eqWhere(e)) + '</span></span>' +
+    (e.rol === 'capitan' ? '<em class="ia cap">Capitán</em>' : '') + '</span>' +
+    '<span class="eqCardStats">' + stats.map(([v, k]) => '<span><b>' + esc(String(v)) + '</b>' + esc(k) + '</span>').join('') + ic('next') + '</span></a>';
 }
 function eqWhen(t, short) {
   const now = eqNow(), a = Date.parse(t.inicio), b = Date.parse(t.fin);
@@ -14353,13 +14545,19 @@ function eqRel(ms) {
   if (days === 1) return 'mañana a las ' + hour;
   return 'el ' + d.toLocaleDateString(document.documentElement.lang, { weekday: 'long', day: 'numeric', month: 'short' }) + ' a las ' + hour;
 }
+// Tarjeta de torneo: a la izquierda, cuándo (en vivo con su reloj, la fecha si es próximo o el campeón).
 function eqTorCardHTML(t) {
-  const w = eqWhen(t);
+  const w = eqWhen(t), d = new Date(Date.parse(t.inicio)), lang = document.documentElement.lang;
+  let side;
+  if (w.k === 'live') side = '<span class="eqTorWhen live"><i aria-hidden="true"></i><b>En vivo</b><span data-eqcount="' + esc(t.fin) + '">' + eqClock(Date.parse(t.fin) - eqNow()) + '</span></span>';
+  else if (w.k === 'soon') side = '<span class="eqTorWhen soon"><b>' + d.getDate() + '</b><span>' + esc(d.toLocaleDateString(lang, { month: 'short' }).replace('.', '')) + '</span><small>' + esc(d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' })) + '</small></span>';
+  else if (t.ganador) side = '<span class="eqTorWhen won">' + eqShield(t.ganador, 'sm') + '</span>';
+  else side = '<span class="eqTorWhen ' + w.k + '">' + ic(w.k === 'off' ? 'close' : 'trophy') + '</span>';
   const champ = t.ganador ? '<span class="eqChamp">' + ic('trophy') + 'Ganó ' + esc(t.ganador.nombre) + '</span>' : '';
-  return '<a class="eqTor" href="' + esc(eqUrl({ torneo: t.id })) + '" data-eqnav="torneo:' + t.id + '">' +
-    '<span class="eqTorIc">' + ic('trophy') + '</span>' +
+  return '<a class="eqTor k-' + w.k + '" href="' + esc(eqUrl({ torneo: t.id })) + '" data-eqnav="torneo:' + t.id + '">' + side +
     '<span class="eqTorTx"><span class="eqPill ' + w.k + '" data-eqwhen="' + esc(t.inicio) + '|' + esc(t.fin) + '|' + t.estado + '">' + esc(w.label) + '</span>' +
-    '<b>' + esc(t.nombre) + '</b><span>' + esc(eqTcName(t.ritmo)) + ' · ' + eqPlural(t.equipos, 'equipo', 'equipos') + ' · organiza ' + esc(t.organiza?.nombre || '') + '</span>' + champ + '</span>' + ic('next') + '</a>';
+    '<b>' + esc(t.nombre) + '</b><span class="eqTags"><span class="eqTag">' + ic('clock') + esc(eqTcName(t.ritmo)) + '</span><span class="eqTag">' + ic('users') + eqPlural(t.equipos, 'equipo', 'equipos') + '</span>' +
+    (t.organiza ? '<span class="eqTag">' + eqShield(t.organiza, 'xs') + 'Organiza ' + esc(t.organiza.nombre) + '</span>' : '') + '</span>' + champ + '</span>' + ic('next') + '</a>';
 }
 function eqRankTable(rows, key) {
   return '<table class="ladder eqLadder" aria-label="Clasificación de equipos"><thead><tr><th><span aria-label="Puesto">#</span></th><th>Equipo</th><th class="eqRankN">Jugadores</th><th class="rankScore">Elo</th></tr></thead><tbody>' +
@@ -14377,17 +14575,20 @@ const eqCats = (key, act) => '<div class="seg onTabs eqCatSeg" role="group" aria
 function eqTeamHTML(t) {
   const cap = t.rol === 'capitan', member = !!t.rol;
   const stats = [['Jugadores', t.total], ['Elo del equipo', t.elo || '–', t.elo ? eqCatName(EQ.key) : 'Sin partidas'], ['Puesto', t.elo ? '#' + t.puesto : '–'], ['Torneos ganados', t.trofeos]];
-  let h = '<section class="homeJournal eqHero" aria-label="Resumen del equipo">' + eqShield(t, 'xl') +
-    '<div class="eqHeroTx">' + (t.lema ? '<p class="eqLema">«' + esc(t.lema) + '»</p>' : '') +
-    '<dl class="eqStats">' + stats.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(String(v)) + (s ? '<small>' + esc(s) + '</small>' : '') + '</dd></div>').join('') + '</dl></div>' +
+  const role = cap ? 'Eres capitán de este equipo' : member ? 'Eres parte de este equipo' : '';
+  let h = '<section class="homeJournal eqHero" aria-label="Resumen del equipo" style="--eq:' + eqColor(t.color) + '">' + eqShield(t, 'xl') +
+    '<div class="eqHeroTx">' + (t.lema ? '<p class="eqLema">«' + esc(t.lema) + '»</p>' : '') + (role ? '<p class="eqRole">' + ic(cap ? 'crown' : 'users') + esc(role) + '</p>' : '') + '</div>' +
     '<div class="eqHeroAct">' + (member ? '<button type="button" class="btn pri" data-eqa="invitar" aria-expanded="' + EQ.invOpen + '" aria-controls="eqInvite">' + ic('users') + 'Invitar jugadores</button>' : '') +
     (cap ? '<button type="button" class="btn eqGlass" data-eqa="nuevoTorneo">' + ic('trophy') + 'Crear torneo</button>' : '') +
-    (member ? '<button type="button" class="btn eqGlass eqMore" data-eqa="opciones" aria-label="Opciones del equipo">' + ic('more') + '</button>' : '') + '</div>';
+    (member ? '<button type="button" class="btn eqGlass eqMore" data-eqa="opciones" aria-label="Opciones del equipo">' + ic('more') + '</button>' : '') + '</div>' +
+    '<dl class="eqFacts">' + stats.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(String(v)) + (s ? '<small>' + esc(s) + '</small>' : '') + '</dd></div>').join('') + '</dl>';
   if (member && EQ.invOpen) {
-    const url = eqShareUrl({ unirse: t.codigo });
-    h += '<div class="eqInvite" id="eqInvite"><p><b>Comparte este enlace</b> por WhatsApp o en el grupo de tu clase. Quien lo abra podrá unirse a ' + esc(t.nombre) + '.</p>' +
-      '<div class="eqLinkRow"><input class="inp" id="eqInvUrl" readonly value="' + esc(url) + '" aria-label="Enlace de invitación"><button type="button" class="btn pri" data-eqa="copiarInv">' + ic(navigator.share && isPhone() ? 'link' : 'copy') + (navigator.share && isPhone() ? 'Compartir' : 'Copiar') + '</button></div>' +
-      (cap ? '<button type="button" class="lnk eqSmallLnk" data-eqa="nuevoCodigo">' + ic('refresh') + 'Crear un enlace nuevo (el anterior deja de funcionar)</button>' : '') + '</div>';
+    const url = eqShareUrl({ unirse: t.codigo }), share = navigator.share && isPhone();
+    const wa = 'https://wa.me/?text=' + encodeURIComponent('Únete a mi equipo ' + t.nombre + ' en JaqueChess: ' + url);
+    h += '<div class="eqInvite" id="eqInvite"><span class="eqInvIc">' + ic('link') + '</span><div class="eqInvTx"><b>Invita a tu equipo</b><p>Quien abra este enlace podrá unirse a ' + esc(t.nombre) + '. Compártelo por WhatsApp o en el grupo de tu clase.</p></div>' +
+      '<div class="eqLinkRow"><input class="inp" id="eqInvUrl" readonly value="' + esc(url) + '" aria-label="Enlace de invitación"><button type="button" class="btn pri" data-eqa="copiarInv">' + ic(share ? 'link' : 'copy') + (share ? 'Compartir' : 'Copiar') + '</button></div>' +
+      '<div class="eqInvFoot">' + (share ? '' : '<a class="btn sm eqGlass" href="' + esc(wa) + '" target="_blank" rel="noopener">' + eqWaIcon() + 'Enviar por WhatsApp</a>') +
+      (cap ? '<button type="button" class="lnk eqSmallLnk" data-eqa="nuevoCodigo">' + ic('refresh') + 'Crear un enlace nuevo</button>' : '') + '</div></div>';
   }
   h += '</section>';
   if (!member) h += '<p class="eqNotice">' + ic('info') + '<span>Para unirte a este equipo, pide el enlace de invitación a uno de sus jugadores.</span></p>';
@@ -14406,6 +14607,9 @@ function eqTeamHTML(t) {
   h += t.torneos.length ? '<div class="eqTorList">' + t.torneos.map(eqTorCardHTML).join('') + '</div>' : '<p class="empty eqNote">' + (cap ? 'Este equipo todavía no ha jugado torneos. Crea uno y reta a otros equipos.' : 'Este equipo todavía no ha jugado torneos.') + '</p>';
   return h;
 }
+
+// Globo de conversación para el botón de WhatsApp.
+const eqWaIcon = () => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5 5.6 16A8 8 0 1 1 8.4 18.6Z"/><path d="M9 9.5c.3 1.9 1.7 3.6 3.6 4.4l1-.9 1.6.7"/></svg>';
 
 // Invitación: lo que ve quien abre el enlace.
 function eqInviteHTML(e) {
@@ -14458,18 +14662,17 @@ function eqTorneoHTML(t) {
   // Tabla de equipos.
   h += '<div class="rkHeading"><h2>Tabla de equipos</h2><span class="small">Suman los ' + t.lideres + ' mejores de cada equipo</span></div>';
   h += !t.tabla.length ? '<p class="empty eqNote">Todavía no hay equipos inscritos.</p>' : '<ol class="eqTable">' + t.tabla.map((e, i) => eqTorRowHTML(t, e, i)).join('') + '</ol>';
-  h += '<section class="eqRules" aria-labelledby="eqRulesT"><h3 id="eqRulesT">Cómo se juega</h3><ul>' +
-    '<li>' + ic('bolt') + '<span>Mientras dura el torneo, juega todas las partidas que quieras. Siempre contra alguien de otro equipo.</span></li>' +
-    '<li>' + ic('medal') + '<span>Victoria: 2 puntos. Tablas: 1 punto. Las partidas cuentan para tu Elo en línea.</span></li>' +
-    '<li>' + ic('users') + '<span>El puntaje del equipo es la suma de sus ' + t.lideres + ' mejores jugadores.</span></li>' +
-    '<li>' + ic('refresh') + '<span>Contra un mismo rival cuentan como máximo 3 partidas.</span></li></ul></section>';
+  const rules = [['bolt', 'Juega cuantas quieras', 'Mientras dura el torneo, cada partida es contra alguien de otro equipo.'], ['medal', 'Victoria 2 · Tablas 1', 'Las partidas también cuentan para tu Elo en línea.'],
+    ['users', 'Suman los ' + t.lideres + ' mejores', 'El puntaje del equipo es la suma de sus ' + t.lideres + ' mejores jugadores.'], ['refresh', 'Máximo 3 por rival', 'Contra un mismo rival cuentan como máximo 3 partidas.']];
+  h += '<section class="eqRules" aria-labelledby="eqRulesT"><h2 id="eqRulesT">Cómo se juega</h2><ul>' + rules.map(([i, b, p]) => '<li><span class="eqRuleIc">' + ic(i) + '</span><span><b>' + esc(b) + '</b>' + esc(p) + '</span></li>').join('') + '</ul></section>';
   return h;
 }
 function eqTorRowHTML(t, e, i) {
   const mine = e.id === t.mi_equipo || t.mis_equipos.some(m => m.id === e.id), open = EQ.menu === 'row-' + e.id || (EQ.menu == null && mine);
-  const players = e.lideres.filter(p => p.partidas > 0);
-  return '<li class="eqRow' + (mine ? ' me' : '') + '"><div class="eqRowMain"><span class="lpos' + (e.puntos && i < 3 ? ' medal place' + (i + 1) : '') + '">' + (i + 1) + '</span>' + eqShield(e, 'sm') +
-    '<span class="eqRowTx"><b>' + esc(e.nombre) + '</b><span>' + (t.estado === 'proximo' ? esc(eqWhere(e)) : eqPlural(e.jugadores, 'jugador', 'jugadores') + ' · ' + eqPlural(e.partidas, 'partida', 'partidas')) + '</span></span>' +
+  const players = e.lideres.filter(p => p.partidas > 0), top = Math.max(1, ...t.tabla.map(x => x.puntos));
+  const bar = t.estado !== 'proximo' ? '<span class="eqBar" aria-hidden="true"><i style="width:' + Math.round(e.puntos / top * 100) + '%"></i></span>' : '';
+  return '<li class="eqRow' + (mine ? ' me' : '') + '" style="--eq:' + eqColor(e.color) + '"><div class="eqRowMain"><span class="lpos' + (e.puntos && i < 3 ? ' medal place' + (i + 1) : '') + '">' + (i + 1) + '</span>' + eqShield(e, 'sm') +
+    '<span class="eqRowTx"><b>' + esc(e.nombre) + (mine ? ' <em class="ia you">' + 'Tu equipo' + '</em>' : '') + '</b><span>' + (t.estado === 'proximo' ? esc(eqWhere(e)) : eqPlural(e.jugadores, 'jugador', 'jugadores') + ' · ' + eqPlural(e.partidas, 'partida', 'partidas')) + '</span>' + bar + '</span>' +
     (t.estado === 'proximo' ? '<span class="eqPts"><span class="eqPill done">' + 'Inscrito' + '</span></span>' : '<span class="eqPts"><b>' + e.puntos + '</b><span>' + (e.puntos === 1 ? 'punto' : 'puntos') + '</span></span>') +
     (players.length ? '<button type="button" class="iconBtn eqExpand" data-eqa="fila" data-id="' + e.id + '" data-eqk="row-' + e.id + '" aria-expanded="' + open + '" aria-label="Jugadores de ' + esc(e.nombre) + '">' + ic('chevron') + '</button>' : '<span class="eqExpand" aria-hidden="true"></span>') + '</div>' +
     (players.length && open ? '<ol class="eqLeaders">' + players.map((p, j) => '<li class="' + (j < t.lideres ? 'counts' : '') + (p.id === t.yo ? ' you' : '') + '">' + playerAvatar(p, 'xs') + '<span><b>' + esc(p.name) + (p.id === t.yo ? ' <em class="ia you">' + 'Tú' + '</em>' : '') + '</b><small>' + eqPlural(p.ganadas, 'victoria', 'victorias') + ' en ' + eqPlural(p.partidas, 'partida', 'partidas') + '</small></span><em>' + p.puntos + '</em></li>').join('') + '</ol>' : '') + '</li>';
@@ -14543,7 +14746,7 @@ async function eqAction(a, el) {
     const go2 = e => eqConfirm('¿Retirar a ' + e.nombre + '?', 'Tu equipo dejará el torneo. Podrás volver a inscribirlo antes de que empiece.', 'Retirar equipo', true, async () => {
       const r = await eqRpc('jc_torneo_retirar', { p_torneo: tor.id, p_equipo: e.id });
       if (!eqFail(r)) { toast(e.nombre + ' ya no está en el torneo.'); eqLoad(); }
-    });
+    }, 'exit');
     if (mine.length === 1) go2(mine[0]); else eqPick('¿Qué equipo retiras?', mine, go2);
     return;
   }
@@ -14551,7 +14754,7 @@ async function eqAction(a, el) {
     eqConfirm('¿Cancelar el torneo?', 'Se cancela para todos los equipos inscritos. No se puede deshacer.', 'Cancelar torneo', true, async () => {
       const r = await eqRpc('jc_torneo_retirar', { p_torneo: tor.id, p_equipo: tor.organiza.id });
       if (!eqFail(r)) { toast('Torneo cancelado.'); eqNav({}, { replace: true }); }
-    });
+    }, 'close');
     return;
   }
   if (a === 'jugar' && tor) { if (NET.seek && NET.seek.torneo === tor.id) { cancelSeek(); eqPaint(); } else eqPlay(tor); return; }
@@ -14565,36 +14768,43 @@ function eqCopyText(url, done) {
 }
 
 // ───── Ventana de Equipos (formularios, confirmaciones y menús)
-function eqDialog(title, body, actions, wide) {
+function eqDialog(title, body, actions, wide, intro) {
   setText('mEqT', title);
+  setText('mEqIntro', intro || ''); $('mEqIntro').hidden = !intro;
   $('mEqBody').innerHTML = body;
   $('mEqAct').innerHTML = actions;
   $('mEqAct').hidden = !actions;
-  $('mEq').querySelector('.mbox').style.setProperty('--dw', wide ? '560px' : '440px');
+  const box = $('mEq').querySelector('.mbox');
+  box.style.setProperty('--dw', wide === 2 ? '780px' : wide ? '580px' : '440px');
+  box.dataset.eqkind = EQ.form?.kind || '';
   openModal('mEq');
 }
-function eqConfirm(title, text, label, danger, fn) {
+// Confirmación con su icono: rojo si borra o saca a alguien.
+function eqConfirm(title, text, label, danger, fn, icon) {
   EQ.form = { kind: 'confirm', fn };
-  eqDialog(title, '<p class="eqDlgTx">' + esc(text) + '</p>', '<button type="button" class="btn" data-close>Volver</button><button type="button" class="btn ' + (danger ? 'warnb' : 'pri') + '" data-eqf="ok">' + esc(label) + '</button>');
+  eqDialog(title, '<div class="eqConfirm' + (danger ? ' danger' : '') + '"><span class="eqConfIc">' + ic(icon || (danger ? 'trash' : 'refresh')) + '</span><p class="eqDlgTx">' + esc(text) + '</p></div>',
+    '<button type="button" class="btn" data-close>Volver</button><button type="button" class="btn ' + (danger ? 'warnb' : 'pri') + '" data-eqf="ok">' + esc(label) + '</button>');
 }
 function eqPick(title, teams, fn) {
   EQ.form = { kind: 'pick', fn, teams };
-  eqDialog(title, '<div class="menuList">' + teams.map(e => '<button type="button" class="mItem eqPickI" data-eqf="pick" data-id="' + e.id + '">' + eqShield(e, 'xs') + '<span>' + esc(e.nombre) + '</span>' + ic('next') + '</button>').join('') + '</div>', '');
+  eqDialog(title, '<div class="eqMenu">' + teams.map(e => '<button type="button" class="eqMenuI" data-eqf="pick" data-id="' + e.id + '">' + eqShield(e, 'xs') + '<span><b>' + esc(e.nombre) + '</b>' + (e.rol === 'capitan' ? '<small>Eres capitán</small>' : '') + '</span>' + ic('next') + '</button>').join('') + '</div>', '');
 }
+// Menú con una cabecera (escudo o avatar) y opciones con su explicación; las que borran, aparte y en rojo.
+const eqMenuItem = (f, icon, t, d, cls) => '<button type="button" class="eqMenuI' + (cls ? ' ' + cls : '') + '" data-eqf="' + f + '"><span class="eqMenuIc">' + ic(icon) + '</span><span><b>' + esc(t) + '</b><small>' + esc(d) + '</small></span></button>';
 function eqTeamMenu(t) {
   const cap = t.rol === 'capitan';
   EQ.form = { kind: 'menu', t };
-  eqDialog(t.nombre, '<div class="menuList">' +
-    (cap ? '<button type="button" class="mItem" data-eqf="editar">' + ic('edit') + '<span>Editar nombre y escudo</span></button>' : '') +
-    '<button type="button" class="mItem warnI" data-eqf="salir">' + ic('exit') + '<span>Salir del equipo</span></button>' +
-    (cap ? '<button type="button" class="mItem warnI" data-eqf="cerrar">' + ic('trash') + '<span>Cerrar el equipo</span></button>' : '') + '</div>', '');
+  eqDialog('Opciones del equipo', '<div class="eqMenuHead">' + eqShield(t, 'sm') + '<span><b>' + esc(t.nombre) + '</b><small>' + (cap ? 'Eres capitán' : 'Eres jugador') + ' · ' + eqPlural(t.total, 'jugador', 'jugadores') + '</small></span></div>' +
+    '<div class="eqMenu">' + (cap ? eqMenuItem('editar', 'edit', 'Editar nombre y escudo', 'Cambia el nombre, el tipo, el lema, la pieza o el color.') : '') + '</div>' +
+    '<div class="eqMenu eqMenuDanger">' + eqMenuItem('salir', 'exit', 'Salir del equipo', 'Podrás volver con un enlace de invitación.', 'warnI') +
+    (cap ? eqMenuItem('cerrar', 'trash', 'Cerrar el equipo', 'Desaparece de la clasificación y nadie más podrá unirse.', 'warnI') : '') + '</div>', '');
 }
 function eqMemberMenu(t, m) {
   if (!m) return;
   EQ.form = { kind: 'member', t, m };
-  eqDialog(m.name, '<div class="menuList">' +
-    (m.rol === 'capitan' ? '<button type="button" class="mItem" data-eqf="miembro">' + ic('user') + '<span>Quitarle la capitanía</span></button>' : '<button type="button" class="mItem" data-eqf="capitan">' + ic('crown') + '<span>Hacerlo capitán</span><span class="mVal">Podrá invitar, editar y crear torneos</span></button>') +
-    '<button type="button" class="mItem warnI" data-eqf="quitar">' + ic('close') + '<span>Quitar del equipo</span></button></div>', '');
+  eqDialog('Opciones del jugador', '<div class="eqMenuHead">' + playerAvatar(m) + '<span><b>' + esc(m.name) + '</b><small>' + (m.rol === 'capitan' ? 'Capitán' : 'Jugador') + (m.games ? ' · Elo ' + m.rating : '') + '</small></span></div>' +
+    '<div class="eqMenu">' + (m.rol === 'capitan' ? eqMenuItem('miembro', 'user', 'Quitarle la capitanía', 'Seguirá en el equipo como jugador.') : eqMenuItem('capitan', 'crown', 'Hacerlo capitán', 'Podrá invitar, editar el equipo y crear torneos.')) + '</div>' +
+    '<div class="eqMenu eqMenuDanger">' + eqMenuItem('quitar', 'close', 'Quitar del equipo', 'Saldrá del equipo y de sus próximos torneos.', 'warnI') + '</div>', '');
 }
 // Crear o editar un equipo, con vista previa del escudo.
 function eqTeamForm(t) {
@@ -14602,35 +14812,50 @@ function eqTeamForm(t) {
   const country = t ? t.pais : countryCode(PROF?.country) || '';
   const opts = '<option value="">Sin indicar</option>' + countries().ordered.map(c => '<option value="' + c.code + '"' + (c.code === country ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('');
   eqDialog(t ? 'Editar equipo' : 'Crear equipo',
-    '<div class="eqPreview" aria-hidden="true"><span id="eqPrevShield"></span><span><b id="eqPrevName"></b><span id="eqPrevWhere"></span></span></div>' +
+    '<div class="eqForm"><div class="eqPreview" aria-hidden="true"><span class="eqPrevShield" id="eqPrevShield"></span><b id="eqPrevName"></b><span id="eqPrevWhere"></span><i id="eqPrevLema"></i></div>' +
+    '<div class="eqFields"><div class="eqGroup"><p class="eqGroupT">Datos</p>' +
     '<div class="mSec"><label class="lbl" for="eqName">Nombre del equipo</label><input class="inp" id="eqName" maxlength="32" autocomplete="off" placeholder="Por ejemplo: Colegio San José" value="' + esc(t ? t.nombre : '') + '"><p class="err" id="eqNameErr" hidden></p></div>' +
     '<div class="mSec"><span class="lbl" id="eqTipoL">Tipo</span><div class="eqChips" role="radiogroup" aria-labelledby="eqTipoL">' + Object.entries(EQ_TIPOS).map(([k, v]) => '<button type="button" class="eqChip" role="radio" data-eqtipo="' + k + '" aria-checked="' + (f.tipo === k) + '">' + esc(v) + '</button>').join('') + '</div></div>' +
-    '<div class="mSec"><label class="lbl" for="eqPais">País</label><select class="sel" id="eqPais">' + opts + '</select></div>' +
-    '<div class="mSec"><label class="lbl" for="eqLema">Lema <span>(opcional)</span></label><input class="inp" id="eqLema" maxlength="80" autocomplete="off" placeholder="Por ejemplo: Pensamos antes de mover" value="' + esc(t ? t.lema : '') + '"></div>' +
-    '<div class="mSec"><span class="lbl" id="eqPzL">Pieza del escudo</span><div class="eqPieces" role="radiogroup" aria-labelledby="eqPzL">' + [2, 3, 4, 5, 6, 1].map(n => '<button type="button" role="radio" data-eqpz="' + n + '" aria-checked="' + (f.emblema === n) + '" aria-label="' + EQ_PIEZAS[n] + '"><span class="mp">' + glyph(n) + '</span></button>').join('') + '</div></div>' +
-    '<div class="mSec"><span class="lbl" id="eqColL">Color</span><div class="eqColors" role="radiogroup" aria-labelledby="eqColL">' + EQ_COLORES.map(([c, n], i) => '<button type="button" role="radio" data-eqcol="' + i + '" aria-checked="' + (f.color === i) + '" aria-label="' + esc(n) + '" style="--eq:' + c + '"></button>').join('') + '</div></div>',
-    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="guardarEquipo">' + (t ? 'Guardar cambios' : 'Crear equipo') + '</button>', true);
+    '<div class="eqTwo"><div class="mSec"><label class="lbl" for="eqPais">País</label><select class="sel" id="eqPais">' + opts + '</select></div>' +
+    '<div class="mSec"><label class="lbl" for="eqLema">Lema <span>(opcional)</span></label><input class="inp" id="eqLema" maxlength="80" autocomplete="off" placeholder="Pensamos antes de mover" value="' + esc(t ? t.lema : '') + '"></div></div></div>' +
+    '<div class="eqGroup"><p class="eqGroupT">Escudo</p>' +
+    '<div class="mSec"><span class="lbl" id="eqPzL">Pieza</span><div class="eqPieces" role="radiogroup" aria-labelledby="eqPzL">' + [2, 3, 4, 5, 6, 1].map(n => '<button type="button" class="lvO" role="radio" data-eqpz="' + n + '" aria-checked="' + (f.emblema === n) + '"><span class="mp" aria-hidden="true">' + glyph(n) + '</span><span class="lvE">' + EQ_PIEZAS[n] + '</span></button>').join('') + '</div></div>' +
+    '<div class="mSec"><div class="lblRow"><span class="lbl" id="eqColL">Color</span><span class="lblAside" id="eqColName"></span></div><div class="eqColors" role="radiogroup" aria-labelledby="eqColL">' + EQ_COLORES.map(([c, n], i) => '<button type="button" role="radio" data-eqcol="' + i + '" aria-checked="' + (f.color === i) + '" aria-label="' + esc(n) + '" title="' + esc(n) + '" style="--eq:' + c + '"></button>').join('') + '</div></div></div><p class="err eqFormErr" id="eqTeamErr" role="alert" hidden></p></div></div>',
+    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="guardarEquipo">' + ic(t ? 'check' : 'plus') + (t ? 'Guardar cambios' : 'Crear equipo') + '</button>', 2,
+    t ? '' : 'Tu equipo entra en la clasificación cuando sus jugadores juegan partidas con Elo.');
   eqPreview();
   if (!isPhone()) $('eqName').focus();
 }
 function eqPreview() {
   const f = EQ.form;
   if (!f || f.kind !== 'team' || !$('eqPrevShield')) return;
-  $('eqPrevShield').innerHTML = eqShield({ color: f.color, emblema: f.emblema }, 'lg');
+  $('eqPrevShield').innerHTML = eqShield({ color: f.color, emblema: f.emblema }, 'xl');
+  $('eqPrevShield').closest('.eqPreview').style.setProperty('--eq', eqColor(f.color));
   setText('eqPrevName', $('eqName').value.trim() || 'Tu equipo');
   setText('eqPrevWhere', eqWhere({ tipo: f.tipo, pais: $('eqPais').value }));
+  const lema = $('eqLema').value.trim();
+  setText('eqPrevLema', lema ? '«' + lema + '»' : '');
+  setText('eqColName', (EQ_COLORES[f.color] || EQ_COLORES[0])[1]);
   document.querySelectorAll('#mEq [data-eqtipo]').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.eqtipo === f.tipo)); b.tabIndex = b.dataset.eqtipo === f.tipo ? 0 : -1; });
   document.querySelectorAll('#mEq [data-eqpz]').forEach(b => { b.setAttribute('aria-checked', String(+b.dataset.eqpz === f.emblema)); b.tabIndex = +b.dataset.eqpz === f.emblema ? 0 : -1; });
   document.querySelectorAll('#mEq [data-eqcol]').forEach(b => { b.setAttribute('aria-checked', String(+b.dataset.eqcol === f.color)); b.tabIndex = +b.dataset.eqcol === f.color ? 0 : -1; });
 }
 async function eqSaveTeam(btn) {
   const f = EQ.form, name = $('eqName').value.replace(/\s+/g, ' ').trim();
+  $('eqTeamErr').hidden = true;
+  const bad = name.replace(/[^\p{L}\p{N}]/gu, '').length < 3 ? 'nombre' : eqTextoMal(name);
+  if (bad) { $('eqNameErr').textContent = EQ_ERR[bad]; $('eqNameErr').hidden = false; $('eqName').setAttribute('aria-invalid', 'true'); $('eqName').focus(); return; }
+  const badL = eqTextoMal($('eqLema').value);
+  if (badL) { $('eqTeamErr').textContent = 'Lema: ' + EQ_ERR[badL]; $('eqTeamErr').hidden = false; $('eqLema').focus(); return; }
   if (name.length < 3) { $('eqNameErr').textContent = EQ_ERR.nombre; $('eqNameErr').hidden = false; $('eqName').setAttribute('aria-invalid', 'true'); $('eqName').focus(); return; }
   btn.disabled = true;
   const args = { p_nombre: name, p_tipo: f.tipo, p_pais: $('eqPais').value, p_lema: $('eqLema').value.trim(), p_color: f.color, p_emblema: f.emblema };
   const r = f.t ? await eqRpc('jc_equipo_editar', Object.assign({ p_equipo: f.t.id }, args)) : await eqRpc('jc_equipo_crear', args);
   btn.disabled = false;
-  if (eqFail(r)) return;
+  // Errores del nombre, junto al nombre; los del lema, con «Lema:» delante.
+  if (r && (r.error === 'nombre' || r.error === 'repetido' || r.campo === 'nombre')) { $('eqNameErr').textContent = EQ_ERR[r.error]; $('eqNameErr').hidden = false; $('eqName').setAttribute('aria-invalid', 'true'); $('eqName').focus(); return; }
+  if (r && r.campo === 'lema') { $('eqTeamErr').textContent = 'Lema: ' + EQ_ERR[r.error]; $('eqTeamErr').hidden = false; $('eqLema').focus(); return; }
+  if (eqFail(r, $('eqTeamErr'))) return;
   closeModals(true);
   if (f.t) { toast('Cambios guardados.'); eqLoad(); return; }
   toast('Creaste ' + name + '. Ahora invita a tus compañeros.');
@@ -14641,8 +14866,9 @@ async function eqSaveTeam(btn) {
 // Pegar un enlace de invitación (por ejemplo, recibido en otro aparato).
 function eqPasteForm() {
   EQ.form = { kind: 'paste' };
-  eqDialog('Unirme con un enlace', '<div class="mSec"><label class="lbl" for="eqPaste">Enlace de invitación</label><input class="inp" id="eqPaste" autocomplete="off" inputmode="url" placeholder="Pega aquí el enlace que te enviaron"><p class="err" id="eqPasteErr" hidden></p><p class="help">Un capitán o jugador del equipo te lo puede enviar desde la ficha del equipo, con «Invitar jugadores».</p></div>',
-    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="pegar">Continuar</button>');
+  eqDialog('Unirme con un enlace', '<div class="mSec"><label class="lbl" for="eqPaste">Enlace de invitación</label><div class="eqPasteBox">' + ic('link') + '<input class="inp" id="eqPaste" autocomplete="off" inputmode="url" placeholder="Pega aquí el enlace que te enviaron"></div><p class="err" id="eqPasteErr" hidden></p></div>' +
+    '<ol class="eqSteps"><li>Pídele el enlace a un jugador del equipo. Lo encuentra en la ficha del equipo, en «Invitar jugadores».</li><li>Pégalo aquí y toca Continuar.</li><li>Verás el equipo y podrás unirte. También sirve para el enlace de un torneo.</li></ol>',
+    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="pegar">Continuar' + ic('next') + '</button>', false, 'Únete a un equipo o a un torneo con el enlace que te enviaron.');
   $('eqPaste').focus();
 }
 function eqPasteGo() {
@@ -14664,18 +14890,22 @@ async function eqTorneoForm() {
   const pad = n => String(n).padStart(2, '0'), d = new Date(Date.now() + 864e5);
   d.setMinutes(0, 0, 0); d.setHours(16);
   const local = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  const cats = {};
+  for (const r of EQ_RITMOS) (cats[tcCat(tcObj(r))] ||= []).push(r);
   eqDialog('Crear torneo',
-    '<div class="mSec"><label class="lbl" for="eqTorName">Nombre del torneo</label><input class="inp" id="eqTorName" maxlength="40" autocomplete="off" placeholder="Por ejemplo: Copa Interescolar" value="' + esc('Torneo de ' + teams[0].nombre).slice(0, 40) + '"><p class="err" id="eqTorErr" hidden></p></div>' +
-    (teams.length > 1 ? '<div class="mSec"><label class="lbl" for="eqTorTeam">Organiza</label><select class="sel" id="eqTorTeam">' + teams.map(e => '<option value="' + e.id + '">' + esc(e.nombre) + '</option>').join('') + '</select></div>' : '') +
-    '<div class="mSec"><span class="lbl" id="eqWhenL">Empieza</span><div class="seg" role="radiogroup" aria-labelledby="eqWhenL">' + [['ahora', 'Ahora'], ['pronto', 'En 15 min'], ['otra', 'Otra hora']].map(([k, v]) => '<button type="button" class="segB" role="radio" data-eqwhen2="' + k + '" aria-checked="' + (f.cuando === k) + '">' + v + '</button>').join('') + '</div>' +
+    '<div class="eqGroup"><p class="eqGroupT">Datos</p><div class="mSec"><label class="lbl" for="eqTorName">Nombre del torneo</label><input class="inp" id="eqTorName" maxlength="40" autocomplete="off" placeholder="Por ejemplo: Copa Interescolar" value="' + esc('Torneo de ' + teams[0].nombre).slice(0, 40) + '"><p class="err" id="eqTorErr" hidden></p></div>' +
+    (teams.length > 1 ? '<div class="mSec"><label class="lbl" for="eqTorTeam">Organiza</label><select class="sel" id="eqTorTeam">' + teams.map(e => '<option value="' + e.id + '">' + esc(e.nombre) + '</option>').join('') + '</select></div>' : '') + '</div>' +
+    '<div class="eqGroup"><p class="eqGroupT">Cuándo</p><div class="mSec"><span class="lbl" id="eqWhenL">Empieza</span><div class="seg" role="radiogroup" aria-labelledby="eqWhenL">' + [['ahora', 'Ahora'], ['pronto', 'En 15 min'], ['otra', 'Otra hora']].map(([k, v]) => '<button type="button" class="segB" role="radio" data-eqwhen2="' + k + '" aria-checked="' + (f.cuando === k) + '">' + v + '</button>').join('') + '</div>' +
     '<input class="inp" type="datetime-local" id="eqTorDate" value="' + local + '" aria-label="Fecha y hora de inicio" hidden></div>' +
-    '<div class="mSec"><span class="lbl" id="eqDurL">Duración</span><div class="seg eqSeg6" role="radiogroup" aria-labelledby="eqDurL">' + EQ_DURACIONES.map(m => '<button type="button" class="segB" role="radio" data-eqdur="' + m + '" aria-checked="' + (f.minutos === m) + '">' + m + ' min</button>').join('') + '</div></div>' +
-    '<div class="mSec"><span class="lbl" id="eqTcL">Ritmo</span><div class="eqTcs" role="radiogroup" aria-labelledby="eqTcL">' + EQ_RITMOS.map(r => '<button type="button" class="eqChip" role="radio" data-eqtc="' + r + '" aria-checked="' + (f.ritmo === r) + '"><b>' + r + '</b><small>' + TCAT[tcCat(tcObj(r))] + '</small></button>').join('') + '</div></div>' +
+    '<div class="mSec"><span class="lbl" id="eqDurL">Duración</span><div class="seg eqSeg6" role="radiogroup" aria-labelledby="eqDurL">' + EQ_DURACIONES.map(m => '<button type="button" class="segB" role="radio" data-eqdur="' + m + '" aria-checked="' + (f.minutos === m) + '">' + m + ' min</button>').join('') + '</div></div></div>' +
+    '<div class="eqGroup"><p class="eqGroupT">Partidas</p><div class="mSec"><span class="lbl" id="eqTcL">Ritmo</span><div class="tcPick" role="radiogroup" aria-labelledby="eqTcL">' + Object.entries(cats).map(([c, rs]) => '<div class="tcRow"><span class="tcCat">' + TCAT[c] + '</span><div class="tcChips">' + rs.map(r => '<button type="button" class="tcO" role="radio" data-eqtc="' + r + '" aria-checked="' + (f.ritmo === r) + '">' + r + '</button>').join('') + '</div></div>').join('') + '</div></div>' +
     '<div class="eqTwo"><div class="mSec"><label class="lbl" for="eqLid">Suman puntos</label><select class="sel" id="eqLid">' + [3, 5, 8, 10].map(n => '<option value="' + n + '"' + (n === 5 ? ' selected' : '') + '>Los ' + n + ' mejores de cada equipo</option>').join('') + '</select></div>' +
-    '<div class="mSec"><label class="lbl" for="eqMax">Equipos</label><select class="sel" id="eqMax">' + [2, 4, 6, 8, 12, 16, 20].map(n => '<option value="' + n + '"' + (n === 8 ? ' selected' : '') + '>Hasta ' + n + ' equipos</option>').join('') + '</select></div></div>' +
-    '<div class="mSec"><span class="lbl" id="eqPubL">Quién puede inscribirse</span><div class="seg" role="radiogroup" aria-labelledby="eqPubL"><button type="button" class="segB" role="radio" data-eqpub="1" aria-checked="true">' + ic('globe') + 'Cualquier equipo</button><button type="button" class="segB" role="radio" data-eqpub="0" aria-checked="false">' + ic('link') + 'Solo con enlace</button></div>' +
-    '<p class="help" id="eqPubHelp">Aparece en la lista de torneos de Equipos.</p></div>',
-    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="crearTorneo">' + ic('trophy') + 'Crear torneo</button>', true);
+    '<div class="mSec"><label class="lbl" for="eqMax">Cupo</label><select class="sel" id="eqMax">' + [2, 4, 6, 8, 12, 16, 20].map(n => '<option value="' + n + '"' + (n === 8 ? ' selected' : '') + '>Hasta ' + n + ' equipos</option>').join('') + '</select></div></div></div>' +
+    '<div class="eqGroup"><p class="eqGroupT" id="eqPubL">Quién puede inscribirse</p><div class="eqOpts" role="radiogroup" aria-labelledby="eqPubL">' +
+    '<button type="button" class="eqOpt" role="radio" data-eqpub="1" aria-checked="true"><span class="eqOptIc">' + ic('globe') + '</span><span><b>Cualquier equipo</b><small>Aparece en la lista de torneos de Equipos.</small></span></button>' +
+    '<button type="button" class="eqOpt" role="radio" data-eqpub="0" aria-checked="false"><span class="eqOptIc">' + ic('link') + '</span><span><b>Solo con enlace</b><small>Se inscriben los equipos que reciban el enlace.</small></span></button></div></div>',
+    '<button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn pri" data-eqf="crearTorneo">' + ic('trophy') + 'Crear torneo</button>', true,
+    'Los jugadores de cada equipo juegan contra los de otros equipos y suman puntos para el suyo.');
 }
 function eqTorneoSync() {
   const f = EQ.form;
@@ -14685,19 +14915,19 @@ function eqTorneoSync() {
   document.querySelectorAll('#mEq [data-eqtc]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.eqtc === f.ritmo)));
   document.querySelectorAll('#mEq [data-eqpub]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.eqpub === '1') === f.publico)));
   $('eqTorDate').hidden = f.cuando !== 'otra';
-  setText('eqPubHelp', f.publico ? 'Aparece en la lista de torneos de Equipos.' : 'No aparece en la lista: solo se inscriben los equipos que reciban el enlace.');
 }
 async function eqSaveTorneo(btn) {
   const f = EQ.form, name = $('eqTorName').value.replace(/\s+/g, ' ').trim(), err = $('eqTorErr');
   err.hidden = true;
-  if (name.length < 3) { err.textContent = EQ_ERR.nombre; err.hidden = false; $('eqTorName').focus(); return; }
+  const bad = name.replace(/[^\p{L}\p{N}]/gu, '').length < 3 ? 'nombre' : eqTextoMal(name);
+  if (bad) { err.textContent = EQ_ERR[bad]; err.hidden = false; $('eqTorName').focus(); return; }
   let start = f.cuando === 'ahora' ? eqNow() : f.cuando === 'pronto' ? eqNow() + 15 * 60000 : Date.parse($('eqTorDate').value);
   if (f.cuando === 'otra' && (!Number.isFinite(start) || start < Date.now() - 60000 || start > Date.now() + 60 * 864e5)) { err.textContent = EQ_ERR.fecha; err.hidden = false; $('eqTorDate').focus(); return; }
   if (f.cuando === 'otra') start = Math.max(start, eqNow());
   btn.disabled = true;
   const r = await eqRpc('jc_torneo_crear', { p_equipo: $('eqTorTeam')?.value || f.equipo, p_nombre: name, p_inicio: new Date(start).toISOString(), p_minutos: f.minutos, p_ritmo: f.ritmo, p_lideres: +$('eqLid').value, p_max: +$('eqMax').value, p_publico: f.publico });
   btn.disabled = false;
-  if (eqFail(r)) return;
+  if (eqFail(r, err)) return;
   closeModals(true);
   toast('Torneo creado. Comparte el enlace con los otros equipos.');
   eqNav({ torneo: r.id });
@@ -14796,7 +15026,7 @@ on('mEq', 'click', async e => {
       if (eqFail(r)) return;
       toast('Saliste de ' + t.nombre + '.');
       eqNav({}, { replace: true });
-    });
+    }, 'exit');
     return;
   }
   if (a === 'cerrar') {
@@ -14818,12 +15048,13 @@ on('mEq', 'click', async e => {
       toast(a === 'capitan' ? m.name + ' ahora es capitán.' : a === 'miembro' ? m.name + ' ya no es capitán.' : m.name + ' ya no está en el equipo.');
       eqLoad();
     };
-    if (a === 'quitar') eqConfirm('¿Quitar a ' + m.name + '?', 'Dejará de estar en ' + t.nombre + ' y en sus próximos torneos. Podrá volver solo con un enlace de invitación.', 'Quitar del equipo', true, run);
+    if (a === 'quitar') eqConfirm('¿Quitar a ' + m.name + '?', 'Dejará de estar en ' + t.nombre + ' y en sus próximos torneos. Podrá volver solo con un enlace de invitación.', 'Quitar del equipo', true, run, 'close');
     else run();
   }
 });
 on('mEq', 'input', e => {
   if (e.target.id === 'eqName') { $('eqNameErr').hidden = true; e.target.removeAttribute('aria-invalid'); eqPreview(); }
+  if (e.target.id === 'eqLema') { if ($('eqTeamErr')) $('eqTeamErr').hidden = true; eqPreview(); }
   if (e.target.id === 'eqPaste') { $('eqPasteErr').hidden = true; e.target.removeAttribute('aria-invalid'); }
 });
 on('mEq', 'change', e => { if (e.target.id === 'eqPais') eqPreview(); });
