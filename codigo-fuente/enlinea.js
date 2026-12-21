@@ -31,7 +31,7 @@ function acceptChallenge() {
 // deja un 404 en la consola) se pregunta solo cuando hace falta: En línea, Amigo, Clasificación, un reto o
 // una partida en línea pendiente; y un 404 se recuerda un día (ajz-srv) para no volver a preguntar.
 const NET_HOME = !/^https?:$/.test(location.protocol) || !!location.port || /^(localhost|\[::1\]|127(\.\d+){3}|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[^.]+|.+\.local)$/i.test(location.hostname);
-const srvNone = () => { const t = load('ajz-srv'); return !NET_HOME && typeof t === 'number' && Date.now() - t < 864e5; };
+const srvNone = () => { const t = load('ajz-srv'); return !NET_HOME && !supaOk() && typeof t === 'number' && Date.now() - t < 864e5; };
 function netStart() {
   if (NET_HOME || NET.code || load('ajz-online')) netProbe();
   else if (srvNone()) { NET.none = NET.probed = true; renderNet(); }
@@ -41,6 +41,8 @@ async function netProbe() {
   if (NET.probing) return;
   NET.probing = true;
   if (!/^https?:$/.test(location.protocol)) { NET.probed = true; renderNet(); acceptChallenge(); return; }
+  // En un alojamiento estático con Supabase configurado, las partidas van por Supabase Realtime (relevo.js).
+  if (!NET_HOME && supaOk()) { NET.ok = NET.relay = true; NET.probed = true; netConnect(); acceptChallenge(); renderNet(); return; }
   if (srvNone()) NET.none = true;
   else try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 3000);
@@ -49,7 +51,9 @@ async function netProbe() {
     let j = null;
     try { j = await r.json(); } catch (e) {}
     // La página respondió pero no tiene servidor de partidas (por ejemplo, alojada como sitio estático).
-    if (j && j.servidor === 'casilla') { NET.ok = true; netConnect(); } else NET.none = true;
+    if (j && j.servidor === 'casilla') { NET.ok = true; netConnect(); }
+    else if (supaOk()) { NET.ok = NET.relay = true; netConnect(); }
+    else NET.none = true;
     if (r.status === 404 && !NET_HOME) save('ajz-srv', Date.now());
   } catch (e) {}
   NET.probed = true;
@@ -63,7 +67,7 @@ function netConnect() {
   if (NET.ws || !NET.ok || NET.replaced) return;
   NET.state = 'connecting'; renderNet();
   let ws;
-  try { ws = new WebSocket(wsUrl()); } catch (e) { netRetry(); return; }
+  try { ws = NET.relay ? relayOpen() : new WebSocket(wsUrl()); } catch (e) { netRetry(); return; }
   NET.ws = ws;
   ws.onopen = () => { NET.retry = 0; NET.state = 'online'; netHello(); netSend({ t: 'ping', at: performance.now() }); };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } netOn(m); };

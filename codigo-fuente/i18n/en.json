@@ -1,5 +1,11 @@
 {
  "textos": {
+  "Esa partida ya terminó.": "That game is already over.",
+  "Ese reto es tuyo: comparte el enlace con otra persona.": "That challenge is yours: share the link with someone else.",
+  "Jugada no válida.": "Invalid move.",
+  "Quien te retó ya no está conectado.": "The person who challenged you is no longer online.",
+  "Tu rival ya no está disponible.": "Your opponent is no longer available.",
+  "Ya tienes una partida en curso.": "You already have a game in progress.",
   "Cerrar sesión": "Sign out",
   "Cerrar sesión de Google": "Sign out of Google",
   "Continuar con Google": "Continue with Google",
