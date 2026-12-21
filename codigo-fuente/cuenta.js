@@ -59,7 +59,7 @@ async function changeGoogleSession() {
       const alias = user.displayName?.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 20).trim();
       if (!$('mProf').hidden && !$('pfAlias').value.trim() && alias?.length >= 3) {
         $('pfAlias').value = alias;
-        renderPfPreview();
+        profileAliasChanged();
       }
     }
   } catch (error) {

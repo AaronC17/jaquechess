@@ -918,11 +918,17 @@
     <ul id="pfCountryResults" role="listbox" aria-label="Países y territorios"></ul>
   </div>
 </div>
-<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mProfT" aria-describedby="pfLead">
+<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mProfT">
 <div class="grab" aria-hidden="true"></div>
 <div class="mHead"><h2 id="mProfT">Crea tu perfil</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div class="mBody">
 <div id="pfForm">
+<div id="pfSteps" role="group" aria-label="Pasos del perfil">
+  <button type="button" aria-controls="pfIdentity"><span>1</span>Perfil</button>
+  <button type="button" aria-controls="pfLook"><span>2</span>Avatar</button>
+  <button type="button" aria-controls="pfLevel"><span>3</span>Nivel</button>
+</div>
+<div id="pfIdentity" class="pfStep">
 <p class="mIntro" id="pfLead" hidden></p>
 <div id="pfAccount" hidden>
   <button type="button" class="btn" id="pfGoogle">
@@ -938,15 +944,8 @@
   </div>
   <p class="small" id="pfGoogleStatus" role="status"></p>
 </div>
-<div class="pfPreview homeJournal" id="pfDrop">
-<button id="pfPortrait" type="button" aria-label="Subir una foto de perfil"><span id="pfAvatar"></span><span class="pfCamera"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span></button>
-<div><b id="pfName"></b><span id="pfWhere"></span>
-<div class="pfActions"><button type="button" id="pfUpload" class="lnk">Subir foto</button><button type="button" id="pfAdjust" class="lnk" hidden>Ajustar</button><button type="button" id="pfRemove" class="lnk" hidden>Quitar</button></div></div>
-<input type="file" id="pfFile" accept="image/jpeg,image/png,image/webp" hidden>
-</div>
-<p class="err" id="pfPhotoErr" role="alert" hidden></p>
 <div class="pfFields" id="pfFields">
-<div><label class="lbl" for="pfAlias">Alias <span id="pfChars" aria-hidden="true"></span></label><input class="inp" id="pfAlias" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Cómo te verán al jugar" aria-describedby="pfErr"><p class="err" id="pfErr" role="alert" hidden></p></div>
+<div><label class="lbl" for="pfAlias">Alias <span id="pfChars" aria-hidden="true"></span></label><input class="inp" id="pfAlias" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Cómo te verán al jugar" aria-describedby="pfErr" required><p class="err" id="pfErr" role="alert" hidden></p></div>
 <div id="pfCountryField">
   <label class="lbl" for="pfCountry" id="pfCountryLabel">País <span>(opcional)</span></label>
   <button type="button" class="inp" id="pfCountry" aria-haspopup="dialog" aria-expanded="false" aria-controls="pfCountryPicker" aria-labelledby="pfCountryLabel pfCountryValue">
@@ -954,11 +953,31 @@
   </button>
 </div>
 </div>
+<p class="pfPriv"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span id="pfPrivacy"></span></p>
+</div>
+<div id="pfLook" class="pfStep" hidden>
+<div class="pfPreview homeJournal" id="pfDrop">
+<button id="pfPortrait" type="button" aria-label="Subir una foto de perfil"><span id="pfAvatar"></span><span class="pfCamera"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span></button>
+<div><b id="pfName"></b><span id="pfWhere"></span>
+<div class="pfActions"><button type="button" id="pfUpload" class="lnk">Subir foto</button><button type="button" id="pfAdjust" class="lnk" hidden>Ajustar</button><button type="button" id="pfRemove" class="lnk" hidden>Quitar</button></div></div>
+<input type="file" id="pfFile" accept="image/jpeg,image/png,image/webp" hidden>
+</div>
+<p class="err" id="pfPhotoErr" role="alert" hidden></p>
 <div id="pfDesign">
 <div><p class="lbl" id="pfPieceL">Pieza o iniciales</p><div class="pfOptions" id="pfPiece" role="radiogroup" aria-labelledby="pfPieceL"></div></div>
 <div class="pfPalette"><p class="lbl" id="pfColL">Fondo</p><div class="pfOptions" id="pfCol" role="radiogroup" aria-labelledby="pfColL"></div></div>
 </div>
-<p class="pfPriv"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span id="pfPrivacy"></span></p>
+</div>
+<div id="pfLevel" class="pfStep" hidden>
+  <div id="pfLevelIntro">
+    <h3 id="pfLevelTitle">¿Cuál es tu nivel?</h3>
+    <p class="mIntro">Elige tu Elo inicial contra la computadora o déjalo para después.</p>
+  </div>
+  <div id="pfLevels" role="group" aria-labelledby="pfLevelTitle"></div>
+  <div id="pfCurrent" class="pfPreview homeJournal" hidden></div>
+  <p class="pfPriv"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>En línea, tu Elo se calcula al terminar tu primera partida con Elo de cada ritmo y variante.</span></p>
+</div>
+<p class="err" id="pfSaveErr" role="alert" hidden></p>
 </div>
 <div id="pfCrop" hidden>
 <div class="cropFrame"><canvas id="pfCanvas" width="384" height="384" tabindex="0" aria-label="Recorte de la foto" aria-describedby="cropGuide"></canvas></div>
@@ -970,7 +989,7 @@
 </div>
 </div>
 </div>
-<div class="mact" id="pfActions"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" id="pfSave" type="button">Crear perfil</button></div>
+<div class="mact" id="pfActions"><button class="btn" type="button" id="pfPrev">Cancelar</button><button class="btn pri" id="pfSave" type="button">Siguiente</button></div>
 <div class="mact" id="pfCropActions" hidden><button class="btn" id="pfBack" type="button">Volver</button><button class="btn pri" id="pfUse" type="button">Usar foto</button></div>
 </div></div>
 

@@ -177,7 +177,7 @@ function relayOpen() {
   }
   function trackLobby() {
     if (!lobby) return;
-    lobby.track({ id: me.id, seek: seek ? { variant: seek.variant, tc: seek.tc, rated: seek.rated, rating: seek.rating, since: seek.since, torneo: seek.torneo, eq: seek.eq, last: seek.last } : null, inv: invite ? { code: invite.code } : null, game: g && !g.over ? g.id : null, at: Date.now() });
+    lobby.track({ id: me.id, seek: seek ? { variant: seek.variant, tc: seek.tc, rated: seek.rated, rating: seek.rating, since: seek.since, torneo: seek.torneo, eq: seek.eq, last: seek.last } : null, inv: invite ? { code: invite.code, variant: invite.variant, tc: invite.tc } : null, game: g && !g.over ? g.id : null, at: Date.now() });
   }
   function lobbyMsg() {
     const who = lobby ? lobby.who() : {}, pools = {}, games = new Set();
@@ -188,7 +188,7 @@ function relayOpen() {
     return { t: 'lobby', players: Math.max(1, Object.keys(who).length), games: games.size, pools };
   }
   function lobbySoon() { if (lobbyTimer) return; lobbyTimer = setTimeout(() => { lobbyTimer = 0; out(lobbyMsg()); }, 300); }
-  const info = (variant, tc) => { const r = me.ratings[rKey(variant, tc)] || { r: R_START, n: 0 }; return { id: me.id, name: me.name, country: me.country, av: me.av, col: me.col, rating: r.r, n: r.n, provisional: r.n < 12 }; };
+  const info = (variant, tc) => { const r = me.ratings[rKey(variant, tc)] || { r: R_START, n: 0 }; return { id: me.id, name: me.name, country: me.country, av: me.av, col: me.col, rating: r.r, n: r.n }; };
 
   // ── Emparejamiento: cada navegador ve la misma lista y propone solo quien tiene el id menor.
   const range = wait => Math.min(1200, 100 + 50 * Math.floor(wait / 3000));
@@ -271,13 +271,14 @@ function relayOpen() {
     if (host.id === me.id) { joinWait = null; out({ t: 'error', code: 'invite', msg: 'Ese reto es tuyo: comparte el enlace con otra persona.' }); return; }
     if (joinWait.sent) return;
     joinWait.sent = true;
-    lobby.send('join', { to: host.id, from: me.id, code: joinWait.code, me: info('standard', '5+0') });
+    const { variant, tc } = host.inv;
+    const guest = VARS[variant] && R_TCS[tc] ? info(variant, tc) : { ...info('standard', '5+0'), n: 0 };
+    lobby.send('join', { to: host.id, from: me.id, code: joinWait.code, me: guest });
   }
   function onJoin(p) {
     if (p.to !== me.id || !invite || p.code !== invite.code) return;
     if (g && !g.over) return;
     const guest = Object.assign({}, p.me), mine = info(invite.variant, invite.tc), hostWhite = Math.random() < 0.5;
-    // El Elo del invitado no cuenta en las partidas amistosas; se muestra el del ritmo de 5+0.
     const x = { id: 'p' + rid(5), variant: invite.variant, tc: invite.tc, rated: false, white: hostWhite ? mine : guest, black: hostWhite ? guest : mine, fen0: RE.startFen(invite.variant) };
     lobby.send('match', { to: p.from, from: me.id, offer: { invite: invite.code, game: x } });
     invite = null;
@@ -466,7 +467,12 @@ function relayOpen() {
       if (g.rematch === o) {
         if (g.gone[o]) return out({ t: 'error', code: 'rematch', msg: 'Tu rival ya no está disponible.' });
         g.rematch = 'done';
-        const x = { id: 'p' + rid(5), variant: g.variant, tc: g.tc, rated: g.rated, white: Object.assign({}, g.players.b, g.color === 'b' ? info(g.variant, g.tc) : {}), black: Object.assign({}, g.players.w, g.color === 'w' ? info(g.variant, g.tc) : {}), fen0: g.variant === 'chess960' ? RE.startFen(g.variant) : g.fen0 };
+        // La revancha puede empezar antes de que llegue la actualización de Supabase.
+        const player = side => {
+          const p = g.players[side], score = g.over.ratings?.[side];
+          return score ? { ...p, rating: score.after, n: p.n + 1 } : p;
+        };
+        const x = { id: 'p' + rid(5), variant: g.variant, tc: g.tc, rated: g.rated, white: player('b'), black: player('w'), fen0: g.variant === 'chess960' ? RE.startFen(g.variant) : g.fen0 };
         gch.send('act', { id: g.id, from: me.id, t: 'rematchGo', game: x });
         return begin(x);
       }

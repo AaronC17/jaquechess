@@ -1605,7 +1605,55 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .vsE span + span { border-left: 1px solid var(--line); }
 .vsE b { color: var(--ink); font: 700 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
 .vsE .up { color: var(--good); } .vsE .down { color: var(--red); }
-#pfForm, #pfDesign { display: grid; gap: 20px; }
+#pfForm, .pfStep, #pfDesign { display: grid; gap: 20px; }
+#pfSteps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); }
+#pfSteps::before {
+  content: ""; position: absolute; top: 17px; inset-inline: calc(100% / 6); height: 2px;
+  background: linear-gradient(var(--brass), var(--brass)) 0 0 / var(--progress) 100% no-repeat, var(--line);
+  transition: background-size var(--m3) var(--ease);
+}
+#pfSteps button {
+  position: relative; display: grid; justify-items: center; gap: 7px; padding: 3px 0;
+  border: 0; border-radius: 8px; background: none; color: var(--mute); font: 600 13px/1.25 var(--text);
+  transition: color var(--m2);
+}
+#pfSteps button:disabled { cursor: default; }
+#pfSteps button:is([aria-current], :enabled:hover, .done) { color: var(--accent); }
+#pfSteps button span {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--pan3); border: 1px solid var(--line2); box-shadow: 0 0 0 4px var(--pan);
+  font: 700 14px var(--display); transition: color var(--m2), background var(--m2), border-color var(--m2), box-shadow var(--m2), transform var(--m3) var(--ease);
+}
+#pfSteps button[aria-current] span {
+  color: var(--onPri); border-color: var(--teal); background: var(--teal);
+  box-shadow: 0 0 0 3px var(--pan), 0 0 0 5px var(--area2); transform: scale(1.06);
+}
+#pfSteps button.done span { background: var(--brass); border-color: var(--brass); font-size: 0; }
+#pfSteps button.done span::before {
+  content: ""; width: 7px; height: 12px; border: solid var(--pan); border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.pfStep { animation: pfSlide var(--m3) var(--ease); }
+#pfForm.reverse { --pf-shift: -18px; }
+@keyframes pfSlide { from { transform: translateX(var(--pf-shift, 18px)); opacity: .2; } }
+#pfLevel { gap: 14px; }
+#pfLevelTitle { font-size: 20px; margin-bottom: 5px; }
+#pfLevels { display: grid; gap: 8px; }
+#pfLevels button {
+  display: grid; grid-template-columns: 38px 1fr auto 18px; gap: 12px; align-items: center;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--pan); padding: 10px 14px; text-align: left;
+  transition: border-color var(--m2), background var(--m2), box-shadow var(--m2);
+}
+#pfLevels button:hover { border-color: var(--brass); background: var(--pan3); }
+#pfLevels button[aria-pressed=true] { border-color: var(--brass); background: var(--area); box-shadow: inset 0 0 0 1px var(--brass); }
+#pfLevels .mp { width: 100%; height: auto; aspect-ratio: 1; filter: drop-shadow(0 1px 1px #11070069); }
+#pfLevels b, #pfLevels strong { font: 700 16px/1.2 var(--display); }
+#pfLevels small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--mute); }
+#pfLevels strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+#pfLevels .i { width: 18px; height: 18px; padding: 2px; border-radius: 50%; stroke-width: 3; color: transparent; box-shadow: inset 0 0 0 1px var(--line2); }
+#pfLevels [aria-pressed=true] .i { color: var(--pan); background: var(--brass); box-shadow: none; }
+#pfCurrent .i { width: 38px; height: 38px; color: #f4cf8b; }
+#pfActions .i { width: 16px; }
 #pfAccount { display: grid; gap: 8px; }
 #pfGoogle {
   width: 100%; min-height: 48px; gap: 12px; border-color: #747775; border-radius: 24px;
@@ -1723,7 +1771,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   .pfCountryPanel { padding: 8px; }
   #pfCountrySearch { padding-left: 32px; padding-right: 4px; }
   .pfCountrySearch > .i { left: 8px; width: 17px; }
-  #pfForm, #pfDesign { gap: 16px; }
+  #pfForm, .pfStep, #pfDesign { gap: 16px; }
+  #pfLevels button { grid-template-columns: 30px 1fr auto 18px; gap: 8px; padding: 9px 10px; }
+  #pfLevels small { font-size: 12px; }
   #pfDesign { padding-top: 12px; }
   .pfPreview { padding: 16px; gap: 18px; }
   #pfAvatar .avt { width: 68px; height: 68px; font-size: 24px; border-radius: 16px; }
@@ -1744,6 +1794,43 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   #pfForm .pfFields { grid-template-columns: 1fr 1fr; }
   #cropGuide { margin-bottom: 8px; }
   #pfCenter { min-height: 32px; margin: 0; }
+}
+@media (max-height: 700px) {
+  #pfForm, #pfLevel { gap: 10px; }
+  #pfLevelTitle { font-size: 18px; margin-bottom: 3px; }
+  #pfLevel .mIntro { font-size: 13px; line-height: 1.35; }
+  #pfLevel .pfPriv { font-size: 12px; line-height: 1.4; }
+  #pfLevels { gap: 6px; }
+  #pfLevels button { min-height: 44px; padding-block: 6px; }
+  #mProf .mact { padding-block: 8px calc(8px + var(--safeB)); }
+}
+@media (max-height: 610px) {
+  #pfLevels small { display: none; }
+  #pfSteps button { gap: 4px; }
+  #mProf .mBody { padding-bottom: 10px; }
+}
+@media (max-height: 480px) and (min-width: 520px) {
+  #mProf .mbox { --dw: 740px; }
+  #mProf .grab { display: none; }
+  #mProf .mbox .mHead { padding-block: 2px; }
+  #mProf .mClose { margin-block: 0; }
+  #mProf .mact { padding-block: 4px calc(4px + var(--safeB)); }
+  #pfForm { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: start; }
+  #pfSaveErr { grid-column: 2; }
+  #pfSteps { grid-template-columns: 1fr; gap: 8px; }
+  #pfSteps::before { inset: 18px auto 18px 14px; height: auto; width: 2px; background-size: 100% var(--progress); }
+  #pfSteps button { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+  #pfSteps button span { flex: none; }
+  #pfLevel { gap: 6px; }
+  #pfLevels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pfLevels button { padding-inline: 8px; gap: 6px; grid-template-columns: 1fr auto 18px; }
+  #pfLevels .mp { display: none; }
+  #pfLook { grid-template-columns: 34% minmax(0, 1fr); align-items: center; gap: 12px; }
+  #pfDrop { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 10px; }
+  #pfDrop .pfActions { justify-content: center; }
+  #pfForm #pfDesign { border: 0; padding: 0; gap: 10px; }
+  #pfPhotoErr { grid-column: 1 / -1; }
+  #pfForm #pfCol { grid-template-columns: repeat(6, minmax(0, 44px)); gap: 4px; }
 }
 .toast { position: fixed; z-index: 80; left: 50%; bottom: calc(24px + var(--tabH) + var(--safeB)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 500 14px/1.4 var(--text); box-shadow: var(--sh2); pointer-events: none; animation: toastIn var(--m3) var(--ease); }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }

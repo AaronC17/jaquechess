@@ -6,7 +6,13 @@ const NET = { ok: false, probed: false, ws: null, state: 'off', me: null, rating
 const ON = { tc: TCS.some(t => t.base && t.id === S.onTc) ? S.onTc : '5+0', variant: VARS[S.onVar] ? S.onVar : 'standard', rated: S.onRated !== false, ftc: TCS.some(t => t.base && t.id === S.frTc) ? S.frTc : '10+0', fvariant: VARS[S.frVar] ? S.frVar : 'standard' };
 const netReady = () => !!(NET.ws && NET.ws.readyState === 1 && NET.me);
 const catOf = tc => tcCat(tcObj(tc));
-const myRating = (variant, tc) => { const r = NET.ratings[variant + ':' + catOf(tc)]; return r ? r.r : 1500; };
+// La referencia de emparejamiento no es un Elo del jugador. Un 1500 real
+// (por ejemplo, tras unas tablas) se distingue por el número de partidas.
+function myRating(variant, tc) {
+  const r = NET.ratings[variant + ':' + catOf(tc)];
+  return r?.n > 0 && Number.isFinite(r.r) ? r.r : null;
+}
+const onlineName = p => p.name + (p.rating == null ? '' : ' (' + p.rating + ')');
 function netToken() {
   let t = load('ajz-net');
   if (typeof t !== 'string' || !/^[A-Za-z0-9_-]{16,80}$/.test(t)) {
@@ -133,7 +139,8 @@ function startOnline(o, quiet) {
   const entering = !isLiveOnline(o.id);
   save('ajz-online', o.id);
   NET.seek = NET.invite = null;
-  const me = o.color === 'b' ? -1 : 1, opp = me > 0 ? o.black : o.white, mine = me > 0 ? o.white : o.black;
+  const player = p => ({ ...p, rating: p.n > 0 && Number.isFinite(p.rating) ? p.rating : null });
+  const me = o.color === 'b' ? -1 : 1, opp = player(me > 0 ? o.black : o.white), mine = player(me > 0 ? o.white : o.black);
   setup(newG({ kind: 'online', mode: 'play', variant: o.variant, fen0: o.fen0, me, tc: o.tc, flip: me < 0, id: 'o' + o.id,
     online: { id: o.id, rated: o.rated, torneo: /^t[a-f0-9]{10}$/.test(o.torneo || '') ? o.torneo : null, opp, mine, drawOffered: !!o.drawOffer && o.drawOffer !== o.color, drawSent: o.drawOffer === o.color, goneAt: o.oppGone ? Date.now() : 0, claimMs: o.claimMs ?? 30000 } }), o.moves);
   G.clock = { w: o.clock.w, b: o.clock.b, inc: o.clock.inc, t0: performance.now() - Math.min(500, NET.rtt / 2), run: !!o.clock.running };
@@ -143,7 +150,7 @@ function startOnline(o, quiet) {
   if (entering || ROUTE !== 'jugar') scrollToBoard();
   if (!quiet) {
     sfx('move');
-    toast('Partida ' + (o.rated ? 'con Elo' : 'amistosa') + ' contra ' + opp.name + ' (' + opp.rating + '). Juegas con ' + colName(me) + '.');
+    toast('Partida ' + (o.rated ? 'con Elo' : 'amistosa') + ' contra ' + onlineName(opp) + '. Juegas con ' + colName(me) + '.');
     say('Partida en línea contra ' + opp.name + '. Juegas con ' + colName(me) + '.');
   }
 }
@@ -179,10 +186,16 @@ function onlineEnd(m) {
     G.clock.run = false;
   }
   const o = m.over;
-  G.online.ratings = o.ratings || null; G.online.firstUntil = 0; G.online.drawOffered = false;
+  G.online.firstUntil = 0; G.online.drawOffered = false;
   G.over = { reason: o.reason, winner: o.winner || 0 };
-  if (o.ratings) { const mine = o.ratings[G.me > 0 ? 'w' : 'b']; G.online.mine.rating = mine.after; G.online.delta = mine.diff; }
   if (o.reason === 'aborted') { G.recorded = true; toast('Partida anulada antes de completar la primera jugada de ambos jugadores. Tu Elo no cambia.'); render(); renderOnlineBar(); return; }
+  if (G.online.rated && o.ratings) {
+    const mine = o.ratings[G.me > 0 ? 'w' : 'b'], opp = o.ratings[G.me > 0 ? 'b' : 'w'];
+    G.online.ratings = o.ratings;
+    if (G.online.mine.rating != null) G.online.delta = mine.diff;
+    G.online.mine.rating = mine.after;
+    G.online.opp.rating = opp.after;
+  }
   finishGame();
   // El análisis en vivo está desactivado en línea. Empezar solo al recibir el resultado oficial.
   pump();
@@ -240,7 +253,7 @@ function renderBotOffer() {
   const show = !!s && PP.mode === 'net' && Date.now() - s.since >= BOT_WAIT * 1000;
   box.hidden = !show;
   if (!show) return;
-  const r = botFor(s.rating);
+  const r = botFor(myRating(s.variant, s.tc) ?? RT?.elo ?? 800);
   setHTML('botOffer', rivAvatar(r, 'md') + '<span class="botTx"><b>' + esc(r.name) + '<i class="botTag">Bot</i><small>' + r.elo + '</small></b><span>Bot de tu nivel. No cuenta para tu Elo en línea.</span></span>' +
     '<button type="button" class="btn pri sm" data-bot="' + r.id + '">' + ic('play') + 'Jugar ya</button>');
 }
@@ -317,8 +330,9 @@ function renderNetPanel() {
       const checked = (b.dataset.v === '1') === ON.rated;
       b.setAttribute('aria-checked', String(checked)); b.tabIndex = checked ? 0 : -1; b.disabled = !!NET.seek;
     });
-    const played = NET.ratings[ON.variant + ':' + catOf(ON.tc)];
-    setHTML('ppNetMine', ON.rated ? '<b>' + myRating(ON.variant, ON.tc) + (played ? '' : '?') + '</b> Elo en ' + TCAT[catOf(ON.tc)].toLowerCase() + (ON.variant !== 'standard' ? ' · ' + VARS[ON.variant].name : '') : 'Amistosa: tu Elo no cambia.');
+    const score = myRating(ON.variant, ON.tc), cat = TCAT[catOf(ON.tc)];
+    const label = score == null ? '<b>Sin clasificar</b> · ' + cat : '<b>' + score + '</b> Elo en ' + cat.toLowerCase();
+    setHTML('ppNetMine', ON.rated ? label + (ON.variant !== 'standard' ? ' · ' + VARS[ON.variant].name : '') : 'Amistosa: tu Elo no cambia.');
   }
   // Con un amigo
   $('ppFrOff').hidden = NET.ok || !NET.probed;
@@ -358,7 +372,9 @@ function renderSeekTime(s) {
   const secs = Math.floor((Date.now() - s.since) / 1000), rangeElo = Math.min(1200, 100 + 50 * Math.floor(secs / 3));
   const k = s.variant + '|' + s.tc + '|' + (s.rated ? 'r' : 'c'), others = Math.max(0, (NET.lobby?.pools?.[k] || 1) - 1);
   setText('seekText', 'Buscando rival · ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' · Cancelar');
-  setText('seekInfo', tcShort(s.tc) + ' ' + TCAT[catOf(s.tc)] + (s.variant !== 'standard' ? ' · ' + VARS[s.variant].name : '') + ' · rivales entre ' + (s.rating - rangeElo) + ' y ' + (s.rating + rangeElo) + ' de Elo' + (others ? ' · ' + others + ' más ' + (others === 1 ? 'busca' : 'buscan') + ' este ritmo' : ''));
+  const score = myRating(s.variant, s.tc);
+  const range = score == null ? '' : ' · rivales entre ' + (score - rangeElo) + ' y ' + (score + rangeElo) + ' de Elo';
+  setText('seekInfo', tcShort(s.tc) + ' ' + TCAT[catOf(s.tc)] + (s.variant !== 'standard' ? ' · ' + VARS[s.variant].name : '') + range + (others ? ' · ' + others + ' más ' + (others === 1 ? 'busca' : 'buscan') + ' este ritmo' : ''));
 }
 setInterval(() => { if (NET.seek && idle() && PP.mode === 'net' && ROUTE === 'jugar' && !document.hidden) { renderSeekTime(NET.seek); renderBotOffer(); } }, 1000);
 // The server keeps the name it got in "hello": refresh it before seeking.

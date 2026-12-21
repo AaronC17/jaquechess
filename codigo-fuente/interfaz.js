@@ -214,9 +214,9 @@ function renderThemeBtn() {
 function toggleTheme() { S.appearance = themeNow() === 'dark' ? 'light' : 'dark'; save('ajz-set', S); applyAppearance(); }
 function renderHeaderChip() {
   const nr = netBestRating();
-  const sub = RT ? 'Elo ' + eloTx(RT) : nr ? 'En línea ' + nr.r : PROF ? 'Editar perfil' : 'Crear perfil';
   const name = PROF ? PROF.alias : 'Invitado';
   const action = PROF ? 'Editar perfil' : 'Crear perfil';
+  const sub = nr ? 'En línea ' + nr.r : RT ? 'Elo vs. CPU ' + eloTx(RT) : PROF && NET.me ? 'Sin clasificar' : action;
   $('bProf').innerHTML = profAvatar('xs') + '<span class="pcT"><b>' + esc(name) + '</b> <small>' + esc(sub) + '</small></span>';
   $('bProf').setAttribute('aria-label', name + (sub === action ? '' : ' ' + sub) + '. ' + action);
   $('bProf').dataset.tip = action;
@@ -252,7 +252,7 @@ function openModal(id) {
   if (id === 'mProf') watchProfileViewport(true);
   const body = dialog.querySelector('.mBody');
   if (body) body.scrollTop = 0;
-  const f = id === 'mGame' ? $('tabPartida') : id === 'mProf' ? (isPhone() || PROF ? $('pfPortrait') : $('pfAlias')) :
+  const f = id === 'mGame' ? $('tabPartida') : id === 'mProf' ? (isPhone() || PROF ? $('pfSteps').firstElementChild : $('pfAlias')) :
     [...dialog.querySelectorAll('[aria-checked=true], .opt[aria-pressed=true]')].find(el => !el.disabled && el.getClientRects().length) ||
     dialog.querySelector('.mBody button, .mBody input, .mBody select, .mBody a') || dialog.querySelector('button');
   f?.focus({ preventScroll: true });
@@ -276,6 +276,8 @@ function closeModals(quiet) {
   if (shown.id === 'mProf') {
     watchProfileViewport(false);
     closeCountryPicker();
+    PF.resize?.cancel();
+    PFNEXT = null;
     modalBackground().forEach(el => el.removeAttribute('aria-hidden'));
     resetPhotoEditor();
   }
@@ -579,7 +581,7 @@ function updateCard(bar, color) {
   const sn = G.snaps[G.view], isMe = color === G.me, L = lb();
   const R = G.comp && G.comp.rival, O = G.kind === 'online' && G.online;
   let rating = '';
-  if (O) rating = String(isMe ? O.mine.rating : O.opp.rating + (O.opp.provisional ? '?' : ''));
+  if (O) rating = String((isMe ? O.mine : O.opp).rating ?? '');
   else if (isMe && RT && G.kind === 'play' && G.comp && G.comp.type !== 'bot') rating = eloTx(RT);
   else if (R) rating = String(R.elo);
   else if (!isMe && G.kind === 'play' && !G.comp && G.mode !== 'review') rating = '≈ ' + LV_ELO[G.level];
@@ -809,7 +811,7 @@ function renderHeader() {
   let mode, sub;
   const tc = G.tc !== 'none' ? tcShort(G.tc) + ' ' + tcCatName(G.tc) : '';
   const vr = G.variant !== 'standard' ? VARS[G.variant].name : '';
-  if (G.kind === 'online') { mode = 'En línea · ' + (G.online.rated ? 'Con Elo' : 'Amistosa'); sub = [tc, vr, 'contra ' + G.online.opp.name + ' (' + G.online.opp.rating + ')'].filter(Boolean).join(' · '); }
+  if (G.kind === 'online') { mode = 'En línea · ' + (G.online.rated ? 'Con Elo' : 'Amistosa'); sub = [tc, vr, 'contra ' + onlineName(G.online.opp)].filter(Boolean).join(' · '); }
   else if (G.comp?.type === 'bot') { mode = 'Contra un bot · ' + G.comp.rival.name; sub = [tc, vr, 'Elo ' + G.comp.rival.elo, 'No cuenta para tu Elo'].filter(Boolean).join(' · '); }
   else if (G.comp) { mode = G.comp.type === 'placement' ? 'Partida de nivelación' : 'Reto con Elo contra ' + G.comp.rival.name; sub = G.comp.type === 'placement' ? 'Al terminar estimamos tu Elo' : [tc, 'Elo ' + G.comp.rival.elo].filter(Boolean).join(' · '); }
   else if (G.kind === 'import') { mode = G.title || 'Partida importada'; sub = 'Revisión'; }
@@ -1345,16 +1347,16 @@ function animateDelta(el, d) {
 function renderEndComp() {
   const cb = $('endComp'), c = G.comp;
   cancelAnimationFrame(ELOANIM);
-  cb.hidden = !c && G.kind !== 'online';
+  cb.hidden = c?.type === 'bot' || (!c && G.kind !== 'online');
   if (cb.hidden) { cb.textContent = ''; return; }
   const rating = (label, value, d, detail) => {
     cb.innerHTML = '<div class="eloLine"><span>' + label + '</span><span class="endRating"><b>' + esc(String(value)) +
       '</b><span class="delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '" id="endDelta"></span></span><small>' + esc(detail) + '</small></div>';
-    animateDelta($('endDelta'), d);
+    if (typeof d === 'number') animateDelta($('endDelta'), d);
   };
   if (G.kind === 'online') {
     const O = G.online, d = O.delta;
-    if (typeof d === 'number') rating('Tu Elo en línea', O.mine.rating, d, VARS[G.variant].name + ' · ' + tcCatName(G.tc));
+    if (O.ratings) rating(d == null ? 'Tu primer Elo en línea' : 'Tu Elo en línea', O.mine.rating, d, VARS[G.variant].name + ' · ' + tcCatName(G.tc));
     else cb.innerHTML = '<div class="eloLine">Partida amistosa: tu Elo no cambia.</div>';
     if (O.torneo && G.over.reason !== 'aborted') {
       const pts = !G.over.winner ? 1 : G.over.winner === G.me ? 2 : 0;
@@ -1663,7 +1665,7 @@ function renderHomeHistory() {
       (outcome === 'd' ? '' : outcome === 'w' ? 'up' : 'down') + '">' + result + '</span><span class="sr-only">Revisar partida</span>' + ic('next') + '</button>';
   }).join('');
   $('idRow').innerHTML = profAvatar('xs') + '<button type="button" data-act="prof">' + (PROF ? esc(PROF.alias) : 'Crear perfil') + '</button>' +
-    (RT ? '<a href="#clasificacion">Elo ' + eloTx(RT) + '</a>' : '');
+    (RT ? '<a href="#clasificacion">' + 'Elo vs. CPU ' + eloTx(RT) + '</a>' : '');
   const days = activeDays(), streak = daysStreak(days);
   $('homeStreak').textContent = streak ? streak + (streak === 1 ? ' día de racha' : ' días de racha') : 'Últimos 7 días';
   $('homeWeek').innerHTML = weekHTML(days, today);
@@ -1830,7 +1832,7 @@ function renderStats() {
   $('stProfile').innerHTML = (PROF ? profAvatar('lg') : playerAvatar({ col: 0, av: 1 }, 'lg')) +
     '<span><b>' + esc(PROF?.alias || 'Invitado') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') +
     '<span class="phEdit">' + ic(PROF ? 'edit' : 'user') + (PROF ? 'Editar perfil' : 'Crear perfil') + '</span></span>';
-  $('stElo').innerHTML = ic('trophy') + '<span>' + ([RT ? 'Elo ' + eloTx(RT) : '', nr ? 'En línea ' + nr.r : ''].filter(Boolean).join(' · ') || 'Medir mi nivel') + '</span>' + ic('next');
+  $('stElo').innerHTML = ic('trophy') + '<span>' + ([RT ? 'Elo vs. CPU ' + eloTx(RT) : '', nr ? 'En línea ' + nr.r : ''].filter(Boolean).join(' · ') || 'Medir mi nivel') + '</span>' + ic('next');
   $('stStreak').textContent = streak ? streak + (streak === 1 ? ' día de racha' : ' días de racha') : 'Últimos 7 días';
   $('stWeek').innerHTML = weekHTML(days, new Date(), true);
   $('dataTools').hidden = !games && !PZ.size && !days.size;
@@ -1915,7 +1917,52 @@ function applyAppearance() {
   renderThemeBtn();
 }
 
-// ───── Perfil: vista previa en vivo
+// ───── Perfil: al crear se avanza por pasos; al editar se puede guardar desde cualquier sección.
+function showProfileStep(step, focus = true) {
+  const steps = $('pfSteps'), next = !PROF && step < 2, back = !PROF && step > 0;
+  const box = steps.closest('.mbox'), from = focus && !reducedMotion() ? box.offsetHeight : 0;
+  PF.resize?.cancel();
+  $('pfForm').classList.toggle('reverse', step < PF.step);
+  PF.step = step;
+  PF.reached = Math.max(step, PF.reached);
+  steps.style.setProperty('--progress', step * 50 + '%');
+  Array.from(steps.children).forEach((b, i) => {
+    $(b.getAttribute('aria-controls')).hidden = i !== step;
+    b.disabled = i > PF.reached + 1;
+    b.classList.toggle('done', !PROF && i < step);
+    if (i === step) b.setAttribute('aria-current', 'step');
+    else b.removeAttribute('aria-current');
+  });
+  if (step === 1) renderPfPick();
+  if (step === 2) renderProfileLevel();
+  $('pfSaveErr').hidden = true;
+  $('pfPrev').innerHTML = back ? ic('prev') + 'Atrás' : 'Cancelar';
+  $('pfSave').innerHTML = next ? 'Siguiente' + ic('next') : PROF ? 'Guardar cambios' : PFNEXT ? 'Crear y continuar' : 'Crear perfil';
+  box.querySelector('.mBody').scrollTop = 0;
+  if (focus) steps.children[step].focus({ preventScroll: true });
+  if (from && from !== box.offsetHeight) {
+    PF.resize = box.animate({ height: [from + 'px', box.offsetHeight + 'px'] }, { duration: 240, easing: 'cubic-bezier(.2,.78,.25,1)' });
+  }
+}
+function canPickLevel() {
+  return !RT && !pendingPlacement() && homeSession()?.comp?.type !== 'placement';
+}
+function renderProfileLevel() {
+  const levels = $('pfLevels'), current = $('pfCurrent'), pick = canPickLevel();
+  $('pfLevelIntro').hidden = levels.hidden = !pick;
+  current.hidden = pick;
+  if (!pick) {
+    current.innerHTML = ic('trophy') + '<div><span>' + 'Contra la computadora' + '</span><b>' +
+      (RT ? eloTx(RT) + ' Elo' : 'Tu nivelación') + '</b></div>';
+    return;
+  }
+  if (!levels.firstChild) levels.innerHTML = START_LEVELS.map(([e, name, desc], i) =>
+    '<button type="button" data-e="' + e + '"><span class="mp w" aria-hidden="true">' + glyph([1, 2, 4, 5][i]) + '</span>' +
+    '<span><b>' + name + '</b><small>' + desc + '</small></span><strong>' + e + '</strong>' + ic('check') + '</button>').join('');
+  for (const b of levels.children) b.setAttribute('aria-pressed', String(PF.level === +b.dataset.e));
+}
+
+// Vista previa en vivo
 function renderPfPick() {
   if (!$('pfPiece').firstChild) {
     $('pfPiece').innerHTML = [2, 4, 3, 5, 6, 1, 0].map(t =>
@@ -1932,13 +1979,11 @@ function renderPfPick() {
   }
   renderPfPreview();
 }
-function renderPfPreview(aliasOnly = false) {
+function renderPfPreview() {
   const a = $('pfAlias').value.trim() || 'Tu alias';
-  if (!aliasOnly || (!PF.av && !PF.photo)) $('pfAvatar').innerHTML = playerAvatar({ ...PF, alias: a }, 'lg');
+  $('pfAvatar').innerHTML = playerAvatar({ ...PF, alias: a }, 'lg');
   $('pfInitials').textContent = initials(a);
   $('pfName').textContent = a;
-  $('pfChars').textContent = $('pfAlias').value.length + '/20';
-  if (aliasOnly) return;
   $('pfWhere').textContent = countryName(PF.country);
   $('pfDesign').hidden = !!PF.photo;
   $('pfAdjust').hidden = $('pfRemove').hidden = !PF.photo;
@@ -2106,7 +2151,7 @@ function renderNetRanks() {
   const key = rn.dataset.key || 'standard:blitz', list = NET.top[key], score = NET.ratings[key];
   if (!list && netReady() && rn.dataset.asked !== key) { rn.dataset.asked = key; netSend({ t: 'top', key }); }
   const summary = score?.n ? '<h2>' + score.r + ' Elo</h2><p>' + score.n + (score.n === 1 ? ' partida' : ' partidas') + ' · ' + score.w + (score.w === 1 ? ' victoria' : ' victorias') + '</p>' :
-    '<h2>Tu Elo en línea</h2><p>Juega una partida con Elo a este ritmo para entrar en la clasificación.</p>';
+    '<h2>Sin clasificar</h2><p>Termina una partida con Elo a este ritmo para entrar en la clasificación.</p>';
   rn.innerHTML = '<div class="seg onTabs" role="group" aria-label="Ritmo">' + cats.map(c => '<button type="button" class="segB" data-act="top" data-key="standard:' + c + '" aria-pressed="' + (key === 'standard:' + c) + '">' + TCAT[c] + '</button>').join('') + '</div>' +
     '<div class="rkMe homeJournal">' + (score?.n ? profAvatar('lg') : cupArt) + '<div class="rankIntro">' + summary + '</div><button type="button" class="btn pri" data-act="online">' + ic('globe') + 'Buscar rival</button></div>' +
     '<div class="rkHeading"><h2>Estándar · ' + TCAT[key.split(':')[1]] + '</h2></div>' +

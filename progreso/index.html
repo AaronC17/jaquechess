@@ -1707,7 +1707,55 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .vsE span + span { border-left: 1px solid var(--line); }
 .vsE b { color: var(--ink); font: 700 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
 .vsE .up { color: var(--good); } .vsE .down { color: var(--red); }
-#pfForm, #pfDesign { display: grid; gap: 20px; }
+#pfForm, .pfStep, #pfDesign { display: grid; gap: 20px; }
+#pfSteps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); }
+#pfSteps::before {
+  content: ""; position: absolute; top: 17px; inset-inline: calc(100% / 6); height: 2px;
+  background: linear-gradient(var(--brass), var(--brass)) 0 0 / var(--progress) 100% no-repeat, var(--line);
+  transition: background-size var(--m3) var(--ease);
+}
+#pfSteps button {
+  position: relative; display: grid; justify-items: center; gap: 7px; padding: 3px 0;
+  border: 0; border-radius: 8px; background: none; color: var(--mute); font: 600 13px/1.25 var(--text);
+  transition: color var(--m2);
+}
+#pfSteps button:disabled { cursor: default; }
+#pfSteps button:is([aria-current], :enabled:hover, .done) { color: var(--accent); }
+#pfSteps button span {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--pan3); border: 1px solid var(--line2); box-shadow: 0 0 0 4px var(--pan);
+  font: 700 14px var(--display); transition: color var(--m2), background var(--m2), border-color var(--m2), box-shadow var(--m2), transform var(--m3) var(--ease);
+}
+#pfSteps button[aria-current] span {
+  color: var(--onPri); border-color: var(--teal); background: var(--teal);
+  box-shadow: 0 0 0 3px var(--pan), 0 0 0 5px var(--area2); transform: scale(1.06);
+}
+#pfSteps button.done span { background: var(--brass); border-color: var(--brass); font-size: 0; }
+#pfSteps button.done span::before {
+  content: ""; width: 7px; height: 12px; border: solid var(--pan); border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.pfStep { animation: pfSlide var(--m3) var(--ease); }
+#pfForm.reverse { --pf-shift: -18px; }
+@keyframes pfSlide { from { transform: translateX(var(--pf-shift, 18px)); opacity: .2; } }
+#pfLevel { gap: 14px; }
+#pfLevelTitle { font-size: 20px; margin-bottom: 5px; }
+#pfLevels { display: grid; gap: 8px; }
+#pfLevels button {
+  display: grid; grid-template-columns: 38px 1fr auto 18px; gap: 12px; align-items: center;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--pan); padding: 10px 14px; text-align: left;
+  transition: border-color var(--m2), background var(--m2), box-shadow var(--m2);
+}
+#pfLevels button:hover { border-color: var(--brass); background: var(--pan3); }
+#pfLevels button[aria-pressed=true] { border-color: var(--brass); background: var(--area); box-shadow: inset 0 0 0 1px var(--brass); }
+#pfLevels .mp { width: 100%; height: auto; aspect-ratio: 1; filter: drop-shadow(0 1px 1px #11070069); }
+#pfLevels b, #pfLevels strong { font: 700 16px/1.2 var(--display); }
+#pfLevels small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--mute); }
+#pfLevels strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+#pfLevels .i { width: 18px; height: 18px; padding: 2px; border-radius: 50%; stroke-width: 3; color: transparent; box-shadow: inset 0 0 0 1px var(--line2); }
+#pfLevels [aria-pressed=true] .i { color: var(--pan); background: var(--brass); box-shadow: none; }
+#pfCurrent .i { width: 38px; height: 38px; color: #f4cf8b; }
+#pfActions .i { width: 16px; }
 #pfAccount { display: grid; gap: 8px; }
 #pfGoogle {
   width: 100%; min-height: 48px; gap: 12px; border-color: #747775; border-radius: 24px;
@@ -1825,7 +1873,9 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   .pfCountryPanel { padding: 8px; }
   #pfCountrySearch { padding-left: 32px; padding-right: 4px; }
   .pfCountrySearch > .i { left: 8px; width: 17px; }
-  #pfForm, #pfDesign { gap: 16px; }
+  #pfForm, .pfStep, #pfDesign { gap: 16px; }
+  #pfLevels button { grid-template-columns: 30px 1fr auto 18px; gap: 8px; padding: 9px 10px; }
+  #pfLevels small { font-size: 12px; }
   #pfDesign { padding-top: 12px; }
   .pfPreview { padding: 16px; gap: 18px; }
   #pfAvatar .avt { width: 68px; height: 68px; font-size: 24px; border-radius: 16px; }
@@ -1846,6 +1896,43 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   #pfForm .pfFields { grid-template-columns: 1fr 1fr; }
   #cropGuide { margin-bottom: 8px; }
   #pfCenter { min-height: 32px; margin: 0; }
+}
+@media (max-height: 700px) {
+  #pfForm, #pfLevel { gap: 10px; }
+  #pfLevelTitle { font-size: 18px; margin-bottom: 3px; }
+  #pfLevel .mIntro { font-size: 13px; line-height: 1.35; }
+  #pfLevel .pfPriv { font-size: 12px; line-height: 1.4; }
+  #pfLevels { gap: 6px; }
+  #pfLevels button { min-height: 44px; padding-block: 6px; }
+  #mProf .mact { padding-block: 8px calc(8px + var(--safeB)); }
+}
+@media (max-height: 610px) {
+  #pfLevels small { display: none; }
+  #pfSteps button { gap: 4px; }
+  #mProf .mBody { padding-bottom: 10px; }
+}
+@media (max-height: 480px) and (min-width: 520px) {
+  #mProf .mbox { --dw: 740px; }
+  #mProf .grab { display: none; }
+  #mProf .mbox .mHead { padding-block: 2px; }
+  #mProf .mClose { margin-block: 0; }
+  #mProf .mact { padding-block: 4px calc(4px + var(--safeB)); }
+  #pfForm { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: start; }
+  #pfSaveErr { grid-column: 2; }
+  #pfSteps { grid-template-columns: 1fr; gap: 8px; }
+  #pfSteps::before { inset: 18px auto 18px 14px; height: auto; width: 2px; background-size: 100% var(--progress); }
+  #pfSteps button { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+  #pfSteps button span { flex: none; }
+  #pfLevel { gap: 6px; }
+  #pfLevels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pfLevels button { padding-inline: 8px; gap: 6px; grid-template-columns: 1fr auto 18px; }
+  #pfLevels .mp { display: none; }
+  #pfLook { grid-template-columns: 34% minmax(0, 1fr); align-items: center; gap: 12px; }
+  #pfDrop { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 10px; }
+  #pfDrop .pfActions { justify-content: center; }
+  #pfForm #pfDesign { border: 0; padding: 0; gap: 10px; }
+  #pfPhotoErr { grid-column: 1 / -1; }
+  #pfForm #pfCol { grid-template-columns: repeat(6, minmax(0, 44px)); gap: 4px; }
 }
 .toast { position: fixed; z-index: 80; left: 50%; bottom: calc(24px + var(--tabH) + var(--safeB)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 500 14px/1.4 var(--text); box-shadow: var(--sh2); pointer-events: none; animation: toastIn var(--m3) var(--ease); }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }
@@ -5597,11 +5684,17 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
     <ul id="pfCountryResults" role="listbox" aria-label="Países y territorios"></ul>
   </div>
 </div>
-<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mProfT" aria-describedby="pfLead">
+<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mProfT">
 <div class="grab" aria-hidden="true"></div>
 <div class="mHead"><h2 id="mProfT">Crea tu perfil</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div class="mBody">
 <div id="pfForm">
+<div id="pfSteps" role="group" aria-label="Pasos del perfil">
+  <button type="button" aria-controls="pfIdentity"><span>1</span>Perfil</button>
+  <button type="button" aria-controls="pfLook"><span>2</span>Avatar</button>
+  <button type="button" aria-controls="pfLevel"><span>3</span>Nivel</button>
+</div>
+<div id="pfIdentity" class="pfStep">
 <p class="mIntro" id="pfLead" hidden></p>
 <div id="pfAccount" hidden>
   <button type="button" class="btn" id="pfGoogle">
@@ -5617,15 +5710,8 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   </div>
   <p class="small" id="pfGoogleStatus" role="status"></p>
 </div>
-<div class="pfPreview homeJournal" id="pfDrop">
-<button id="pfPortrait" type="button" aria-label="Subir una foto de perfil"><span id="pfAvatar"></span><span class="pfCamera"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span></button>
-<div><b id="pfName"></b><span id="pfWhere"></span>
-<div class="pfActions"><button type="button" id="pfUpload" class="lnk">Subir foto</button><button type="button" id="pfAdjust" class="lnk" hidden>Ajustar</button><button type="button" id="pfRemove" class="lnk" hidden>Quitar</button></div></div>
-<input type="file" id="pfFile" accept="image/jpeg,image/png,image/webp" hidden>
-</div>
-<p class="err" id="pfPhotoErr" role="alert" hidden></p>
 <div class="pfFields" id="pfFields">
-<div><label class="lbl" for="pfAlias">Alias <span id="pfChars" aria-hidden="true"></span></label><input class="inp" id="pfAlias" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Cómo te verán al jugar" aria-describedby="pfErr"><p class="err" id="pfErr" role="alert" hidden></p></div>
+<div><label class="lbl" for="pfAlias">Alias <span id="pfChars" aria-hidden="true"></span></label><input class="inp" id="pfAlias" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Cómo te verán al jugar" aria-describedby="pfErr" required><p class="err" id="pfErr" role="alert" hidden></p></div>
 <div id="pfCountryField">
   <label class="lbl" for="pfCountry" id="pfCountryLabel">País <span>(opcional)</span></label>
   <button type="button" class="inp" id="pfCountry" aria-haspopup="dialog" aria-expanded="false" aria-controls="pfCountryPicker" aria-labelledby="pfCountryLabel pfCountryValue">
@@ -5633,11 +5719,31 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   </button>
 </div>
 </div>
+<p class="pfPriv"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span id="pfPrivacy"></span></p>
+</div>
+<div id="pfLook" class="pfStep" hidden>
+<div class="pfPreview homeJournal" id="pfDrop">
+<button id="pfPortrait" type="button" aria-label="Subir una foto de perfil"><span id="pfAvatar"></span><span class="pfCamera"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span></button>
+<div><b id="pfName"></b><span id="pfWhere"></span>
+<div class="pfActions"><button type="button" id="pfUpload" class="lnk">Subir foto</button><button type="button" id="pfAdjust" class="lnk" hidden>Ajustar</button><button type="button" id="pfRemove" class="lnk" hidden>Quitar</button></div></div>
+<input type="file" id="pfFile" accept="image/jpeg,image/png,image/webp" hidden>
+</div>
+<p class="err" id="pfPhotoErr" role="alert" hidden></p>
 <div id="pfDesign">
 <div><p class="lbl" id="pfPieceL">Pieza o iniciales</p><div class="pfOptions" id="pfPiece" role="radiogroup" aria-labelledby="pfPieceL"></div></div>
 <div class="pfPalette"><p class="lbl" id="pfColL">Fondo</p><div class="pfOptions" id="pfCol" role="radiogroup" aria-labelledby="pfColL"></div></div>
 </div>
-<p class="pfPriv"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span id="pfPrivacy"></span></p>
+</div>
+<div id="pfLevel" class="pfStep" hidden>
+  <div id="pfLevelIntro">
+    <h3 id="pfLevelTitle">¿Cuál es tu nivel?</h3>
+    <p class="mIntro">Elige tu Elo inicial contra la computadora o déjalo para después.</p>
+  </div>
+  <div id="pfLevels" role="group" aria-labelledby="pfLevelTitle"></div>
+  <div id="pfCurrent" class="pfPreview homeJournal" hidden></div>
+  <p class="pfPriv"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>En línea, tu Elo se calcula al terminar tu primera partida con Elo de cada ritmo y variante.</span></p>
+</div>
+<p class="err" id="pfSaveErr" role="alert" hidden></p>
 </div>
 <div id="pfCrop" hidden>
 <div class="cropFrame"><canvas id="pfCanvas" width="384" height="384" tabindex="0" aria-label="Recorte de la foto" aria-describedby="cropGuide"></canvas></div>
@@ -5649,7 +5755,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 </div>
 </div>
 </div>
-<div class="mact" id="pfActions"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" id="pfSave" type="button">Crear perfil</button></div>
+<div class="mact" id="pfActions"><button class="btn" type="button" id="pfPrev">Cancelar</button><button class="btn pri" id="pfSave" type="button">Siguiente</button></div>
 <div class="mact" id="pfCropActions" hidden><button class="btn" id="pfBack" type="button">Volver</button><button class="btn pri" id="pfUse" type="button">Usar foto</button></div>
 </div></div>
 
@@ -7362,8 +7468,8 @@ const nearestLevel = e => (e < 700 ? 'principiante' : e < 1000 ? 'facil' : e < 1
 // Elo contra la computadora (Glicko, como chess.com): empiezas en el nivel que eliges y cada partida
 // mueve tu Elo según el Elo del rival y el resultado, no según la precisión. La incertidumbre (rd)
 // empieza alta, así las primeras partidas ajustan más en los dos sentidos, y baja con cada partida.
-// Con rd ≥ RD_PROV el Elo es provisional y se muestra con «?».
-const START_LEVELS = [[400, 'Nuevo', 'Estoy aprendiendo a jugar'], [800, 'Principiante', 'Sé mover las piezas y juego a veces'], [1200, 'Intermedio', 'Juego seguido y conozco algunas aperturas'], [1600, 'Avanzado', 'Juego en un club o en torneos']];
+// Con rd ≥ RD_PROV la clasificación lo indica como provisional junto al número de partidas.
+const START_LEVELS = [[400, 'Nuevo', 'Estoy aprendiendo'], [800, 'Principiante', 'Sé mover las piezas'], [1200, 'Intermedio', 'Conozco aperturas'], [1600, 'Avanzado', 'Compito en torneos']];
 const RD0 = 200, RD_MIN = 60, RIVAL_RD = 60, RD_PROV = 110;
 function glickoStep(r, rd, opp, score, oppRd = RIVAL_RD) {
   const q = Math.LN10 / 400, g = 1 / Math.sqrt(1 + 3 * q * q * oppRd * oppRd / (Math.PI * Math.PI));
@@ -7372,12 +7478,12 @@ function glickoStep(r, rd, opp, score, oppRd = RIVAL_RD) {
   return { elo: Math.max(100, Math.round(r + q / den * g * (score - ex))), rd: Math.max(RD_MIN, Math.sqrt(1 / den)) };
 }
 const provisional = rt => rt.rd >= RD_PROV;
-const eloTx = rt => rt.elo + (provisional(rt) ? '?' : '');
-function startLevel(e) {
+const eloTx = rt => String(rt.elo);
+function startLevel(e, announce = true) {
   if (RT || !START_LEVELS.some(l => l[0] === e)) return;
   RT = { elo: e, rd: RD0, games: 0, w: 0, d: 0, l: 0, peak: e, hist: [{ t: Date.now(), e }] };
   saveRT();
-  toast('Empiezas con ' + e + ' de Elo. Se ajustará en tus primeras partidas.');
+  if (announce) toast('Empiezas con ' + e + ' de Elo. Se ajustará en tus primeras partidas.');
 }
 const ic = (n, f) => '<svg class="i' + (f ? ' f' : '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 const initials = n => String(n).split(/\s+/).map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase();
@@ -9085,6 +9191,7 @@ function finishGame(silent) {
     if (G.kind === 'online') {
       const { name, av, col, pic, id } = G.online.opp;
       Object.assign(H[0], { cmp: 'online', riv: name, avatar: { av, col, pic, id }, d: typeof G.online.delta === 'number' ? G.online.delta : null, rated: G.online.rated });
+      if (G.online.ratings && G.online.delta == null) H[0].est = G.online.mine.rating;
     }
     markDay(); persistStats();
     if (G.comp?.type === 'placement' && !RT) renderRanked();
@@ -9770,31 +9877,48 @@ let PF = { col: 0, av: 2 }, PFNEXT = null;
 function openProf(next) {
   closeModals();
   PFNEXT = typeof next === 'function' ? next : null;
-  PF = { col: PROF?.col ?? 0, av: PROF?.av ?? 2, photo: PROF?.photo || '', country: PROF?.country || '' };
+  PF = { col: PROF?.col ?? 0, av: PROF?.av ?? 2, photo: PROF?.photo || '', country: PROF?.country || '',
+    step: 0, reached: PROF ? 2 : 0, level: null };
   $('pfAlias').value = PROF ? PROF.alias : '';
   closeCountryPicker();
   setText('pfCountryValue', countryName(PF.country) || 'Sin indicar');
   $('pfLead').hidden = !PFNEXT;
   $('pfLead').textContent = PFNEXT ? 'Elige un alias para jugar en línea o disputar retos con Elo.' : '';
   $('pfPrivacy').textContent = NET.ok ? 'Tu alias, país y avatar se verán en las partidas y la clasificación en línea.' : 'Tu perfil se guarda en este navegador.';
-  $('pfSave').textContent = PROF ? 'Guardar cambios' : PFNEXT ? 'Continuar' : 'Crear perfil';
-  $('pfErr').hidden = true; $('pfAlias').removeAttribute('aria-invalid');
+  profileAliasChanged();
   $('pfPhotoErr').hidden = true;
   showCrop(false);
-  renderPfPick();
+  showProfileStep(0, false);
   initGoogleAccount();
   openModal('mProf');
   if (!countryData) (window.requestIdleCallback || window.setTimeout)(countries);
 }
-function saveProfile() {
-  if ($('pfSave').disabled || $('pfForm').hidden) return;
+function profileAliasChanged() {
+  $('pfErr').hidden = true;
+  $('pfAlias').removeAttribute('aria-invalid');
+  $('pfChars').textContent = $('pfAlias').value.length + '/20';
+}
+function profileAlias() {
   const a = $('pfAlias').value.trim().replace(/\s+/g, ' '), err = $('pfErr');
-  if (a.length < 3 || a.length > 20 || !/^[\p{L}\p{N} _.-]+$/u.test(a)) { err.textContent = 'Usa entre 3 y 20 letras o números. También valen espacios, puntos y guiones.'; err.hidden = false; $('pfAlias').setAttribute('aria-invalid', 'true'); $('pfAlias').focus(); return; }
+  if (a.length >= 3 && a.length <= 20 && /^[\p{L}\p{N} _.-]+$/u.test(a)) return a;
+  if (PF.step !== 0) showProfileStep(0);
+  err.textContent = 'Usa entre 3 y 20 letras o números. También valen espacios, puntos y guiones.';
+  err.hidden = false; $('pfAlias').setAttribute('aria-invalid', 'true'); $('pfAlias').focus();
+  return '';
+}
+function saveProfile() {
+  if ($('pfSave').disabled || $('pfForm').hidden || $('mProf').hidden) return;
+  const a = profileAlias();
+  if (!a) return;
+  if (!PROF && PF.step < 2) { showProfileStep(PF.step + 1); return; }
   const isNew = !PROF, nx = PFNEXT;
   if (!saveProf({ alias: a, country: PF.country, av: PF.av, col: PF.col, photo: PF.photo, created: PROF ? PROF.created : Date.now() })) {
-    photoError('No se pudo guardar el perfil. Libera espacio en el navegador y vuelve a intentarlo.');
+    setText('pfSaveErr', 'No se pudo guardar el perfil. Libera espacio en el navegador y vuelve a intentarlo.');
+    $('pfSaveErr').hidden = false;
+    $('pfSaveErr').scrollIntoView({ block: 'nearest' });
     return;
   }
+  if (PF.level && canPickLevel()) startLevel(PF.level, false);
   PFNEXT = null;
   if (ROUTE === 'inicio') renderHomeHistory();
   if (!liveGame()) netSyncName();
@@ -10489,8 +10613,24 @@ on('vsPlay', 'click', startRated);
 on('vsOther', 'click', () => findRival(VSR && VSR.id));
 on('vsTc', 'click', e => { const b = e.target.closest('.tcO'); if (!b) return; VSTC = b.dataset.v; PP.tcOpen.vs = false; renderVsTc(); $('vsTc').querySelector('.tcSum')?.focus(); });
 on('pfSave', 'click', saveProfile);
+on('pfPrev', 'click', () => {
+  if (PROF || !PF.step) closeModals();
+  else if (!$('pfSave').disabled) showProfileStep(PF.step - 1);
+});
+on('pfSteps', 'click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled || $('pfSave').disabled) return;
+  const step = Array.from($('pfSteps').children).indexOf(b);
+  if (step !== PF.step && (step < PF.step || profileAlias())) showProfileStep(step);
+});
+on('pfLevels', 'click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  PF.level = PF.level === +b.dataset.e ? null : +b.dataset.e;
+  renderProfileLevel();
+});
 on('pfAlias', 'keydown', e => { if (e.key === 'Enter' && !e.isComposing) saveProfile(); });
-on('pfAlias', 'input', () => { $('pfErr').hidden = true; $('pfAlias').removeAttribute('aria-invalid'); renderPfPreview(true); });
+on('pfAlias', 'input', profileAliasChanged);
 window.addEventListener('resize', () => drawEloChart());
 document.addEventListener('keydown', e => {
   // El selector desplegado recibe Escape y Tab antes que la ventana que lo contiene.
@@ -10845,9 +10985,9 @@ function renderThemeBtn() {
 function toggleTheme() { S.appearance = themeNow() === 'dark' ? 'light' : 'dark'; save('ajz-set', S); applyAppearance(); }
 function renderHeaderChip() {
   const nr = netBestRating();
-  const sub = RT ? 'Elo ' + eloTx(RT) : nr ? 'En línea ' + nr.r : PROF ? 'Editar perfil' : 'Crear perfil';
   const name = PROF ? PROF.alias : 'Invitado';
   const action = PROF ? 'Editar perfil' : 'Crear perfil';
+  const sub = nr ? 'En línea ' + nr.r : RT ? 'Elo vs. CPU ' + eloTx(RT) : PROF && NET.me ? 'Sin clasificar' : action;
   $('bProf').innerHTML = profAvatar('xs') + '<span class="pcT"><b>' + esc(name) + '</b> <small>' + esc(sub) + '</small></span>';
   $('bProf').setAttribute('aria-label', name + (sub === action ? '' : ' ' + sub) + '. ' + action);
   $('bProf').dataset.tip = action;
@@ -10883,7 +11023,7 @@ function openModal(id) {
   if (id === 'mProf') watchProfileViewport(true);
   const body = dialog.querySelector('.mBody');
   if (body) body.scrollTop = 0;
-  const f = id === 'mGame' ? $('tabPartida') : id === 'mProf' ? (isPhone() || PROF ? $('pfPortrait') : $('pfAlias')) :
+  const f = id === 'mGame' ? $('tabPartida') : id === 'mProf' ? (isPhone() || PROF ? $('pfSteps').firstElementChild : $('pfAlias')) :
     [...dialog.querySelectorAll('[aria-checked=true], .opt[aria-pressed=true]')].find(el => !el.disabled && el.getClientRects().length) ||
     dialog.querySelector('.mBody button, .mBody input, .mBody select, .mBody a') || dialog.querySelector('button');
   f?.focus({ preventScroll: true });
@@ -10907,6 +11047,8 @@ function closeModals(quiet) {
   if (shown.id === 'mProf') {
     watchProfileViewport(false);
     closeCountryPicker();
+    PF.resize?.cancel();
+    PFNEXT = null;
     modalBackground().forEach(el => el.removeAttribute('aria-hidden'));
     resetPhotoEditor();
   }
@@ -11210,7 +11352,7 @@ function updateCard(bar, color) {
   const sn = G.snaps[G.view], isMe = color === G.me, L = lb();
   const R = G.comp && G.comp.rival, O = G.kind === 'online' && G.online;
   let rating = '';
-  if (O) rating = String(isMe ? O.mine.rating : O.opp.rating + (O.opp.provisional ? '?' : ''));
+  if (O) rating = String((isMe ? O.mine : O.opp).rating ?? '');
   else if (isMe && RT && G.kind === 'play' && G.comp && G.comp.type !== 'bot') rating = eloTx(RT);
   else if (R) rating = String(R.elo);
   else if (!isMe && G.kind === 'play' && !G.comp && G.mode !== 'review') rating = '≈ ' + LV_ELO[G.level];
@@ -11440,7 +11582,7 @@ function renderHeader() {
   let mode, sub;
   const tc = G.tc !== 'none' ? tcShort(G.tc) + ' ' + tcCatName(G.tc) : '';
   const vr = G.variant !== 'standard' ? VARS[G.variant].name : '';
-  if (G.kind === 'online') { mode = 'En línea · ' + (G.online.rated ? 'Con Elo' : 'Amistosa'); sub = [tc, vr, 'contra ' + G.online.opp.name + ' (' + G.online.opp.rating + ')'].filter(Boolean).join(' · '); }
+  if (G.kind === 'online') { mode = 'En línea · ' + (G.online.rated ? 'Con Elo' : 'Amistosa'); sub = [tc, vr, 'contra ' + onlineName(G.online.opp)].filter(Boolean).join(' · '); }
   else if (G.comp?.type === 'bot') { mode = 'Contra un bot · ' + G.comp.rival.name; sub = [tc, vr, 'Elo ' + G.comp.rival.elo, 'No cuenta para tu Elo'].filter(Boolean).join(' · '); }
   else if (G.comp) { mode = G.comp.type === 'placement' ? 'Partida de nivelación' : 'Reto con Elo contra ' + G.comp.rival.name; sub = G.comp.type === 'placement' ? 'Al terminar estimamos tu Elo' : [tc, 'Elo ' + G.comp.rival.elo].filter(Boolean).join(' · '); }
   else if (G.kind === 'import') { mode = G.title || 'Partida importada'; sub = 'Revisión'; }
@@ -11976,16 +12118,16 @@ function animateDelta(el, d) {
 function renderEndComp() {
   const cb = $('endComp'), c = G.comp;
   cancelAnimationFrame(ELOANIM);
-  cb.hidden = !c && G.kind !== 'online';
+  cb.hidden = c?.type === 'bot' || (!c && G.kind !== 'online');
   if (cb.hidden) { cb.textContent = ''; return; }
   const rating = (label, value, d, detail) => {
     cb.innerHTML = '<div class="eloLine"><span>' + label + '</span><span class="endRating"><b>' + esc(String(value)) +
       '</b><span class="delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '" id="endDelta"></span></span><small>' + esc(detail) + '</small></div>';
-    animateDelta($('endDelta'), d);
+    if (typeof d === 'number') animateDelta($('endDelta'), d);
   };
   if (G.kind === 'online') {
     const O = G.online, d = O.delta;
-    if (typeof d === 'number') rating('Tu Elo en línea', O.mine.rating, d, VARS[G.variant].name + ' · ' + tcCatName(G.tc));
+    if (O.ratings) rating(d == null ? 'Tu primer Elo en línea' : 'Tu Elo en línea', O.mine.rating, d, VARS[G.variant].name + ' · ' + tcCatName(G.tc));
     else cb.innerHTML = '<div class="eloLine">Partida amistosa: tu Elo no cambia.</div>';
     if (O.torneo && G.over.reason !== 'aborted') {
       const pts = !G.over.winner ? 1 : G.over.winner === G.me ? 2 : 0;
@@ -12294,7 +12436,7 @@ function renderHomeHistory() {
       (outcome === 'd' ? '' : outcome === 'w' ? 'up' : 'down') + '">' + result + '</span><span class="sr-only">Revisar partida</span>' + ic('next') + '</button>';
   }).join('');
   $('idRow').innerHTML = profAvatar('xs') + '<button type="button" data-act="prof">' + (PROF ? esc(PROF.alias) : 'Crear perfil') + '</button>' +
-    (RT ? '<a href="#clasificacion">Elo ' + eloTx(RT) + '</a>' : '');
+    (RT ? '<a href="#clasificacion">' + 'Elo vs. CPU ' + eloTx(RT) + '</a>' : '');
   const days = activeDays(), streak = daysStreak(days);
   $('homeStreak').textContent = streak ? streak + (streak === 1 ? ' día de racha' : ' días de racha') : 'Últimos 7 días';
   $('homeWeek').innerHTML = weekHTML(days, today);
@@ -12461,7 +12603,7 @@ function renderStats() {
   $('stProfile').innerHTML = (PROF ? profAvatar('lg') : playerAvatar({ col: 0, av: 1 }, 'lg')) +
     '<span><b>' + esc(PROF?.alias || 'Invitado') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') +
     '<span class="phEdit">' + ic(PROF ? 'edit' : 'user') + (PROF ? 'Editar perfil' : 'Crear perfil') + '</span></span>';
-  $('stElo').innerHTML = ic('trophy') + '<span>' + ([RT ? 'Elo ' + eloTx(RT) : '', nr ? 'En línea ' + nr.r : ''].filter(Boolean).join(' · ') || 'Medir mi nivel') + '</span>' + ic('next');
+  $('stElo').innerHTML = ic('trophy') + '<span>' + ([RT ? 'Elo vs. CPU ' + eloTx(RT) : '', nr ? 'En línea ' + nr.r : ''].filter(Boolean).join(' · ') || 'Medir mi nivel') + '</span>' + ic('next');
   $('stStreak').textContent = streak ? streak + (streak === 1 ? ' día de racha' : ' días de racha') : 'Últimos 7 días';
   $('stWeek').innerHTML = weekHTML(days, new Date(), true);
   $('dataTools').hidden = !games && !PZ.size && !days.size;
@@ -12546,7 +12688,52 @@ function applyAppearance() {
   renderThemeBtn();
 }
 
-// ───── Perfil: vista previa en vivo
+// ───── Perfil: al crear se avanza por pasos; al editar se puede guardar desde cualquier sección.
+function showProfileStep(step, focus = true) {
+  const steps = $('pfSteps'), next = !PROF && step < 2, back = !PROF && step > 0;
+  const box = steps.closest('.mbox'), from = focus && !reducedMotion() ? box.offsetHeight : 0;
+  PF.resize?.cancel();
+  $('pfForm').classList.toggle('reverse', step < PF.step);
+  PF.step = step;
+  PF.reached = Math.max(step, PF.reached);
+  steps.style.setProperty('--progress', step * 50 + '%');
+  Array.from(steps.children).forEach((b, i) => {
+    $(b.getAttribute('aria-controls')).hidden = i !== step;
+    b.disabled = i > PF.reached + 1;
+    b.classList.toggle('done', !PROF && i < step);
+    if (i === step) b.setAttribute('aria-current', 'step');
+    else b.removeAttribute('aria-current');
+  });
+  if (step === 1) renderPfPick();
+  if (step === 2) renderProfileLevel();
+  $('pfSaveErr').hidden = true;
+  $('pfPrev').innerHTML = back ? ic('prev') + 'Atrás' : 'Cancelar';
+  $('pfSave').innerHTML = next ? 'Siguiente' + ic('next') : PROF ? 'Guardar cambios' : PFNEXT ? 'Crear y continuar' : 'Crear perfil';
+  box.querySelector('.mBody').scrollTop = 0;
+  if (focus) steps.children[step].focus({ preventScroll: true });
+  if (from && from !== box.offsetHeight) {
+    PF.resize = box.animate({ height: [from + 'px', box.offsetHeight + 'px'] }, { duration: 240, easing: 'cubic-bezier(.2,.78,.25,1)' });
+  }
+}
+function canPickLevel() {
+  return !RT && !pendingPlacement() && homeSession()?.comp?.type !== 'placement';
+}
+function renderProfileLevel() {
+  const levels = $('pfLevels'), current = $('pfCurrent'), pick = canPickLevel();
+  $('pfLevelIntro').hidden = levels.hidden = !pick;
+  current.hidden = pick;
+  if (!pick) {
+    current.innerHTML = ic('trophy') + '<div><span>' + 'Contra la computadora' + '</span><b>' +
+      (RT ? eloTx(RT) + ' Elo' : 'Tu nivelación') + '</b></div>';
+    return;
+  }
+  if (!levels.firstChild) levels.innerHTML = START_LEVELS.map(([e, name, desc], i) =>
+    '<button type="button" data-e="' + e + '"><span class="mp w" aria-hidden="true">' + glyph([1, 2, 4, 5][i]) + '</span>' +
+    '<span><b>' + name + '</b><small>' + desc + '</small></span><strong>' + e + '</strong>' + ic('check') + '</button>').join('');
+  for (const b of levels.children) b.setAttribute('aria-pressed', String(PF.level === +b.dataset.e));
+}
+
+// Vista previa en vivo
 function renderPfPick() {
   if (!$('pfPiece').firstChild) {
     $('pfPiece').innerHTML = [2, 4, 3, 5, 6, 1, 0].map(t =>
@@ -12563,13 +12750,11 @@ function renderPfPick() {
   }
   renderPfPreview();
 }
-function renderPfPreview(aliasOnly = false) {
+function renderPfPreview() {
   const a = $('pfAlias').value.trim() || 'Tu alias';
-  if (!aliasOnly || (!PF.av && !PF.photo)) $('pfAvatar').innerHTML = playerAvatar({ ...PF, alias: a }, 'lg');
+  $('pfAvatar').innerHTML = playerAvatar({ ...PF, alias: a }, 'lg');
   $('pfInitials').textContent = initials(a);
   $('pfName').textContent = a;
-  $('pfChars').textContent = $('pfAlias').value.length + '/20';
-  if (aliasOnly) return;
   $('pfWhere').textContent = countryName(PF.country);
   $('pfDesign').hidden = !!PF.photo;
   $('pfAdjust').hidden = $('pfRemove').hidden = !PF.photo;
@@ -12737,7 +12922,7 @@ function renderNetRanks() {
   const key = rn.dataset.key || 'standard:blitz', list = NET.top[key], score = NET.ratings[key];
   if (!list && netReady() && rn.dataset.asked !== key) { rn.dataset.asked = key; netSend({ t: 'top', key }); }
   const summary = score?.n ? '<h2>' + score.r + ' Elo</h2><p>' + score.n + (score.n === 1 ? ' partida' : ' partidas') + ' · ' + score.w + (score.w === 1 ? ' victoria' : ' victorias') + '</p>' :
-    '<h2>Tu Elo en línea</h2><p>Juega una partida con Elo a este ritmo para entrar en la clasificación.</p>';
+    '<h2>Sin clasificar</h2><p>Termina una partida con Elo a este ritmo para entrar en la clasificación.</p>';
   rn.innerHTML = '<div class="seg onTabs" role="group" aria-label="Ritmo">' + cats.map(c => '<button type="button" class="segB" data-act="top" data-key="standard:' + c + '" aria-pressed="' + (key === 'standard:' + c) + '">' + TCAT[c] + '</button>').join('') + '</div>' +
     '<div class="rkMe homeJournal">' + (score?.n ? profAvatar('lg') : cupArt) + '<div class="rankIntro">' + summary + '</div><button type="button" class="btn pri" data-act="online">' + ic('globe') + 'Buscar rival</button></div>' +
     '<div class="rkHeading"><h2>Estándar · ' + TCAT[key.split(':')[1]] + '</h2></div>' +
@@ -13507,7 +13692,7 @@ async function changeGoogleSession() {
       const alias = user.displayName?.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 20).trim();
       if (!$('mProf').hidden && !$('pfAlias').value.trim() && alias?.length >= 3) {
         $('pfAlias').value = alias;
-        renderPfPreview();
+        profileAliasChanged();
       }
     }
   } catch (error) {
@@ -13537,7 +13722,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('ca394ea900ab')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('f188cb4170dd')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }
@@ -13720,7 +13905,7 @@ function relayOpen() {
   }
   function trackLobby() {
     if (!lobby) return;
-    lobby.track({ id: me.id, seek: seek ? { variant: seek.variant, tc: seek.tc, rated: seek.rated, rating: seek.rating, since: seek.since, torneo: seek.torneo, eq: seek.eq, last: seek.last } : null, inv: invite ? { code: invite.code } : null, game: g && !g.over ? g.id : null, at: Date.now() });
+    lobby.track({ id: me.id, seek: seek ? { variant: seek.variant, tc: seek.tc, rated: seek.rated, rating: seek.rating, since: seek.since, torneo: seek.torneo, eq: seek.eq, last: seek.last } : null, inv: invite ? { code: invite.code, variant: invite.variant, tc: invite.tc } : null, game: g && !g.over ? g.id : null, at: Date.now() });
   }
   function lobbyMsg() {
     const who = lobby ? lobby.who() : {}, pools = {}, games = new Set();
@@ -13731,7 +13916,7 @@ function relayOpen() {
     return { t: 'lobby', players: Math.max(1, Object.keys(who).length), games: games.size, pools };
   }
   function lobbySoon() { if (lobbyTimer) return; lobbyTimer = setTimeout(() => { lobbyTimer = 0; out(lobbyMsg()); }, 300); }
-  const info = (variant, tc) => { const r = me.ratings[rKey(variant, tc)] || { r: R_START, n: 0 }; return { id: me.id, name: me.name, country: me.country, av: me.av, col: me.col, rating: r.r, n: r.n, provisional: r.n < 12 }; };
+  const info = (variant, tc) => { const r = me.ratings[rKey(variant, tc)] || { r: R_START, n: 0 }; return { id: me.id, name: me.name, country: me.country, av: me.av, col: me.col, rating: r.r, n: r.n }; };
 
   // ── Emparejamiento: cada navegador ve la misma lista y propone solo quien tiene el id menor.
   const range = wait => Math.min(1200, 100 + 50 * Math.floor(wait / 3000));
@@ -13814,13 +13999,14 @@ function relayOpen() {
     if (host.id === me.id) { joinWait = null; out({ t: 'error', code: 'invite', msg: 'Ese reto es tuyo: comparte el enlace con otra persona.' }); return; }
     if (joinWait.sent) return;
     joinWait.sent = true;
-    lobby.send('join', { to: host.id, from: me.id, code: joinWait.code, me: info('standard', '5+0') });
+    const { variant, tc } = host.inv;
+    const guest = VARS[variant] && R_TCS[tc] ? info(variant, tc) : { ...info('standard', '5+0'), n: 0 };
+    lobby.send('join', { to: host.id, from: me.id, code: joinWait.code, me: guest });
   }
   function onJoin(p) {
     if (p.to !== me.id || !invite || p.code !== invite.code) return;
     if (g && !g.over) return;
     const guest = Object.assign({}, p.me), mine = info(invite.variant, invite.tc), hostWhite = Math.random() < 0.5;
-    // El Elo del invitado no cuenta en las partidas amistosas; se muestra el del ritmo de 5+0.
     const x = { id: 'p' + rid(5), variant: invite.variant, tc: invite.tc, rated: false, white: hostWhite ? mine : guest, black: hostWhite ? guest : mine, fen0: RE.startFen(invite.variant) };
     lobby.send('match', { to: p.from, from: me.id, offer: { invite: invite.code, game: x } });
     invite = null;
@@ -14009,7 +14195,12 @@ function relayOpen() {
       if (g.rematch === o) {
         if (g.gone[o]) return out({ t: 'error', code: 'rematch', msg: 'Tu rival ya no está disponible.' });
         g.rematch = 'done';
-        const x = { id: 'p' + rid(5), variant: g.variant, tc: g.tc, rated: g.rated, white: Object.assign({}, g.players.b, g.color === 'b' ? info(g.variant, g.tc) : {}), black: Object.assign({}, g.players.w, g.color === 'w' ? info(g.variant, g.tc) : {}), fen0: g.variant === 'chess960' ? RE.startFen(g.variant) : g.fen0 };
+        // La revancha puede empezar antes de que llegue la actualización de Supabase.
+        const player = side => {
+          const p = g.players[side], score = g.over.ratings?.[side];
+          return score ? { ...p, rating: score.after, n: p.n + 1 } : p;
+        };
+        const x = { id: 'p' + rid(5), variant: g.variant, tc: g.tc, rated: g.rated, white: player('b'), black: player('w'), fen0: g.variant === 'chess960' ? RE.startFen(g.variant) : g.fen0 };
         gch.send('act', { id: g.id, from: me.id, t: 'rematchGo', game: x });
         return begin(x);
       }
@@ -14074,7 +14265,13 @@ const NET = { ok: false, probed: false, ws: null, state: 'off', me: null, rating
 const ON = { tc: TCS.some(t => t.base && t.id === S.onTc) ? S.onTc : '5+0', variant: VARS[S.onVar] ? S.onVar : 'standard', rated: S.onRated !== false, ftc: TCS.some(t => t.base && t.id === S.frTc) ? S.frTc : '10+0', fvariant: VARS[S.frVar] ? S.frVar : 'standard' };
 const netReady = () => !!(NET.ws && NET.ws.readyState === 1 && NET.me);
 const catOf = tc => tcCat(tcObj(tc));
-const myRating = (variant, tc) => { const r = NET.ratings[variant + ':' + catOf(tc)]; return r ? r.r : 1500; };
+// La referencia de emparejamiento no es un Elo del jugador. Un 1500 real
+// (por ejemplo, tras unas tablas) se distingue por el número de partidas.
+function myRating(variant, tc) {
+  const r = NET.ratings[variant + ':' + catOf(tc)];
+  return r?.n > 0 && Number.isFinite(r.r) ? r.r : null;
+}
+const onlineName = p => p.name + (p.rating == null ? '' : ' (' + p.rating + ')');
 function netToken() {
   let t = load('ajz-net');
   if (typeof t !== 'string' || !/^[A-Za-z0-9_-]{16,80}$/.test(t)) {
@@ -14201,7 +14398,8 @@ function startOnline(o, quiet) {
   const entering = !isLiveOnline(o.id);
   save('ajz-online', o.id);
   NET.seek = NET.invite = null;
-  const me = o.color === 'b' ? -1 : 1, opp = me > 0 ? o.black : o.white, mine = me > 0 ? o.white : o.black;
+  const player = p => ({ ...p, rating: p.n > 0 && Number.isFinite(p.rating) ? p.rating : null });
+  const me = o.color === 'b' ? -1 : 1, opp = player(me > 0 ? o.black : o.white), mine = player(me > 0 ? o.white : o.black);
   setup(newG({ kind: 'online', mode: 'play', variant: o.variant, fen0: o.fen0, me, tc: o.tc, flip: me < 0, id: 'o' + o.id,
     online: { id: o.id, rated: o.rated, torneo: /^t[a-f0-9]{10}$/.test(o.torneo || '') ? o.torneo : null, opp, mine, drawOffered: !!o.drawOffer && o.drawOffer !== o.color, drawSent: o.drawOffer === o.color, goneAt: o.oppGone ? Date.now() : 0, claimMs: o.claimMs ?? 30000 } }), o.moves);
   G.clock = { w: o.clock.w, b: o.clock.b, inc: o.clock.inc, t0: performance.now() - Math.min(500, NET.rtt / 2), run: !!o.clock.running };
@@ -14211,7 +14409,7 @@ function startOnline(o, quiet) {
   if (entering || ROUTE !== 'jugar') scrollToBoard();
   if (!quiet) {
     sfx('move');
-    toast('Partida ' + (o.rated ? 'con Elo' : 'amistosa') + ' contra ' + opp.name + ' (' + opp.rating + '). Juegas con ' + colName(me) + '.');
+    toast('Partida ' + (o.rated ? 'con Elo' : 'amistosa') + ' contra ' + onlineName(opp) + '. Juegas con ' + colName(me) + '.');
     say('Partida en línea contra ' + opp.name + '. Juegas con ' + colName(me) + '.');
   }
 }
@@ -14247,10 +14445,16 @@ function onlineEnd(m) {
     G.clock.run = false;
   }
   const o = m.over;
-  G.online.ratings = o.ratings || null; G.online.firstUntil = 0; G.online.drawOffered = false;
+  G.online.firstUntil = 0; G.online.drawOffered = false;
   G.over = { reason: o.reason, winner: o.winner || 0 };
-  if (o.ratings) { const mine = o.ratings[G.me > 0 ? 'w' : 'b']; G.online.mine.rating = mine.after; G.online.delta = mine.diff; }
   if (o.reason === 'aborted') { G.recorded = true; toast('Partida anulada antes de completar la primera jugada de ambos jugadores. Tu Elo no cambia.'); render(); renderOnlineBar(); return; }
+  if (G.online.rated && o.ratings) {
+    const mine = o.ratings[G.me > 0 ? 'w' : 'b'], opp = o.ratings[G.me > 0 ? 'b' : 'w'];
+    G.online.ratings = o.ratings;
+    if (G.online.mine.rating != null) G.online.delta = mine.diff;
+    G.online.mine.rating = mine.after;
+    G.online.opp.rating = opp.after;
+  }
   finishGame();
   // El análisis en vivo está desactivado en línea. Empezar solo al recibir el resultado oficial.
   pump();
@@ -14308,7 +14512,7 @@ function renderBotOffer() {
   const show = !!s && PP.mode === 'net' && Date.now() - s.since >= BOT_WAIT * 1000;
   box.hidden = !show;
   if (!show) return;
-  const r = botFor(s.rating);
+  const r = botFor(myRating(s.variant, s.tc) ?? RT?.elo ?? 800);
   setHTML('botOffer', rivAvatar(r, 'md') + '<span class="botTx"><b>' + esc(r.name) + '<i class="botTag">Bot</i><small>' + r.elo + '</small></b><span>Bot de tu nivel. No cuenta para tu Elo en línea.</span></span>' +
     '<button type="button" class="btn pri sm" data-bot="' + r.id + '">' + ic('play') + 'Jugar ya</button>');
 }
@@ -14385,8 +14589,9 @@ function renderNetPanel() {
       const checked = (b.dataset.v === '1') === ON.rated;
       b.setAttribute('aria-checked', String(checked)); b.tabIndex = checked ? 0 : -1; b.disabled = !!NET.seek;
     });
-    const played = NET.ratings[ON.variant + ':' + catOf(ON.tc)];
-    setHTML('ppNetMine', ON.rated ? '<b>' + myRating(ON.variant, ON.tc) + (played ? '' : '?') + '</b> Elo en ' + TCAT[catOf(ON.tc)].toLowerCase() + (ON.variant !== 'standard' ? ' · ' + VARS[ON.variant].name : '') : 'Amistosa: tu Elo no cambia.');
+    const score = myRating(ON.variant, ON.tc), cat = TCAT[catOf(ON.tc)];
+    const label = score == null ? '<b>Sin clasificar</b> · ' + cat : '<b>' + score + '</b> Elo en ' + cat.toLowerCase();
+    setHTML('ppNetMine', ON.rated ? label + (ON.variant !== 'standard' ? ' · ' + VARS[ON.variant].name : '') : 'Amistosa: tu Elo no cambia.');
   }
   // Con un amigo
   $('ppFrOff').hidden = NET.ok || !NET.probed;
@@ -14426,7 +14631,9 @@ function renderSeekTime(s) {
   const secs = Math.floor((Date.now() - s.since) / 1000), rangeElo = Math.min(1200, 100 + 50 * Math.floor(secs / 3));
   const k = s.variant + '|' + s.tc + '|' + (s.rated ? 'r' : 'c'), others = Math.max(0, (NET.lobby?.pools?.[k] || 1) - 1);
   setText('seekText', 'Buscando rival · ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' · Cancelar');
-  setText('seekInfo', tcShort(s.tc) + ' ' + TCAT[catOf(s.tc)] + (s.variant !== 'standard' ? ' · ' + VARS[s.variant].name : '') + ' · rivales entre ' + (s.rating - rangeElo) + ' y ' + (s.rating + rangeElo) + ' de Elo' + (others ? ' · ' + others + ' más ' + (others === 1 ? 'busca' : 'buscan') + ' este ritmo' : ''));
+  const score = myRating(s.variant, s.tc);
+  const range = score == null ? '' : ' · rivales entre ' + (score - rangeElo) + ' y ' + (score + rangeElo) + ' de Elo';
+  setText('seekInfo', tcShort(s.tc) + ' ' + TCAT[catOf(s.tc)] + (s.variant !== 'standard' ? ' · ' + VARS[s.variant].name : '') + range + (others ? ' · ' + others + ' más ' + (others === 1 ? 'busca' : 'buscan') + ' este ritmo' : ''));
 }
 setInterval(() => { if (NET.seek && idle() && PP.mode === 'net' && ROUTE === 'jugar' && !document.hidden) { renderSeekTime(NET.seek); renderBotOffer(); } }, 1000);
 // The server keeps the name it got in "hello": refresh it before seeking.

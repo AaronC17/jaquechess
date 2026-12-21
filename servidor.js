@@ -250,7 +250,7 @@ setInterval(() => { const t = Date.now(); for (const [c, inv] of INVITES) if (t 
 
 // ------------------------------------------------------------------ games
 const GAMES = new Map();
-function playerInfo(s, key) { const rec = DB.players[s.id], r = ratingOf(rec, key); return { id: s.id, name: rec.name, country: rec.country, av: rec.av, col: rec.col, pic: rec.pic, rating: r.r, provisional: r.n < 12 }; }
+function playerInfo(s, key) { const rec = DB.players[s.id], r = ratingOf(rec, key); return { id: s.id, name: rec.name, country: rec.country, av: rec.av, col: rec.col, pic: rec.pic, rating: r.n ? r.r : null, n: r.n }; }
 function startGame({ variant, tc, rated, white, black, fen0 }) {
   for (const s of [white, black]) { leaveQueue(s); revokeInvites(s); }
   const id = 'p' + crypto.randomBytes(5).toString('hex'), key = ratingKey(variant, tc), base = TCS[tc][0] * SCALE, inc = TCS[tc][1] * SCALE;

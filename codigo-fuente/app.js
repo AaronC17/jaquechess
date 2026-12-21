@@ -235,8 +235,8 @@ const nearestLevel = e => (e < 700 ? 'principiante' : e < 1000 ? 'facil' : e < 1
 // Elo contra la computadora (Glicko, como chess.com): empiezas en el nivel que eliges y cada partida
 // mueve tu Elo según el Elo del rival y el resultado, no según la precisión. La incertidumbre (rd)
 // empieza alta, así las primeras partidas ajustan más en los dos sentidos, y baja con cada partida.
-// Con rd ≥ RD_PROV el Elo es provisional y se muestra con «?».
-const START_LEVELS = [[400, 'Nuevo', 'Estoy aprendiendo a jugar'], [800, 'Principiante', 'Sé mover las piezas y juego a veces'], [1200, 'Intermedio', 'Juego seguido y conozco algunas aperturas'], [1600, 'Avanzado', 'Juego en un club o en torneos']];
+// Con rd ≥ RD_PROV la clasificación lo indica como provisional junto al número de partidas.
+const START_LEVELS = [[400, 'Nuevo', 'Estoy aprendiendo'], [800, 'Principiante', 'Sé mover las piezas'], [1200, 'Intermedio', 'Conozco aperturas'], [1600, 'Avanzado', 'Compito en torneos']];
 const RD0 = 200, RD_MIN = 60, RIVAL_RD = 60, RD_PROV = 110;
 function glickoStep(r, rd, opp, score, oppRd = RIVAL_RD) {
   const q = Math.LN10 / 400, g = 1 / Math.sqrt(1 + 3 * q * q * oppRd * oppRd / (Math.PI * Math.PI));
@@ -245,12 +245,12 @@ function glickoStep(r, rd, opp, score, oppRd = RIVAL_RD) {
   return { elo: Math.max(100, Math.round(r + q / den * g * (score - ex))), rd: Math.max(RD_MIN, Math.sqrt(1 / den)) };
 }
 const provisional = rt => rt.rd >= RD_PROV;
-const eloTx = rt => rt.elo + (provisional(rt) ? '?' : '');
-function startLevel(e) {
+const eloTx = rt => String(rt.elo);
+function startLevel(e, announce = true) {
   if (RT || !START_LEVELS.some(l => l[0] === e)) return;
   RT = { elo: e, rd: RD0, games: 0, w: 0, d: 0, l: 0, peak: e, hist: [{ t: Date.now(), e }] };
   saveRT();
-  toast('Empiezas con ' + e + ' de Elo. Se ajustará en tus primeras partidas.');
+  if (announce) toast('Empiezas con ' + e + ' de Elo. Se ajustará en tus primeras partidas.');
 }
 const ic = (n, f) => '<svg class="i' + (f ? ' f' : '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 const initials = n => String(n).split(/\s+/).map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase();
@@ -1755,6 +1755,7 @@ function finishGame(silent) {
     if (G.kind === 'online') {
       const { name, av, col, pic, id } = G.online.opp;
       Object.assign(H[0], { cmp: 'online', riv: name, avatar: { av, col, pic, id }, d: typeof G.online.delta === 'number' ? G.online.delta : null, rated: G.online.rated });
+      if (G.online.ratings && G.online.delta == null) H[0].est = G.online.mine.rating;
     }
     markDay(); persistStats();
     if (G.comp?.type === 'placement' && !RT) renderRanked();
@@ -2440,31 +2441,48 @@ let PF = { col: 0, av: 2 }, PFNEXT = null;
 function openProf(next) {
   closeModals();
   PFNEXT = typeof next === 'function' ? next : null;
-  PF = { col: PROF?.col ?? 0, av: PROF?.av ?? 2, photo: PROF?.photo || '', country: PROF?.country || '' };
+  PF = { col: PROF?.col ?? 0, av: PROF?.av ?? 2, photo: PROF?.photo || '', country: PROF?.country || '',
+    step: 0, reached: PROF ? 2 : 0, level: null };
   $('pfAlias').value = PROF ? PROF.alias : '';
   closeCountryPicker();
   setText('pfCountryValue', countryName(PF.country) || 'Sin indicar');
   $('pfLead').hidden = !PFNEXT;
   $('pfLead').textContent = PFNEXT ? 'Elige un alias para jugar en línea o disputar retos con Elo.' : '';
   $('pfPrivacy').textContent = NET.ok ? 'Tu alias, país y avatar se verán en las partidas y la clasificación en línea.' : 'Tu perfil se guarda en este navegador.';
-  $('pfSave').textContent = PROF ? 'Guardar cambios' : PFNEXT ? 'Continuar' : 'Crear perfil';
-  $('pfErr').hidden = true; $('pfAlias').removeAttribute('aria-invalid');
+  profileAliasChanged();
   $('pfPhotoErr').hidden = true;
   showCrop(false);
-  renderPfPick();
+  showProfileStep(0, false);
   initGoogleAccount();
   openModal('mProf');
   if (!countryData) (window.requestIdleCallback || window.setTimeout)(countries);
 }
-function saveProfile() {
-  if ($('pfSave').disabled || $('pfForm').hidden) return;
+function profileAliasChanged() {
+  $('pfErr').hidden = true;
+  $('pfAlias').removeAttribute('aria-invalid');
+  $('pfChars').textContent = $('pfAlias').value.length + '/20';
+}
+function profileAlias() {
   const a = $('pfAlias').value.trim().replace(/\s+/g, ' '), err = $('pfErr');
-  if (a.length < 3 || a.length > 20 || !/^[\p{L}\p{N} _.-]+$/u.test(a)) { err.textContent = 'Usa entre 3 y 20 letras o números. También valen espacios, puntos y guiones.'; err.hidden = false; $('pfAlias').setAttribute('aria-invalid', 'true'); $('pfAlias').focus(); return; }
+  if (a.length >= 3 && a.length <= 20 && /^[\p{L}\p{N} _.-]+$/u.test(a)) return a;
+  if (PF.step !== 0) showProfileStep(0);
+  err.textContent = 'Usa entre 3 y 20 letras o números. También valen espacios, puntos y guiones.';
+  err.hidden = false; $('pfAlias').setAttribute('aria-invalid', 'true'); $('pfAlias').focus();
+  return '';
+}
+function saveProfile() {
+  if ($('pfSave').disabled || $('pfForm').hidden || $('mProf').hidden) return;
+  const a = profileAlias();
+  if (!a) return;
+  if (!PROF && PF.step < 2) { showProfileStep(PF.step + 1); return; }
   const isNew = !PROF, nx = PFNEXT;
   if (!saveProf({ alias: a, country: PF.country, av: PF.av, col: PF.col, photo: PF.photo, created: PROF ? PROF.created : Date.now() })) {
-    photoError('No se pudo guardar el perfil. Libera espacio en el navegador y vuelve a intentarlo.');
+    setText('pfSaveErr', 'No se pudo guardar el perfil. Libera espacio en el navegador y vuelve a intentarlo.');
+    $('pfSaveErr').hidden = false;
+    $('pfSaveErr').scrollIntoView({ block: 'nearest' });
     return;
   }
+  if (PF.level && canPickLevel()) startLevel(PF.level, false);
   PFNEXT = null;
   if (ROUTE === 'inicio') renderHomeHistory();
   if (!liveGame()) netSyncName();
@@ -3159,8 +3177,24 @@ on('vsPlay', 'click', startRated);
 on('vsOther', 'click', () => findRival(VSR && VSR.id));
 on('vsTc', 'click', e => { const b = e.target.closest('.tcO'); if (!b) return; VSTC = b.dataset.v; PP.tcOpen.vs = false; renderVsTc(); $('vsTc').querySelector('.tcSum')?.focus(); });
 on('pfSave', 'click', saveProfile);
+on('pfPrev', 'click', () => {
+  if (PROF || !PF.step) closeModals();
+  else if (!$('pfSave').disabled) showProfileStep(PF.step - 1);
+});
+on('pfSteps', 'click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled || $('pfSave').disabled) return;
+  const step = Array.from($('pfSteps').children).indexOf(b);
+  if (step !== PF.step && (step < PF.step || profileAlias())) showProfileStep(step);
+});
+on('pfLevels', 'click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  PF.level = PF.level === +b.dataset.e ? null : +b.dataset.e;
+  renderProfileLevel();
+});
 on('pfAlias', 'keydown', e => { if (e.key === 'Enter' && !e.isComposing) saveProfile(); });
-on('pfAlias', 'input', () => { $('pfErr').hidden = true; $('pfAlias').removeAttribute('aria-invalid'); renderPfPreview(true); });
+on('pfAlias', 'input', profileAliasChanged);
 window.addEventListener('resize', () => drawEloChart());
 document.addEventListener('keydown', e => {
   // El selector desplegado recibe Escape y Tab antes que la ventana que lo contiene.

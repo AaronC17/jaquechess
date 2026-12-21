@@ -151,6 +151,7 @@ async function play(w, b, ucis) {
   b.send({ t: 'hello', token: b.token, name: 'Beto', country: 'Chile', av: 60, col: 'azul', photo: 'data:image/jpeg;base64,/9j/AAAA' });
   const wa = await a.next('welcome'); await b.next('welcome');
   ok(wa.name === 'Ana', 'bienvenida');
+  ok(!Object.keys(wa.ratings).length, 'crear el jugador no asigna Elo');
   const avatarURL = base + '/api/avatar/' + wa.id + '/' + wa.pic + '.jpg';
   const image = await fetch(avatarURL);
   ok(image.headers.get('content-type') === 'image/jpeg' && Buffer.from(await image.arrayBuffer()).equals(thumb), 'sirve el recorte JPEG del perfil');
@@ -167,6 +168,7 @@ async function play(w, b, ucis) {
   b.send({ t: 'seek', tc: '3+2', variant: 'standard', rated: true });
   await a.next('start'); await b.next('start');
   ok(a.game.id === b.game.id && a.game.color !== b.game.color, 'emparejados en la misma partida con colores distintos');
+  ok([a.game.white, a.game.black].every(p => p.n === 0 && p.rating === null), 'ambos empiezan sin Elo hasta terminar la primera partida');
   const rival = b.game.color === 'w' ? b.game.black : b.game.white;
   const invalidAvatar = a.game.color === 'w' ? a.game.black : a.game.white;
   ok(rival.av === 4 && rival.col === 3, 'el contrincante recibe la pieza y el color');
@@ -190,6 +192,7 @@ async function play(w, b, ucis) {
   await a.next('start'); await b.next('start');
   const [W2, B2] = pairOf(a, b);
   ok(W2 === B && B2 === W, 'la revancha cambia los colores');
+  ok(W2.game.white.n === 1 && W2.game.white.rating === endW.over.ratings.b.after && W2.game.black.rating === endW.over.ratings.w.after, 'la revancha muestra los dos primeros Elo');
 
   // 3. Draw offer and agreement.
   await play(W2, B2, ['e2e4', 'e7e5']);
@@ -206,6 +209,7 @@ async function play(w, b, ucis) {
   b.send({ t: 'seek', tc: '1+0', variant: 'standard', rated: false });
   await a.next('start'); await b.next('start');
   [W, B] = pairOf(a, b);
+  ok(W.game.white.rating === null && W.game.black.rating === null, 'el Elo de relámpago no se usa al jugar bala');
   await play(W, B, ['e2e4', 'e7e5', 'g1f3']);
   const flag = await W.next('end', () => true, 5000);
   ok(flag.over.reason === 'time' && flag.over.winner === 1, 'pierde por tiempo quien no mueve: ' + JSON.stringify(flag.over));
@@ -218,6 +222,8 @@ async function play(w, b, ucis) {
   ok(a.game.variant === 'atomic', 'emparejado en atómico');
   const ab = await a.next('end', () => true, 4000); await b.next('end');
   ok(ab.over.reason === 'aborted' && !ab.over.ratings, 'se anula si nadie mueve');
+  a.send({ t: 'hello', token: a.token });
+  ok(Object.keys((await a.next('welcome')).ratings).join() === 'standard:blitz', 'las amistosas y las anuladas no asignan Elo');
 
   // 6. Private challenge with a code, variant rules checked by the server, reconnection and claiming the win.
   a.send({ t: 'challenge', tc: '10+0', variant: 'standard' });
