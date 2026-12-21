@@ -151,6 +151,11 @@
 .live .mstrip .sn { flex: none; padding: 0 2px 0 5px; color: var(--mute); font: 600 14px var(--display); }
 .live .mstrip .mv { flex: none; width: auto; min-width: 44px; min-height: 44px; padding: 0 9px; gap: 5px; font-size: 16px; }
 .live .mstrip .mv .mb:not(.pend) { width: 22px; height: 22px; }
+/* La jugada que queda cortada en un borde se desvanece (stripFade), en vez de verse un número suelto.
+   El fondo de la franja casi no cambia: detrás está el del panel, de un tono muy parecido. */
+.live .mstrip.fadeL { mask-image: linear-gradient(to right, #0003, #000 36px); }
+.live .mstrip.fadeR { mask-image: linear-gradient(to left, #0003, #000 36px); }
+.live .mstrip.fadeL.fadeR { mask-image: linear-gradient(to right, #0003, #000 36px, #000 calc(100% - 36px), #0003); }
 
 @container resumen (min-height: 275px) {
   .live .wFoot { display: flex; }
@@ -253,16 +258,22 @@
 #gameSheet :is(.cTx,.cNote,.gtab) { font-size: 15px; }
 #gameSheet .cRe { font-size: 14px; }
 #gameSheet :is(.mstrip,.gActions,.navRow,#coachMore) { display: none; }
-#gameSheet .moves { display: flex; flex: 1 0 auto; min-height: 100px; }
-#gameSheet .sheetW { flex: auto; max-height: max(200px, 38dvh); }
+/* La planilla ocupa el alto que queda y se desplaza por dentro: los mandos de abajo siempre se ven enteros. */
+#gameSheet .moves { display: flex; flex: 1 1 0; min-height: 150px; }
+#gameSheet .sheetW { flex: 1 1 auto; min-height: 0; max-height: none; }
 #gameSheet .mv, #gameSheet .btn { min-height: 44px; }
 #gameSheet .ctl { flex: none; border-top: 1px solid var(--line); }
 #gameSheet .tools { padding: 4px 8px; }
 #gameSheet .tool { min-height: 48px; }
+/* En la revisión del celular ya se está revisando, y Revancha y Nueva partida están en Opciones: del
+   final de la partida queda el resultado (abre la tarjeta) y la planilla gana ese alto. */
+.shell.review ~ #mGame :is(#bAfterRev, #afterGame .two) { display: none; }
+.shell.review ~ #mGame .afterGame { padding-block: 4px; }
 #mOpts #oHome { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; align-content: center; padding-block: 8px; }
 #oHome .i { grid-row: span 2; }
 #oHomeV { margin-left: 0; }
-#oResign { border-top: 1px solid var(--line); }
+/* Línea recta sobre «Rendirse»: con las esquinas de arriba redondeadas se veía curvada en los extremos. */
+#oResign { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
 @media (max-height: 550px) and (min-width: 520px) {
   #mGame, #mOpts { place-items: center; padding: var(--safeT) var(--safeR) var(--safeB) var(--safeL); }
   #mGame .mbox, #mOpts .mbox { width: min(100%,600px); height: auto; max-height: 100%; border-radius: 14px; }
@@ -300,10 +311,18 @@
   display: flex; flex-direction: column; align-items: stretch; margin-inline: auto;
   width: min(100%, max(460px, var(--bs))); gap: 0;
 }
-.v-phone[data-mode=puzzle] :is(.pbar,.evbar,.gHead,.moves,.mstrip:has(.sEmpty)),
-.v-phone[data-mode=puzzle] .arena:has(.sEmpty) .navRow { display: none; }
+/* Sin franja de jugadas ni flechas, el ejercicio cabe con el tablero entero (Reiniciar ya vuelve al
+   principio). Resuelto, los botones del entrenador sustituyen a Pista · Reiniciar · Girar, y antes de
+   resolverlo «Reintentar» repetiría Reiniciar. Al practicar los errores, cada intento vuelve solo a
+   la posición: el comentario y sus botones bastan. */
+.v-phone[data-mode=puzzle] :is(.pbar,.evbar,.gHead,.moves,.mstrip,.navRow),
+.v-phone[data-mode=puzzle]:is(.solved,.practice) .tools, .v-phone[data-mode=puzzle]:not(.solved) #cRetry { display: none; }
 .v-phone[data-mode=puzzle] .boardrow { justify-content: center; }
 .v-phone[data-mode=puzzle] .arena > #phoneSlot { display: block; }
+/* El comentario llena el alto que queda: sin franjas vacías y con los botones justo sobre las pestañas. */
+.v-phone[data-mode=puzzle] .arena:not(.widePhone) { min-height: calc(100dvh - var(--topH) - var(--tabH) - var(--safeT) - var(--safeB)); }
+.v-phone[data-mode=puzzle] .arena:not(.widePhone) > #phoneSlot { flex: 1 0 auto; background: var(--pan); }
+.v-phone[data-mode=puzzle] .arena:not(.widePhone) .coach { border-bottom: 0; }
 .v-phone[data-mode=puzzle] #panel { height: auto; border: none; box-shadow: none; border-radius: 0; }
 .v-phone[data-mode=puzzle] .ctl { display: flex; flex-direction: column-reverse; }
 .v-phone[data-mode=puzzle] .tools { padding: 4px 8px; background: var(--pan3); }
@@ -315,7 +334,7 @@
 .v-phone[data-mode=puzzle] .coach .cTx { margin-top: 7px; font-size: 15px; line-height: 1.4; }
 .v-phone[data-mode=puzzle] .cMain:has(.cNote:not([hidden])) .cTx { display: none; }
 .v-phone[data-mode=puzzle] .cNote { margin-top: 6px; padding: 0; background: none; color: var(--accent); font-size: 15px; }
-.v-phone[data-mode=puzzle] .cAct .btn { min-height: 44px; }
+.v-phone[data-mode=puzzle] .cAct .btn { min-height: 44px; flex: 1 1 auto; }
 .v-phone[data-mode=puzzle] .arena.widePhone {
   display: grid; width: min(100%, var(--bs) + 480px); max-width: none;
   grid-template: "board slot" minmax(0,1fr) "board panel" auto / var(--bs) minmax(0,1fr);

@@ -94,6 +94,17 @@ function onRoute() {
     acceptChallenge();
   }
 }
+// La sección marcada en el menú y en las pestañas. Un ejercicio se resuelve en el tablero de Jugar,
+// pero pertenece a Ejercicios: mientras dura, queda marcada esa pestaña.
+let NAVCUR = '';
+function markNav() {
+  const r = ROUTE === 'jugar' && G?.mode === 'puzzle' && !G.puz?.retry ? 'ejercicios' : ROUTE;
+  if (r === NAVCUR) return;
+  NAVCUR = r;
+  document.querySelectorAll('a[data-route]').forEach(a => { if (a.dataset.route === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const inMore = !!$('mMore').querySelector('[aria-current=page]');
+  for (const id of ['bMore', 'bRailMore']) $(id).classList.toggle('current', inMore);
+}
 function showRoute(r, opts) {
   const prev = ROUTE;
   if (prev && prev !== r) SCROLLS[prev] = window.scrollY;
@@ -105,9 +116,7 @@ function showRoute(r, opts) {
   }
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== r; });
   $('main').dataset.route = r;
-  document.querySelectorAll('a[data-route]').forEach(a => { if (a.dataset.route === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const inMore = !!$('mMore').querySelector('[aria-current=page]');
-  for (const id of ['bMore', 'bRailMore']) $(id).classList.toggle('current', inMore);
+  markNav();
   document.title = PAGINAS.titulos?.[r] || (r === 'inicio' ? HOME_TITLE : TITLES[r] + ' · JaqueChess');
   if (WEB_PATHS) setCanonical(r);
   if (!$('mMore').hidden || (prev !== r && document.querySelector('.modal:not([hidden])'))) closeModals(true);
@@ -141,7 +150,7 @@ function enterView(r, opts) {
   else if (r === 'ejercicios') renderPuzzles();
   else if (r === 'aprender' && !$('pgrid').firstChild) renderLearn();
   else if (r === 'analizar') renderAnaPage(opts.focus === 'importCard');
-  else if (r === 'clasificacion') { renderRanked(); requestAnimationFrame(drawEloChart); }
+  else if (r === 'clasificacion') { netNeed(); renderRanked(); requestAnimationFrame(drawEloChart); }
   else if (r === 'progreso') renderStats();
 }
 // Dirección canónica y descripción de la vista abierta (al compartir la página se usa la canónica).
@@ -168,6 +177,7 @@ function updateChrome() {
   $('shell').classList.toggle('live', lv);
   $('shell').classList.toggle('review', lv && review);
   $('gamebar').hidden = !lv;
+  markNav();
   coachAvatar();
 }
 
@@ -203,11 +213,11 @@ function renderThemeBtn() {
 function toggleTheme() { S.appearance = themeNow() === 'dark' ? 'light' : 'dark'; save('ajz-set', S); applyAppearance(); }
 function renderHeaderChip() {
   const nr = netBestRating();
-  const sub = RT ? 'Elo ' + RT.elo : nr ? 'En línea ' + nr.r : PROF ? 'Editar perfil' : 'Crear perfil';
+  const sub = RT ? 'Elo ' + eloTx(RT) : nr ? 'En línea ' + nr.r : PROF ? 'Editar perfil' : 'Crear perfil';
   const name = PROF ? PROF.alias : 'Invitado';
   const action = PROF ? 'Editar perfil' : 'Crear perfil';
-  $('bProf').innerHTML = profAvatar('xs') + '<span class="pcT"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>';
-  $('bProf').setAttribute('aria-label', name + '. ' + action);
+  $('bProf').innerHTML = profAvatar('xs') + '<span class="pcT"><b>' + esc(name) + '</b> <small>' + esc(sub) + '</small></span>';
+  $('bProf').setAttribute('aria-label', name + (sub === action ? '' : ' ' + sub) + '. ' + action);
   $('bProf').dataset.tip = action;
   $('bProfTop').innerHTML = profAvatar('xs');
   $('bProfTop').setAttribute('aria-label', name + '. ' + action);
@@ -287,7 +297,7 @@ function tcPickHTML(kind, cur, opts) {
     const list = TCS.filter(t => t.base && tcCat(t) === cat);
     h += '<div class="tcRow"><span class="tcCat">' + name + '</span><div class="tcChips">' + list.map(t => {
       const n = opts.pool && L && L.pools ? L.pools[opts.pool(t.id)] || 0 : 0;
-      return '<button type="button" class="tcO" role="radio" data-v="' + t.id + '" aria-checked="' + (cur === t.id) + '"' + (live ? '' : ' disabled') + ' aria-label="' + t.base / 60 + ' minutos más ' + t.inc + ' segundos por jugada, ' + name + (n ? ', ' + n + ' esperando' : '') + '">' + tcShort(t.id) + (n ? '<small>' + n + ' esperando</small>' : '') + '</button>';
+      return '<button type="button" class="tcO" role="radio" data-v="' + t.id + '" aria-checked="' + (cur === t.id) + '"' + (live ? '' : ' disabled') + ' aria-label="' + tcShort(t.id) + ' (' + t.base / 60 + ' minutos más ' + t.inc + ' segundos por jugada, ' + name + (n ? ', ' + n + ' esperando' : '') + ')">' + tcShort(t.id) + (n ? '<small>' + n + ' esperando</small>' : '') + '</button>';
     }).join('') + '</div></div>';
   }
   if (opts.none) h += '<div class="tcRow"><span class="tcCat">Sin reloj</span><div class="tcChips"><button type="button" class="tcO" role="radio" data-v="none" aria-checked="' + (cur === 'none') + '" aria-label="Sin reloj">∞</button></div></div>';
@@ -298,7 +308,7 @@ function tcPick(el, kind, cur, opts) {
   const open = !!PP.tcOpen[kind];
   let sum = el.querySelector('.tcSum');
   if (!sum) {
-    el.innerHTML = '<button type="button" class="tcSum" data-sum="' + kind + '" aria-controls="' + el.id + 'Options"><b></b><span></span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button><div id="' + el.id + 'Options" class="tcChoices" role="radiogroup" aria-label="Ritmo"></div>';
+    el.innerHTML = '<button type="button" class="tcSum" data-sum="' + kind + '" aria-controls="' + el.id + 'Options"><b></b> <span></span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button><div id="' + el.id + 'Options" class="tcChoices" role="radiogroup" aria-label="Ritmo"></div>';
     sum = el.firstElementChild;
   }
   sum.setAttribute('aria-expanded', String(open));
@@ -307,7 +317,8 @@ function tcPick(el, kind, cur, opts) {
   const detail = tc.base ? tcCatName(cur) + ' · ' + tc.base / 60 + ' min' + (tc.inc ? ' + ' + tc.inc + ' s por jugada' : '') : '';
   sum.querySelector('span').textContent = detail;
   sum.title = detail;
-  sum.setAttribute('aria-label', 'Ritmo: ' + (detail || 'sin reloj'));
+  // El nombre accesible repite lo que se ve en el botón (cifras y detalle) después de «Ritmo:».
+  sum.setAttribute('aria-label', 'Ritmo: ' + sum.querySelector('b').textContent + (detail ? ', ' + detail : ''));
   const choices = sum.nextElementSibling;
   choices.hidden = !open;
   if (open) {
@@ -372,7 +383,8 @@ function renderPlayPanel() {
   $('bQuickStart').hidden = m !== 'cpu';
   const start = gameOn || (ss?.mode === 'play' && !ss.over) ? 'Empezar otra partida' : 'Jugar';
   $('startText').textContent = start === 'Jugar' ? 'Jugar · ' + LEVELS[S.level].name : start;
-  $('bQuickStart').setAttribute('aria-label', start + ' contra la computadora: ' + LEVELS[S.level].name + ', ' + (S.tc === 'none' ? 'sin reloj' : tcShort(S.tc)) + ', ' + (S.color === 'w' ? 'blancas' : S.color === 'b' ? 'negras' : 'color al azar') + ', ' + VARS[S.variant].name);
+  // El nombre accesible empieza por el texto visible («Jugar · Fácil»), así funciona también al dictar.
+  $('bQuickStart').setAttribute('aria-label', (start === 'Jugar' ? 'Jugar · ' : start + ' · ') + LEVELS[S.level].name + ' contra la computadora: ' + (S.tc === 'none' ? 'sin reloj' : tcShort(S.tc)) + ', ' + (S.color === 'w' ? 'blancas' : S.color === 'b' ? 'negras' : 'color al azar') + ', ' + VARS[S.variant].name);
   renderNetPanel();
 }
 function sessionLine(s) {
@@ -531,7 +543,7 @@ function idleBarHTML(top) {
   const clock = base ? '<div class="clock idle" title="Ritmo ' + tcObj(tc).name + '">' + fmtClock(base * 1000) + '</div>' : '';
   const variant = m === 'cpu' ? S.variant : m === 'net' ? ON.variant : ON.fvariant;
   if (!top) {
-    const rating = m === 'cpu' ? (RT ? RT.elo : '') : m === 'net' && NET.me ? myRating(ON.variant, ON.tc) : '';
+    const rating = m === 'cpu' ? (RT ? eloTx(RT) : '') : m === 'net' && NET.me ? myRating(ON.variant, ON.tc) : '';
     const side = m === 'cpu' && S.color !== 'r' ? 'Juegas con ' + (S.color === 'b' ? 'negras' : 'blancas') : 'Color al azar';
     return profAvatar('card') + '<div class="pinfo"><div class="pname"><span class="nm">' + esc(PROF ? PROF.alias : 'Tú') + '</span>' + (rating ? '<span class="prt">' + rating + '</span>' : '') + '</div><div class="pcap">' + side + '</div></div>' + clock;
   }
@@ -550,7 +562,7 @@ function updateCard(bar, color) {
   const R = G.comp && G.comp.rival, O = G.kind === 'online' && G.online;
   let rating = '';
   if (O) rating = String(isMe ? O.mine.rating : O.opp.rating + (O.opp.provisional ? '?' : ''));
-  else if (isMe && RT && G.kind === 'play' && G.comp) rating = String(RT.elo);
+  else if (isMe && RT && G.kind === 'play' && G.comp) rating = eloTx(RT);
   else if (R) rating = String(R.elo);
   else if (!isMe && G.kind === 'play' && !G.comp && G.mode !== 'review') rating = '≈ ' + LV_ELO[G.level];
   const diff = material(sn.b) * color;
@@ -642,7 +654,8 @@ function renderWin() {
   $('wFill').style.transform = 'scaleX(' + mine / 100 + ')';
   ev.style.transform = 'scaleY(' + wpW / 100 + ')';
   const lead = wpW >= 50 ? 'w' : 'b', leadV = Math.round(Math.max(wpW, 100 - wpW));
-  num.textContent = leadV; num.className = 'evNum ' + ((lead === 'w') !== !!G.flip ? 'w' : 'b');
+  // La cifra va en el extremo del que gana y con el color que contrasta con su parte de la barra (también con el tablero girado).
+  num.textContent = leadV; num.className = 'evNum ' + lead + (G.flip ? ' flip' : '') + (String(leadV).length > 2 ? ' long' : '');
   const lbl = 'Probabilidad de ganar de las blancas: ' + Math.round(wpW) + ' %';
   $('evbar').setAttribute('aria-label', lbl); $('evbar').title = lbl;
   let e, note;
@@ -670,8 +683,16 @@ function centerStrip() {
   const strip = $('mstrip'), sc = strip.querySelector('.mv.cur');
   if (!strip.clientWidth) return;
   strip.scrollLeft = sc ? Math.max(0, sc.offsetLeft - (strip.clientWidth - sc.offsetWidth) / 2) : 0;
+  stripFade();
+}
+// Si la franja de jugadas sigue a un lado, la jugada que queda cortada en ese borde se desvanece.
+function stripFade() {
+  const strip = $('mstrip'), left = strip.scrollLeft > 1, right = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1;
+  if (strip.classList.contains('fadeL') !== left) strip.classList.toggle('fadeL', left);
+  if (strip.classList.contains('fadeR') !== right) strip.classList.toggle('fadeR', right);
 }
 new ResizeObserver(centerStrip).observe($('mstrip'));
+$('mstrip').addEventListener('scroll', stripFade, { passive: true });
 let centerFrame = 0, activeList = null;
 function scheduleCenter() {
   if (centerFrame) return;
@@ -810,7 +831,7 @@ function renderGameBar() {
   $('gbHint').hidden = past || !hintOk;
   $('gbFlip').hidden = past || hintOk;
   $('gbNow').hidden = !past;
-  setText('mGameT', past ? 'Revisando jugadas' : E.turn() === G.me ? 'Tu turno' : 'Turno del rival');
+  setText('mGameT', G.over || G.mode === 'review' || G.study ? (past ? 'Revisando jugadas' : 'Revisión') : past ? 'Revisando jugadas' : E.turn() === G.me ? 'Tu turno' : 'Turno del rival');
   $('myTime').hidden = !G.clock;
   const onl = G.kind === 'online';
   if (!$('oResign').classList.contains('confirm')) setText('oResignL', onl && G.ucis.length < 2 ? 'Anular partida' : 'Rendirse');
@@ -834,10 +855,12 @@ function renderGameBar() {
 // el comentario sigue siendo el texto de siempre.
 let AVA_SAID = '', AVA_T = 0;
 // Usar la nota del comentario, que puede corresponder a la jugada anterior.
-function setCoachMood(grade) {
+// La cara va desde tu lado: un error del rival le alegra y su buena jugada o su mate lo preocupan.
+function setCoachMood(grade, mine = true, mate = false) {
   const ava = $('cAva'), c = grade?.c;
-  const mood = c === 'maestra' || c === 'excelente' ? 'feliz'
-    : c === 'muybueno' || c === 'bueno' ? 'bien' : c === 'malo' ? 'mal' : 'neutro';
+  const mood = !c ? 'neutro' : !mine ? (mate ? 'mal' : c === 'malo' ? 'feliz' : c === 'impreciso' ? 'bien' : c === 'maestra' || c === 'excelente' ? 'duda' : 'neutro')
+    : c === 'maestra' || c === 'excelente' ? 'feliz'
+    : c === 'muybueno' || c === 'bueno' ? 'bien' : c === 'impreciso' ? 'duda' : c === 'malo' ? 'mal' : 'neutro';
   if (!ava.classList.contains('m-' + mood)) {
     ava.classList.remove('m-neutro', 'm-bien', 'm-feliz', 'm-duda', 'm-mal');
     ava.classList.add('m-' + mood);
@@ -896,6 +919,9 @@ new MutationObserver(() => coachAvatar()).observe($('coach'), { subtree: true, c
 function renderWorkspace() {
   const waiting = idle();
   $('v-jugar').dataset.mode = G.mode;
+  // Ejercicio resuelto o «Practica tus errores»: en el celular cambian los botones bajo el tablero.
+  $('v-jugar').classList.toggle('solved', G.mode === 'puzzle' && !!G.puz?.solved);
+  $('v-jugar').classList.toggle('practice', G.mode === 'puzzle' && !!G.puz?.retry);
   $('boardHelp').textContent = waiting ? 'Posición inicial. Elige cómo quieres jugar en el panel «Jugar» y pulsa el botón de abajo.' : 'Usa las flechas para recorrer las casillas y Enter o Espacio para seleccionar y mover. Escape cancela la selección.';
   $('phoneSlot').hidden = waiting;
   renderPanel();
@@ -977,18 +1003,22 @@ function renderAnalysis() {
   $('accOppL').textContent = 'Precisión ' + L.de;
   $('counts').innerHTML = '<thead><tr><th scope="col">Nota</th><th scope="col" title="' + esc(L.meCard) + '">' + esc(L.meCard) + '</th><th scope="col" title="' + esc(L.oppCard) + '">' + esc(L.oppCard) + '</th></tr></thead><tbody>' + CORDER.map(c => '<tr><td><span class="lab">' + gradeMark({ c }) + CLS[c].label + '</span></td><td>' + (hide ? '–' : sm.cnt[c]) + '</td><td>' + (hide ? '–' : so.cnt[c]) + '</td></tr>').join('') + '</tbody>';
   const km = keyMoments();
+  // Con la partida decidida la probabilidad apenas cambia: entonces se dice qué pasó (material o mate).
+  const what = (r, mine) => r.mat === 'hang' ? (mine ? 'regalas material' : 'regala material') : r.mat === 'miss' ? (mine ? 'no tomas material gratis' : 'no toma material gratis') : r.why === 'missed' ? (mine ? 'se te pasó un mate' : 'se le pasó un mate') : '';
   $('keys').innerHTML = km.length ? km.map(([i, r]) => {
-    const mine = r.mover === G.me, d = Math.round(r.wloss);
-    const desc = r.c === 'maestra' ? (mine ? 'Tu jugada brillante' : 'Jugada brillante ' + L.de) : mine ? (d >= 8 ? clsLabel(r) + ' · −' + d + ' puntos para ti' : clsLabel(r)) : 'Error ' + L.de + (d >= 8 ? ' · +' + d + ' para ti' : '');
+    const mine = r.mover === G.me, d = Math.round(r.wloss), w = d >= 8 ? '' : what(r, mine);
+    const desc = r.c === 'maestra' ? (mine ? 'Tu jugada brillante' : 'Jugada brillante ' + L.de) : mine ? clsLabel(r) + (d >= 8 ? ' · −' + d + ' puntos para ti' : w ? ' · ' + w : '') : clsLabel(r) + ' ' + L.de + (d >= 8 ? ' · +' + d + ' para ti' : w ? ' · ' + w : '');
     return '<button type="button" class="km" data-v="' + (i + 1) + '">' + gradeMark(r) + '<span class="kmT">' + figHTML(moveLabel(i)) + '</span><span class="kmD">' + esc(desc) + '</span><span class="kmGo">Ver</span></button>';
   }).join('') : '<p class="empty">' + (hide ? 'Aparecerán al terminar la partida.' : n && done < n + 1 ? 'Aparecerán cuando termine el análisis.' : n ? 'Sin errores graves ni jugadas brillantes.' : 'Juega unas jugadas para ver aquí tus aciertos y errores más importantes.') + '</p>';
   $('bNextKey').hidden = !km.length;
   let find = 'Juega o importa una partida para revisar tus decisiones jugada a jugada.';
   if (n && !hide) {
-    const worst = km.filter(x => x[1].c === 'malo' && x[1].mover === G.me && x[1].wloss >= 8).sort((x, y) => y[1].wloss - x[1].wloss)[0];
+    // Primero el error que más cambió la partida; si ninguno la cambió (ya estaba decidida), el más claro.
+    const errs = km.filter(x => x[1].c === 'malo' && x[1].mover === G.me), worst = errs.filter(x => x[1].wloss >= 8).sort((x, y) => y[1].wloss - x[1].wloss)[0] || errs.sort((x, y) => y[1].loss - x[1].loss)[0];
     const mae = sm.cnt.maestra;
     if (G.mode === 'puzzle') find = 'En los ejercicios cuenta encontrar el mate.';
-    else if (worst) find = 'Tras ' + fig(moveLabel(worst[0])) + ', tu probabilidad de ganar bajó del ' + Math.round(worst[1].before) + ' % al ' + Math.round(worst[1].after) + ' %.';
+    else if (worst && worst[1].wloss >= 8) find = 'Tras ' + fig(moveLabel(worst[0])) + ', tu probabilidad de ganar bajó del ' + Math.round(worst[1].before) + '\u00a0% al ' + Math.round(worst[1].after) + '\u00a0%.';
+    else if (worst) find = 'Tu error más claro fue ' + fig(moveLabel(worst[0])) + (worst[1].mat === 'hang' ? ': regalaste material.' : worst[1].mat === 'miss' ? ': no tomaste material gratis.' : worst[1].why === 'missed' ? ': se te pasó un mate.' : '.');
     else if (mae) find = 'Encontraste ' + mae + (mae === 1 ? ' jugada brillante.' : ' jugadas brillantes.');
     else if (done >= n + 1) find = 'Una partida sin errores graves de tu parte.';
     else find = 'Analizando la partida jugada a jugada…';
@@ -996,8 +1026,8 @@ function renderAnalysis() {
   $('anaFind').textContent = find;
   renderLessons();
   const pm = hide ? null : perfFor(G.me), po = hide ? null : perfFor(-G.me);
-  $('perfMe').textContent = pm ? 'Nivel de juego ≈ ' + pm : '';
-  $('perfOpp').textContent = po ? 'Nivel de juego ≈ ' + po : '';
+  $('perfMe').textContent = pm ? 'Nivel de juego ≈\u00a0' + pm : '';
+  $('perfOpp').textContent = po ? 'Nivel de juego ≈\u00a0' + po : '';
   $('engName').textContent = engines.size ? Array.from(engines).join(' y ') : SF.ok ? 'Stockfish' : 'motor propio';
   $('aiCard').hidden = !SAMPLE || hide || !!G.study;
   $('keyCard').hidden = !!G.study;
@@ -1244,7 +1274,7 @@ function renderEndAccuracy(status) {
     const el = $('end' + side), perf = perfFor(color);
     el.textContent = acc == null ? '–' : Math.round(acc) + ' %';
     el.style.setProperty('--accuracy', Math.round(acc || 0) + '%');
-    $('endPerf' + side).textContent = perf ? 'Nivel ≈ ' + perf : '';
+    $('endPerf' + side).textContent = perf ? 'Nivel ≈\u00a0' + perf : '';
   }
   $('endAcc').hidden = me == null && opp == null;
   const n = mistakesList().length;
@@ -1363,11 +1393,39 @@ function endAgain() {
 }
 function endNew() { closeEnd(); if (G.kind === 'online') openNew('net'); else openNew(G.comp ? 'cpu' : PP.mode); }
 function endReview() {
-  closeEnd();
-  setTab('analisis');
-  const km = keyMoments().find(x => x[1].mover === G.me);
-  setView(km ? km[0] + 1 : 0, false);
-  if (isPhone()) $('gtabs').scrollIntoView({ block: 'start', behavior: 'auto' });
+  closeEnd(!isPhone());
+  // En el celular la revisión es la pantalla del entrenador (tablero, comentario y Atrás/Adelante):
+  // se queda en «Partida» para que el entrenador comente el momento clave. El análisis completo
+  // sigue a un toque en «Partida». En pantallas grandes se abre la pestaña Análisis.
+  const coach = $('shell').classList.contains('live');
+  setTab(coach ? 'partida' : 'analisis');
+  const [view, sure] = reviewStart();
+  setView(view, false);
+  REVIEW_WAIT = sure ? null : { id: G.id, view: G.view };
+  if (coach) { window.scrollTo(0, 0); pump(); }
+  else if (isPhone()) $('gtabs').scrollIntoView({ block: 'start', behavior: 'auto' });
+}
+// Dónde empieza la revisión: en tu primer momento clave (un error o una brillante); si no tuviste,
+// en el del rival, y si no hay ninguno, en la última jugada (no en la posición inicial, donde el
+// entrenador no tiene nada que comentar). Si al pulsar «Revisar partida» aún falta analizar y no hay
+// un momento tuyo, empieza en la última jugada y, al terminar el análisis, salta al momento clave si
+// no te has movido de ahí (reviewRetarget, desde onAnalyzed).
+let REVIEW_WAIT = null;
+function reviewStart() {
+  const km = keyMoments(), mine = km.find(x => x[1].mover === G.me);
+  if (mine) return [mine[0] + 1, true];
+  const done = !fullAnalysis(G) || allAnalyzed();
+  // Sin un momento clave tuyo, la revisión abre en tu última jugada y no en la respuesta del rival.
+  let last = G.ucis.length - 1;
+  while (last >= 0 && G.snaps[last]?.t !== G.me) last--;
+  return [done && km.length ? km[0][0] + 1 : last >= 0 ? last + 1 : G.ucis.length, done];
+}
+function reviewRetarget() {
+  const w = REVIEW_WAIT;
+  if (!G || G.id !== w.id || !G.over) { REVIEW_WAIT = null; return; }
+  if (!allAnalyzed()) return;
+  REVIEW_WAIT = null;
+  if (G.view === w.view && ROUTE === 'jugar') setView(reviewStart()[0], false);
 }
 
 // ───── Inicio
@@ -1585,7 +1643,7 @@ function renderHomeHistory() {
       (outcome === 'd' ? '' : outcome === 'w' ? 'up' : 'down') + '">' + result + '</span><span class="sr-only">Revisar partida</span>' + ic('next') + '</button>';
   }).join('');
   $('idRow').innerHTML = profAvatar('xs') + '<button type="button" data-act="prof">' + (PROF ? esc(PROF.alias) : 'Crear perfil') + '</button>' +
-    (RT ? '<a href="#clasificacion">Elo ' + RT.elo + '</a>' : '');
+    (RT ? '<a href="#clasificacion">Elo ' + eloTx(RT) + '</a>' : '');
   const days = activeDays(), streak = daysStreak(days);
   $('homeStreak').textContent = streak ? streak + (streak === 1 ? ' día de racha' : ' días de racha') : 'Últimos 7 días';
   $('homeWeek').innerHTML = weekHTML(days, today);
@@ -1668,8 +1726,10 @@ function renderPuzzles() {
     if (!button) {
       button = document.createElement('button');
       button.type = 'button'; button.dataset.p = p.id;
-      button.innerHTML = '<span class="pzI"><span>' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(p.title) + '</b></span>' + miniBoard(p.fen) +
-        '<span class="pzMeta"><span class="pzSide ' + side + '" title="Juegan ' + side + '"><span class="cPc ' + (side === 'negras' ? 'b' : 'w') + '" aria-hidden="true">' + glyph(6) + '</span><span class="pzLong">Juegan ' + side + '</span><span class="pzShort">' + cap1(side) + '</span></span><span class="pzN">Mate en ' + p.n + '</span></span>';
+      // El nombre accesible sale del texto visible (más «Ejercicio» para lectores de pantalla), así coincide
+      // con lo que se lee en la tarjeta en cualquier ancho. Los espacios separan las palabras para el control por voz.
+      button.innerHTML = '<span class="pzI"><span class="sr-only">Ejercicio </span><span>' + String(i + 1).padStart(2, '0') + '</span> <b>' + esc(p.title) + '</b></span>' + miniBoard(p.fen) +
+        '<span class="pzMeta"><span class="pzSide ' + side + '" title="Juegan ' + side + '"><span class="cPc ' + (side === 'negras' ? 'b' : 'w') + '" aria-hidden="true">' + glyph(6) + '</span><span class="pzLong">Juegan ' + side + '</span><span class="pzShort">' + cap1(side) + '</span></span> <span class="pzN">Mate en ' + p.n + '</span></span>';
       grid.append(button);
     }
     if (button.hidden === visible) button.hidden = !visible;
@@ -1677,13 +1737,12 @@ function renderPuzzles() {
     if (button.className === cls) return;
     button.className = cls;
     if (cur) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
-    button.setAttribute('aria-label', 'Ejercicio ' + (i + 1) + ': ' + p.title + '. Mate en ' + p.n + ', juegan ' + side + (status ? '. ' + status : ''));
     const meta = button.lastElementChild;
-    meta.querySelector('.pzState, .i')?.remove();
-    if (status) meta.insertAdjacentHTML('beforeend', done ? ic('check') : '<span class="pzState">' + status + '</span>');
+    meta.querySelectorAll('.pzState, .pzSr, .i').forEach(e => e.remove());
+    if (status) meta.insertAdjacentHTML('beforeend', done ? ic('check') + '<span class="sr-only pzSr"> ' + status + '</span>' : '<span class="pzState"> ' + status + '</span>');
   });
   $('pzVisible').textContent = total + (total === 1 ? ' ejercicio' : ' ejercicios');
-  if (!total) grid.insertAdjacentHTML('beforeend', '<div class="card pzNone">' + (puzzleFilter === 'done' ? emptyHTML('target', 'Todavía no has resuelto ninguno', 'Empieza por el primero: son mates en una jugada.', 'Siguiente ejercicio', 'puzzle') : emptyHTML('check', '¡Completaste todos los ejercicios!', 'En «Resueltos» puedes repasarlos cuando quieras.', '', '')) + '</div>');
+  if (!total) grid.insertAdjacentHTML('beforeend', '<div class="card pzNone">' + (puzzleFilter === 'done' ? emptyHTML('target', 'Todavía no has resuelto ninguno', 'Empieza por el primero: son mates en una jugada.', 'Empezar', 'puzzle') : emptyHTML('check', '¡Completaste todos los ejercicios!', 'En «Resueltos» puedes repasarlos cuando quieras.', '', '')) + '</div>');
   renderPracticeCard();
 }
 function renderVsTc() { tcPick($('vsTc'), 'vs', VSTC, {}); }
@@ -1700,7 +1759,7 @@ function progressRow(g) {
   const date = new Date(g.date).toLocaleDateString('es', { day: 'numeric', month: 'short' });
   const who = historyRival(g);
   const detail = [g.variant && g.variant !== 'standard' ? VARS[g.variant]?.name : opName(g.op), moves + (moves === 1 ? '\u00a0jugada' : '\u00a0jugadas')].filter(Boolean).join(' · ');
-  const delta = typeof g.d === 'number' ? ' ' + (g.d > 0 ? '+' : '') + g.d : '';
+  const delta = typeof g.d === 'number' ? ' ' + (g.d > 0 ? '+' : g.d < 0 ? '−' : '') + Math.abs(g.d) : '';
   return '<button type="button" data-h="' + esc(g.id) + '" class="stRow"><span class="sr-only">Revisar partida contra </span>' + historyAvatar(g) +
     '<span class="stOpponent"><b>' + esc(who) + '</b><small title="' + esc(detail) + '">' + esc(detail) + '</small></span>' +
     (typeof g.acc === 'number' ? '<span class="stAcc">' + g.acc + ' %<small>Precisión</small></span>' : '') +
@@ -1751,7 +1810,7 @@ function renderStats() {
   $('stProfile').innerHTML = (PROF ? profAvatar('lg') : playerAvatar({ col: 0, av: 1 }, 'lg')) +
     '<span><b>' + esc(PROF?.alias || 'Invitado') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') +
     '<span class="phEdit">' + ic(PROF ? 'edit' : 'user') + (PROF ? 'Editar perfil' : 'Crear perfil') + '</span></span>';
-  $('stElo').innerHTML = ic('trophy') + '<span>' + ([RT ? 'Elo ' + RT.elo : '', nr ? 'En línea ' + nr.r : ''].filter(Boolean).join(' · ') || 'Medir mi nivel') + '</span>' + ic('next');
+  $('stElo').innerHTML = ic('trophy') + '<span>' + ([RT ? 'Elo ' + eloTx(RT) : '', nr ? 'En línea ' + nr.r : ''].filter(Boolean).join(' · ') || 'Medir mi nivel') + '</span>' + ic('next');
   $('stStreak').textContent = streak ? streak + (streak === 1 ? ' día de racha' : ' días de racha') : 'Últimos 7 días';
   $('stWeek').innerHTML = weekHTML(days, new Date(), true);
   $('dataTools').hidden = !games && !PZ.size && !days.size;
@@ -1803,6 +1862,7 @@ function renderSettings() {
 function renderVolume() {
   $('s_volume').disabled = !$('s_sound').checked;
   $('s_volumeVal').value = $('s_volume').value + ' %';
+  $('s_volume').style.setProperty('--played', $('s_volume').value + '%');
   for (const b of $('sampleSounds').children) b.disabled = $('s_volume').disabled || !S.volume;
 }
 on('sampleSounds', 'click', e => {
@@ -1887,15 +1947,17 @@ function rankSummary(pos) {
   const game = homeSession()?.comp;
   if (!RT) {
     const pending = pendingPlacement(), playing = game?.type === 'placement';
-    const text = pending ? 'Termina el análisis de tu partida para conocer tu puntuación.' : playing ? 'Tu partida de nivelación está en curso. Retómala desde la última jugada.' :
-      'Juega sin pistas contra la computadora. Con al menos ' + PLACEMENT_MOVES + ' jugadas tuyas, estimaremos tu nivel al terminar.';
+    // Sin Elo se elige el nivel de partida, como en chess.com (las nivelaciones empezadas antes siguen valiendo).
+    if (!pending && !playing) return cupArt + '<div class="rankIntro"><h2>¿Cuál es tu nivel?</h2><p>Elige por dónde empezar. Tu Elo será provisional y se ajustará en tus primeras partidas según el Elo de cada rival y el resultado.</p></div>' +
+      '<div class="lvlPick" role="group" aria-label="Nivel inicial">' + START_LEVELS.map(([e, n, d]) => '<button type="button" class="lvlB" data-act="lvl" data-e="' + e + '"><b>' + n + '</b><span>' + d + '</span><em>' + e + '</em></button>').join('') + '</div>';
+    const text = pending ? 'Termina el análisis de tu partida para conocer tu puntuación.' : 'Tu partida de nivelación está en curso. Retómala desde la última jugada.';
     return cupArt + '<div class="rankIntro"><h2>' + (playing || pending ? 'Tu nivelación' : 'Descubre tu Elo') + '</h2><p>' + text + '</p></div>' +
       '<button type="button" class="btn pri" ' + (playing ? 'data-home="resume"' : 'data-act="place"') + '>' + ic('play') + (playing ? 'Continuar nivelación' : pending ? 'Completar nivelación' : 'Empezar nivelación') + '</button>';
   }
   const started = game?.type === 'rated';
   const chart = RT.hist.length > 1 ? '<div class="rkChart"><svg id="eloChart" role="img" aria-label="Elo en las últimas ' + RT.hist.length + ' partidas: de ' + RT.hist[0].e + ' a ' + RT.elo + '"></svg><span>Mejor Elo: ' + RT.peak + '</span></div>' : '';
-  return '<div class="rankIdentity">' + profAvatar('lg') + '<div><b>' + esc(PROF?.alias || 'Tu perfil') + '</b><span>' + tierOf(RT.elo) + ' · Puesto ' + pos + '</span></div></div>' +
-    '<div class="rankElo"><strong>' + RT.elo + '</strong> Elo<span>' + (RT.games < 10 ? 'Provisional · ' + RT.games + ' de 10' : RT.games + ' partidas') + '</span></div>' + chart +
+  return '<div class="rankIdentity">' + profAvatar('lg') + '<div><b>' + esc(PROF?.alias || 'Tu perfil') + '</b><span>' + tierOf(RT.elo) + '<i> · </i><span>Puesto\u00a0' + pos + '</span></span></div></div>' +
+    '<div class="rankElo"><strong>' + eloTx(RT) + '</strong> Elo<span>' + (provisional(RT) ? 'Provisional · ' + RT.games + (RT.games === 1 ? ' partida' : ' partidas') : RT.games + ' partidas') + '</span></div>' + chart +
     '<button type="button" class="btn pri" ' + (started ? 'data-home="resume"' : 'data-act="find"') + '>' + ic('play') + (started ? 'Continuar reto' : 'Rival de mi nivel') + '</button>';
 }
 function rankTable(rows, online) {

@@ -635,7 +635,7 @@ function createEngine() {
 
   const TTB = 1 << 19, TTM = TTB - 1;
   let ttK, ttMv, ttS, ttD, ttF, killers, hist;
-  let nodes = 0, stop = false, deadline = 0, timed = false, rootBest = 0, lastDepth = 0, lastScore = 0, rootExclude = 0;
+  let nodes = 0, nodeCap = 0, stop = false, deadline = 0, timed = false, rootBest = 0, lastDepth = 0, lastScore = 0, rootExclude = 0;
   const VAL = [0, 100, 300, 300, 500, 900, 20000];
 
   // Engines used only for rules, diagrams and replays never need the search tables.
@@ -669,7 +669,7 @@ function createEngine() {
   }
 
   function qs(alpha, beta, ply) {
-    if ((++nodes & 2047) === 0 && timed && now() > deadline) stop = true;
+    if ((++nodes & 2047) === 0 && timed && (now() > deadline || (nodeCap && nodes > nodeCap))) stop = true;
     if (stop) return 0;
     if (V > 1) { const tv = terminal(ply); if (tv !== null) return tv; }
     const stand = evaluate() * side;
@@ -695,7 +695,7 @@ function createEngine() {
   }
 
   function search(depth, alpha, beta, ply, nullOk) {
-    if ((++nodes & 2047) === 0 && timed && now() > deadline) stop = true;
+    if ((++nodes & 2047) === 0 && timed && (now() > deadline || (nodeCap && nodes > nodeCap))) stop = true;
     if (stop) return 0;
     const pv = beta - alpha > 1;
     if (ply > 0) {
@@ -778,8 +778,10 @@ function createEngine() {
     if (!lm.length) return 0;
     if (lm.length === 1) return lm[0];
     initSearch();
+    // Con «nodes» la fuerza no depende de la velocidad del aparato: la búsqueda para al llegar a ese
+    // número de posiciones (el tiempo queda como tope de seguridad).
     const t0 = now(), budget = o.time || 2000;
-    stop = false; nodes = 0; timed = false; deadline = t0 + budget;
+    stop = false; nodes = 0; nodeCap = o.nodes || 0; timed = false; deadline = t0 + budget;
     killers.fill(0);
     for (let j = 0; j < hist.length; j++) hist[j] >>= 2;
     if (o.noise) {
@@ -810,7 +812,7 @@ function createEngine() {
       if (stop) break;
       if (rootBest) { best = rootBest; lastScore = s; lastDepth = d; }
       if (Math.abs(s) > MB) break;
-      if (now() - t0 > budget * 0.45) break;
+      if (now() - t0 > budget * 0.45 || (nodeCap && nodes > nodeCap * 0.45)) break;
     }
     return best;
   }
@@ -834,7 +836,7 @@ function createEngine() {
   }
 
   function idSearch(time, excl) {
-    stop = false; nodes = 0; timed = false;
+    stop = false; nodes = 0; nodeCap = 0; timed = false;
     const t0 = now();
     deadline = t0 + time;
     killers.fill(0);

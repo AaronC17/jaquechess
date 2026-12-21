@@ -12,11 +12,13 @@ const PNAME = ['', 'peón', 'caballo', 'alfil', 'torre', 'dama', 'rey'];
 const PVAL = [0, 1, 3, 3, 5, 9, 0];
 const INIT = [0, 8, 2, 2, 2, 1, 1];
 const LEVELS = {
-  principiante: { name: 'Principiante', desc: 'Para aprender a mover las piezas. Deja pasar muchas capturas.', depth: 1, noise: 400, random: .74, bookPlies: 0, time: 1500 },
-  facil: { name: 'Fácil', desc: 'Ve algunas capturas sencillas, pero suele dejar piezas sin defender.', depth: 1, noise: 210, random: .38, bookPlies: 2, time: 2000 },
-  medio: { name: 'Medio', desc: 'Anticipa tu respuesta, aunque a veces pasa por alto una amenaza.', depth: 2, noise: 75, random: .08, bookPlies: 4, time: 2500 },
-  dificil: { name: 'Difícil', desc: 'Calcula en profundidad. Un rival serio.', depth: 40, time: 800 },
-  maestro: { name: 'Maestro', desc: 'Piensa unos dos segundos por jugada.', depth: 40, time: 2200 }
+  // Fuerza medida con partidas de prueba (ver «Calibración» en DESARROLLO.md): cada nivel juega cerca
+  // del Elo que muestra (LV_ELO). «nodes» fija cuánto calcula, igual en un celular que en un computador.
+  principiante: { name: 'Principiante', desc: 'Para aprender a mover las piezas. Deja pasar muchas capturas.', depth: 2, noise: 75, random: .35, bookPlies: 0, time: 1500 },
+  facil: { name: 'Fácil', desc: 'Ve algunas capturas sencillas, pero suele dejar piezas sin defender.', depth: 2, noise: 75, random: .19, bookPlies: 2, time: 2000 },
+  medio: { name: 'Medio', desc: 'Anticipa tu respuesta, aunque a veces pasa por alto una amenaza.', depth: 2, noise: 75, random: .07, bookPlies: 4, time: 2500 },
+  dificil: { name: 'Difícil', desc: 'Calcula en profundidad. Un rival serio.', depth: 40, nodes: 4800, time: 6000 },
+  maestro: { name: 'Maestro', desc: 'Juega como un experto: rara vez deja pasar una táctica.', depth: 40, nodes: 110000, time: 6000 }
 };
 const LKEYS = Object.keys(LEVELS);
 const VARS = {
@@ -54,7 +56,8 @@ const CLS = {
   excelente: { label: 'Excelente', col: 'light-dark(#178a47,#22b35e)', desc: 'La mejor jugada del motor, una alternativa equivalente o un mate.' },
   muybueno: { label: 'Muy buena', col: 'light-dark(#0c8597,#13a3b9)', desc: 'Casi la mejor: pierdes muy poco.' },
   bueno: { label: 'Buena', col: 'light-dark(#45648e,#5677a4)', desc: 'Correcta, pero había una jugada más fuerte.' },
-  malo: { label: 'Error', col: '#af3933', desc: 'Pierde material, ventaja o la partida. Con dos signos (??) es un error grave.' },
+  impreciso: { label: 'Imprecisión', col: 'light-dark(#946c00,#d9a514)', desc: 'Pierdes parte de tu ventaja o dejas pasar algo mejor, sin llegar a ser un error.' },
+  malo: { label: 'Error', col: '#af3933', desc: 'Pierde material, ventaja o la partida, aunque ya fueras ganando o perdiendo de mucho. Con dos signos (??) es un error grave.' },
   forzada: { label: 'Forzada', col: '#625c57', desc: 'Era la única jugada legal. No cuenta para la precisión.' }
 };
 const CORDER = Object.keys(CLS);
@@ -152,17 +155,21 @@ const AVC = ['#774426', '#a34931', '#424154', '#405d9a', '#854167', '#986120'];
 const AVN = ['Nogal', 'Terracota', 'Pizarra', 'Zafiro', 'Ciruela', 'Ámbar'];
 const PLACE_ELO = 1100;
 const PLACEMENT_MOVES = 8;
+// Rival virtual con Elo e: la configuración sale de partidas de prueba contra Stockfish (UCI_Elo, desde
+// 1320) y, por debajo, de partidas entre los propios rivales. Hasta 1400 juega con poca profundidad y
+// una parte de jugadas al azar (los descuidos); desde 1700 calcula un número fijo de posiciones, que se
+// duplica cada 100 puntos.
+const WEAK = [[450, .37], [600, .31], [750, .25], [900, .19], [1000, .15], [1100, .12], [1200, .08], [1300, .05], [1400, .02]];
 function engineFor(e) {
-  if (e < 650) return { ...LEVELS.principiante };
-  if (e < 900) return { ...LEVELS.facil };
-  if (e < 1150) return { depth: 2, noise: Math.round(90 - (e - 900) * 0.2), time: 2000 };
-  if (e < 1450) return { depth: 3, noise: Math.round(40 - (e - 1150) * 0.08), time: 2500 };
-  if (e < 1750) return { depth: 4, noise: 12, time: 2500 };
-  if (e < 2000) return { depth: 40, time: 500 };
-  if (e < 2250) return { depth: 40, time: 1000 };
-  return { depth: 40, time: 2000 };
+  if (e >= 1700) return { depth: 40, nodes: Math.round(3400 * Math.pow(2, (e - 1700) / 100)), time: 6000 };
+  if (e >= 1600) return { depth: 3, noise: 25, time: 2500 };
+  if (e >= 1500) return { depth: 2, noise: 50, time: 2500 };
+  let r = WEAK[0][1];
+  for (let i = 1; i < WEAK.length; i++) if (e <= WEAK[i][0]) { const [e0, r0] = WEAK[i - 1], [e1, r1] = WEAK[i]; r = r0 + (r1 - r0) * Math.max(0, e - e0) / (e1 - e0); break; } else r = WEAK[i][1];
+  return { depth: 2, noise: 75, random: Math.round(r * 1000) / 1000, bookPlies: 4, time: 2500 };
 }
-const nearestLevel = e => (e < 700 ? 'principiante' : e < 1000 ? 'facil' : e < 1500 ? 'medio' : e < 2050 ? 'dificil' : 'maestro');
+// «Nivel de juego ≈» de una partida (análisis y tarjeta final): estimación orientativa a partir de la
+// precisión y el resultado. No cambia el Elo, que solo mueve glickoStep().
 function estimateElo(acc, res, n) {
   const P = [[0, 400], [40, 450], [55, 700], [65, 900], [75, 1200], [82, 1450], [88, 1700], [93, 2000], [97, 2300], [100, 2400]];
   let e = 600;
@@ -170,6 +177,27 @@ function estimateElo(acc, res, n) {
   e += res === 'w' ? 120 : res === 'd' ? 40 : -60;
   if (n < 8 && res === 'l') e = Math.min(e, 700);
   return Math.max(400, Math.min(2400, Math.round(e / 10) * 10));
+}
+const nearestLevel = e => (e < 700 ? 'principiante' : e < 1000 ? 'facil' : e < 1500 ? 'medio' : e < 2050 ? 'dificil' : 'maestro');
+// Elo contra la computadora (Glicko, como chess.com): empiezas en el nivel que eliges y cada partida
+// mueve tu Elo según el Elo del rival y el resultado, no según la precisión. La incertidumbre (rd)
+// empieza alta, así las primeras partidas ajustan más en los dos sentidos, y baja con cada partida.
+// Con rd ≥ RD_PROV el Elo es provisional y se muestra con «?».
+const START_LEVELS = [[400, 'Nuevo', 'Estoy aprendiendo a jugar'], [800, 'Principiante', 'Sé mover las piezas y juego a veces'], [1200, 'Intermedio', 'Juego seguido y conozco algunas aperturas'], [1600, 'Avanzado', 'Juego en un club o en torneos']];
+const RD0 = 200, RD_MIN = 60, RIVAL_RD = 60, RD_PROV = 110;
+function glickoStep(r, rd, opp, score, oppRd = RIVAL_RD) {
+  const q = Math.LN10 / 400, g = 1 / Math.sqrt(1 + 3 * q * q * oppRd * oppRd / (Math.PI * Math.PI));
+  const ex = 1 / (1 + Math.pow(10, -g * (r - opp) / 400)), d2 = 1 / (q * q * g * g * ex * (1 - ex));
+  const den = 1 / (rd * rd) + 1 / d2;
+  return { elo: Math.max(100, Math.round(r + q / den * g * (score - ex))), rd: Math.max(RD_MIN, Math.sqrt(1 / den)) };
+}
+const provisional = rt => rt.rd >= RD_PROV;
+const eloTx = rt => rt.elo + (provisional(rt) ? '?' : '');
+function startLevel(e) {
+  if (RT || !START_LEVELS.some(l => l[0] === e)) return;
+  RT = { elo: e, rd: RD0, games: 0, w: 0, d: 0, l: 0, peak: e, hist: [{ t: Date.now(), e }] };
+  saveRT();
+  toast('Empiezas con ' + e + ' de Elo. Se ajustará en tus primeras partidas.');
 }
 const ic = (n, f) => '<svg class="i' + (f ? ' f' : '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 const initials = n => String(n).split(/\s+/).map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase();
@@ -216,7 +244,8 @@ function normProf(p) {
 function normRT(o) {
   if (!o || typeof o.elo !== 'number' || !isFinite(o.elo)) return null;
   const e = Math.round(o.elo);
-  return { elo: e, games: +o.games || 0, w: +o.w || 0, d: +o.d || 0, l: +o.l || 0, peak: Math.max(+o.peak || 0, e), hist: Array.isArray(o.hist) ? o.hist.filter(h => h && typeof h.e === 'number').slice(-60) : [] };
+  const games = +o.games || 0, rd = +o.rd;
+  return { elo: e, rd: isFinite(rd) && rd > 0 ? Math.min(350, Math.max(RD_MIN, rd)) : games < 10 ? RD0 : 100, games, w: +o.w || 0, d: +o.d || 0, l: +o.l || 0, peak: Math.max(+o.peak || 0, e), hist: Array.isArray(o.hist) ? o.hist.filter(h => h && typeof h.e === 'number').slice(-60) : [] };
 }
 const E = createEngine();
 let G = null, GEN = 0, THINKING = false, SEL = -1, DRAG = null, PROMO = null, ARROWS = [], HINTSQ = -1, WANT_HINT = -1, NOTE = '', NOTEK = -1, LEGAL = [], PZBUSY = false;
@@ -291,8 +320,9 @@ function snap() { return { b: E.boardCopy(), chk: E.inCheck(), k: E.king(), t: E
 function findUci(u) { const lm = E.legal(); for (let i = 0; i < lm.length; i++) if (E.uci(lm[i]) === u) return lm[i]; return 0; }
 function moveMeta(engine, m) {
   const from = m & 127, to = (m >> 7) & 127;
-  const drop = (m >> 17) === 4;
-  return { cap: (m >> 17) < 3 && (!!engine.piece(to) || (m >> 17) === 2), chk: engine.inCheck(), esc: !drop && engine.attackedBy(from, -engine.turn()), pc: drop ? from : Math.abs(engine.piece(from)), drop };
+  const drop = (m >> 17) === 4, cap = (m >> 17) < 3 && (!!engine.piece(to) || (m >> 17) === 2);
+  // ct: tipo de la pieza capturada (1 al paso), para saber cuánto material recupera la jugada.
+  return { cap, ct: cap ? ((m >> 17) === 2 ? 1 : Math.abs(engine.piece(to))) : 0, chk: engine.inCheck(), esc: !drop && engine.attackedBy(from, -engine.turn()), pc: drop ? from : Math.abs(engine.piece(from)), drop };
 }
 function pushMove(m) {
   G.meta.push(moveMeta(E, m));
@@ -384,7 +414,10 @@ function loadImportPosition(replay, fen, variant) {
   if (replay.attackedBy(king, replay.turn())) throw new Error('FEN');
 }
 function parsePGN(txt) {
-  const source = String(txt || '').trim();
+  let source = String(txt || '').trim();
+  // Una posición sola (el FEN que copian otras webs) vale como un PGN con su etiqueta [FEN "…"];
+  // antes daba «No reconocí la jugada 1».
+  if (/^[1-8pnbrqk]+(?:\/[1-8pnbrqk]+){7}\s+[wb](?:\s|$)/i.test(source) && !source.includes('"')) source = '[FEN "' + source.replace(/\s+/g, ' ') + '"]';
   if (source.length > 512 * 1024) return { ok: false, err: 'Pega el PGN de una sola partida, de hasta 512 KB.' };
   const headers = new Map(), toks = [];
   const endToken = /^(1-0|0-1|1\/2-1\/2|½-½|\*)$/;
@@ -463,7 +496,24 @@ function classify(i) {
   const recap = G.meta[i - 1]?.cap && landingSquare(G.moves[i - 1]) === landingSquare(G.moves[i]);
   return (G.cls[i] = gradeMove(a, b, G.ucis[i], G.snaps[i].t, G.meta[i], recap));
 }
+// Material que la jugada regala o deja de ganar frente a la mejor, según el intercambio estático (SEE):
+// hang, lo que puede ganar el rival: la pieza que llega a una casilla atacada (b.lastSac, neto de lo que
+// capturó) u otra que su mejor respuesta captura; miss, lo que ganaba tu mejor jugada si era una captura.
+// Al coronar, la pieza nueva solo arriesga el peón.
+function materialAtStake(a, b, uci, meta) {
+  const promo = uci.length > 4 ? VALS['nbrq'.indexOf(uci[4]) + 2] - 100 : 0, took = VALS[meta.ct || 0] + promo, dest = uci.slice(2, 4);
+  let hang = Math.max((b.lastSac || 0) - promo, b.cap && b.gain >= 200 && b.capSq !== dest ? b.gain - took : 0);
+  // Si el rival hace la misma captura que contra la mejor jugada (a.reply), se comparan los dos cambios
+  // completos (bl): lo que también se perdía con la mejor no es culpa de esta.
+  if (a.reply && b.best === a.reply && a.bl != null && b.bl != null) hang = Math.min(hang, a.bl - (took - b.bl));
+  const miss = a.cap && a.gain >= 200 && uci !== a.best && a.capSq !== dest ? a.gain - took : 0;
+  return { hang, miss, took };
+}
 // Tanto la exhibición como el entrenador puntúan desde el lado que acaba de mover.
+// La pérdida se mide en puntos de probabilidad de ganar (como lichess y chess.com): Muy buena ≤ 1,6 ·
+// Buena ≤ 5 · Imprecisión ≤ 8 · Error > 8 (grave desde 25). Esa probabilidad casi no se mueve cuando la
+// partida ya está decidida (de +12 a +3, o de −11 a −20, sigue cerca del 100 % o del 0 %), así que
+// regalar material se mide aparte, con su valor confirmado por la evaluación: una pieza nunca sale como Buena.
 function gradeMove(a, b, uci, mover, meta, recap) {
   const before = winPct(a.score * mover), after = winPct(b.score * mover);
   const mate = b.over === 'mate', isBest = uci === a.best;
@@ -472,41 +522,66 @@ function gradeMove(a, b, uci, mover, meta, recap) {
   // Evitar que las oscilaciones del motor al comparar dos mates o dos posiciones
   // ya decididas se conviertan en errores de cien o más centipeones.
   const cpLoss = Math.max(0, (a.score - b.score) * mover);
-  let loss = wloss, why = '';
+  const hadMate = a.mate * mover > 0, keptMate = b.mate * mover > 0, allowsMate = b.mate * mover < 0, matedAnyway = a.mate * mover < 0;
+  let loss = wloss, why = '', mat = '';
   if (!isBest && !mate && !forced) {
     if (!a.mate && !b.mate && after > 10 && after < 90) loss = Math.max(loss, (winPct(cpLoss) - 50) * .5);
-    if (b.mate * mover < 0 && !(a.mate * mover < 0)) loss = Math.max(loss, before >= 25 ? 25 : 10);
-    if (a.mate * mover > 0 && !(b.mate * mover > 0)) { loss = Math.max(loss, 5); why = 'missed'; }
+    // Permitir mate: error grave si no ibas perdiendo (25 % o más) y error si ya ibas perdiendo; solo es una
+    // imprecisión si perdías de mucho (−10 o menos) y el mate es largo (más de 3 jugadas): con más tiempo
+    // el motor suele verlo ya antes de la jugada.
+    if (allowsMate && !matedAnyway) loss = Math.max(loss, before >= 25 ? 25 : before > 2.5 || Math.abs(b.mate) <= 3 ? 10 : 6);
+    // Dejar pasar un mate: error si era corto (mate en 4 o menos) y tras la jugada ya no ganas por +10 o
+    // más; si no, imprecisión.
+    if (hadMate && !keptMate) { loss = Math.max(loss, after >= 97.5 || a.mate * mover > 4 ? 6 : 8.5); why = 'missed'; }
+    // Material regalado o no tomado (desde dos peones), si la evaluación confirma al menos la mitad. No
+    // cuenta si conservas tu mate o si el rival ya tenía mate antes de tu jugada.
+    if (!keptMate && !matedAnyway) {
+      const { hang, miss } = materialAtStake(a, b, uci, meta);
+      const cost = v => v < 200 || !(hadMate || (!a.mate && cpLoss >= v / 2)) ? 0 : (winPct(Math.min(v, hadMate ? 900 : cpLoss, 900)) - 50) * .5;
+      // Lo que regalas cuenta entero. Lo que no tomas, como mucho una imprecisión si la partida ya estaba
+      // decidida (sigues ganando por +10 o más, o perdías por −10 o más incluso tomándolo).
+      const mh = cost(hang), mm = after >= 97.5 || before <= 2.5 ? Math.min(cost(miss), 7.5) : cost(miss);
+      if (Math.max(mh, mm) > loss) { loss = Math.max(mh, mm); mat = mh >= mm ? 'hang' : 'miss'; }
+    }
   }
   // Contrastar con la segunda línea: un cambio de evaluación tras buscar un
   // turno más no significa que dos movimientos fueran equivalentes.
   const tied = a.second != null && Math.abs(a.score - a.second) <= 8 && cpLoss <= 8 && loss <= .4;
   let c = forced ? 'forzada' : (isBest || mate || tied) ? 'excelente' :
-    loss <= 1.6 ? 'muybueno' : loss <= 8 ? 'bueno' : 'malo';
-  // Una recaptura, un cambio equivalente o un mate inmediato no son sacrificios.
+    loss <= 1.6 ? 'muybueno' : loss <= 5 ? 'bueno' : loss <= 8 ? 'impreciso' : 'malo';
+  // Una recaptura, un cambio equivalente o un mate inmediato no son sacrificios. Tampoco la pieza atacada que
+  // captura antes de caer y recupera lo dado al momento (lo capturado menos b.bl, tras la respuesta y la tuya).
   if (c === 'excelente' && isBest && !mate && !recap && after >= 38 && a.n > 1) {
     const second = a.second == null ? null : winPct(a.second * mover);
-    const sac = meta.pc >= 2 && meta.pc <= 5 && b.lastSac >= 200 && (before < 96 || (second != null && second < 85));
+    const regained = meta.esc && meta.cap && b.bl != null && materialAtStake(a, b, uci, meta).took - b.bl > -200;
+    const sac = meta.pc >= 2 && meta.pc <= 5 && b.lastSac >= 200 && !regained && (before < 96 || (second != null && second < 85));
     const only = second != null && second < 30 && before - second >= 22 && !meta.cap && !meta.chk && !meta.esc && after <= 93;
     if (sac || only) { c = 'maestra'; why = sac ? 'sac' : 'only'; }
   }
-  return { c, loss, wloss, before, after, isBest, why, best: a.bestSan, bestUci: a.best, mover };
+  return { c, loss, wloss, before, after, isBest, why, mat, best: a.bestSan, bestUci: a.best, mover };
 }
 const liveHidden = () => G.mode === 'play' && !G.over && (!S.live || !!G.comp || G.kind === 'online');
 const shownCls = i => (liveHidden() ? null : classify(i));
 const gradeId = r => r.c === 'malo' && r.loss >= 25 ? 'grave' : r.c;
 const clsLabel = r => gradeId(r) === 'grave' ? 'Error grave' : CLS[r.c].label;
+// Precisión de la partida: media de las jugadas y media armónica a partes iguales (como lichess).
+// La armónica pesa mucho los errores graves: una partida con un desastre ya no sale con 74 %.
+function gameAcc(a) {
+  if (!a.length) return null;
+  const mean = a.reduce((s, x) => s + x, 0) / a.length, harm = a.length / a.reduce((s, x) => s + 1 / Math.max(x, 10), 0);
+  return (mean + harm) / 2;
+}
 function statsFor(color) {
-  let sum = 0, n = 0;
+  const accs = [];
   const cnt = Object.fromEntries(CORDER.map(key => [key, 0]));
   for (let i = 0; i < G.ucis.length; i++) {
     if (G.snaps[i].t !== color) continue;
     const r = classify(i);
     if (!r) continue;
     cnt[r.c]++;
-    if (r.c !== 'forzada') { sum += accOf(r.loss); n++; }
+    if (r.c !== 'forzada') accs.push(accOf(r.loss));
   }
-  return { acc: n ? sum / n : null, cnt, n };
+  return { acc: gameAcc(accs), cnt, n: accs.length };
 }
 function allAnalyzed() { for (let i = 0; i <= G.ucis.length; i++) if (!G.an[i] || G.an[i].failed) return false; return true; }
 
@@ -514,28 +589,29 @@ function coachText(i, r, rIdx) {
   const mine = r.mover === G.me, L = lb(), b = G.an[i + 1], bw = r.bestUci ? moveWords(r.bestUci, G.snaps[i].b, r.mover) : '';
   const best = r.best ? fig(r.best) + (S.learn && bw ? ' (' + bw + ')' : '') : '';
   if (r.c === 'forzada') return 'Era la única jugada legal' + (G.meta[i].chk ? ' para salir del jaque' : '') + '. No afecta a la precisión.';
-  if (b.over === 'mate') return (mine ? 'Das mate' : cap1(L.opp) + ' da mate') + ' con ' + fig(G.sans[i]) + '. El rey no tiene escapatoria.';
+  if (b.over === 'mate') return mine ? 'Das mate con ' + fig(G.sans[i]) + '. El rey rival no tiene escapatoria.' : cap1(L.opp) + ' encontró el mate con ' + fig(G.sans[i]) + '. Tu rey ya no tenía escapatoria.';
   if (r.why === 'missed' && r.c !== 'malo') return (mine ? 'Tenías' : cap1(L.opp) + ' tenía') + ' un mate forzado que empezaba con ' + best + '.';
   if (mine) {
     if (r.c === 'maestra') return r.why === 'sac' ? 'Ofreces material a cambio de una posición más fuerte. El motor confirma que era la mejor jugada.' : 'Era la única jugada que salvaba tu posición, y la encontraste.';
     if (r.c === 'excelente') { const p = purposeOf(G.ucis[i], i, 'tu'); return (r.isBest ? 'Es exactamente la jugada que elige el motor' : 'Tan buena como la mejor jugada del motor') + (p ? ': ' + p + '.' : '.'); }
     if (r.c === 'muybueno') return 'Muy buena jugada. El motor prefería ' + best + ', pero la diferencia es mínima.';
     if (r.c === 'bueno') { const p = purposeOf(r.bestUci, i, 'tu'); return 'Jugada correcta, aunque ' + best + ' era más fuerte' + (p ? ': ' + p + '.' : '.'); }
-    if (r.c === 'malo') return whyText(i, r, rIdx);
-    let t = r.wloss >= 8 ? 'Esta jugada te cuesta ' + Math.round(r.wloss) + ' puntos de probabilidad de ganar.' : 'Tu posición ya era difícil, y esta jugada la empeora mucho.';
-    const replied = rIdx >= 0 && b && G.ucis[rIdx] === b.best;
-    if (b && b.mate && Math.sign(b.mate) === -G.me) t += ' Permite mate en ' + Math.abs(b.mate) + '.';
-    else if (b && b.cap && b.gain >= 200) t += replied ? ' ' + cap1(L.opp) + ' respondió ' + fig(b.bestSan) + ' y ganó tu ' + PNAME[b.cap] + ' de ' + b.capSq + '.' : ' ' + cap1(L.opp) + ' puede responder ' + fig(b.bestSan) + ' y ganar tu ' + PNAME[b.cap] + ' de ' + b.capSq + '.';
-    else if (b && b.bestSan) t += replied ? ' ' + cap1(L.opp) + ' lo aprovechó con ' + fig(b.bestSan) + '.' : ' La respuesta fuerte ' + L.de + ' es ' + fig(b.bestSan) + '.';
-    if (best) t += ' Mejor era ' + best + '.';
-    return t;
+    if (r.c === 'impreciso') {
+      // Imprecisión: se pierde parte de la ventaja, o no se toma material cuando la partida ya estaba decidida.
+      const f = r.mat === 'miss' ? moveFacts(i) : null;
+      if (f && f.missCap) return 'Se te pasó ganar material: con ' + fig(f.missCap.san) + ' capturabas su ' + PNAME[f.missCap.t] + ' de ' + f.missCap.sq + '.' + (r.after >= 90 ? ' Sigues ganando de sobra, pero era gratis.' : ' La partida ya estaba muy difícil, pero era gratis.');
+      const p = purposeOf(r.bestUci, i, 'tu');
+      return (r.after >= 90 ? 'Sigues ganando, pero pierdes parte de la ventaja.' : r.before <= 10 ? 'Tu posición ya era difícil y se complica un poco más.' : r.before >= 55 ? 'Pierdes parte de tu ventaja.' : 'Tu posición empeora un poco.') + (best ? ' Mejor era ' + best + (p ? ', que ' + p : '') + '.' : '');
+    }
+    return whyText(i, r, rIdx);
   }
   const Opp = cap1(L.opp);
   if (r.c === 'maestra') return Opp + ' encontró una jugada brillante' + (r.why === 'sac' ? ': sacrifica material y la posición lo justifica.' : ': era la única que mantenía su posición.');
   if (r.c === 'excelente') return Opp + ' jugó ' + (r.isBest ? 'la mejor jugada.' : 'una de las mejores jugadas.');
   if (r.c === 'muybueno') return 'Buena decisión ' + L.de + ', aunque ' + best + ' era un poco mejor.';
   if (r.c === 'bueno') return 'Jugada correcta ' + L.de + '; ' + best + ' era más fuerte.';
-  let t = r.wloss >= 8 ? 'Error ' + L.de + ': tus opciones suben ' + Math.round(r.wloss) + ' puntos.' : 'Error ' + L.de + ': empeora mucho su posición.';
+  if (r.c === 'impreciso') return r.mat === 'miss' ? Opp + ' dejó pasar ' + best + ', que ganaba material.' : 'Jugada imprecisa ' + L.de + ': ' + best + ' era bastante mejor.';
+  let t = r.wloss >= 8 ? 'Error ' + L.de + ': tus opciones suben ' + Math.round(r.wloss) + ' puntos.' : r.mat === 'hang' ? 'Error ' + L.de + ': regala material.' : r.mat === 'miss' ? 'Error ' + L.de + ': dejó pasar ' + best + ', que ganaba material.' : 'Error ' + L.de + ': empeora mucho su posición.';
   if (b && b.mate && Math.sign(b.mate) === G.me) t += ' Tienes mate en ' + Math.abs(b.mate) + ': ' + fig(b.bestSan) + '.';
   else if (b && b.bestSan) t += ' Aprovecha con ' + fig(b.bestSan) + (b.cap && b.gain >= 200 ? ', que gana su ' + PNAME[b.cap] + '.' : '.');
   return t;
@@ -818,6 +894,13 @@ function variantState() {
   if (v === 'crazyhouse') { const pk = sn.pk || [], n = c => [1, 2, 3, 4, 5].reduce((s, t) => s + (pk[c * t + 6] || 0), 0); return 'En tu reserva: ' + n(me) + (n(me) === 1 ? ' pieza' : ' piezas') + '. Toca una pieza de tu reserva y luego una casilla vacía para colocarla.'; }
   return '';
 }
+function rivalTitle(i, r) {
+  const L = lb();
+  if (G.an[i + 1]?.over === 'mate') return 'Jaque mate';
+  if (r.c === 'forzada') return clsLabel(r);
+  if (r.c === 'malo' || r.c === 'impreciso') return clsLabel(r) + ' ' + L.de;
+  return (r.c === 'maestra' ? 'Jugada brillante ' : 'Buena jugada ') + L.de;
+}
 function renderCoachNote() {
   const nt = $('cNote'), text = NOTEK === G.view ? NOTE : '';
   nt.hidden = !text;
@@ -840,6 +923,7 @@ function briefComment(i, r) {
     if (f?.hang) return 'Queda en peligro tu ' + PNAME[f.hang.t] + ' de ' + f.hang.sq + '.';
     if (f?.missCap) return 'Podías ganar material con ' + fig(f.missCap.san) + '.';
   }
+  if (r.c === 'impreciso' && r.mat === 'miss') return 'Podías ganar material con ' + fig(r.best) + '.';
   return r.best ? 'El motor prefería ' + fig(r.best) + '.' : '';
 }
 function renderVariantCoach() {
@@ -881,19 +965,20 @@ function renderCoach() {
     title = !live() ? 'Revisando jugadas' : mine ? 'Turno de ' + lb().opp : 'Tu turno';
     sub = fig(moveLabel(k - 1)) + ' · ' + (mine ? 'tu jugada' : 'jugada ' + lb().de);
     text = live() ? 'Al terminar podrás revisar las jugadas y ver tu precisión.' : 'El reloj sigue en marcha. Vuelve a la posición actual para jugar.';
-  } else if (G.mode === 'play' && !live() && i < 0) {
+  } else if (G.mode === 'play' && !G.over && !live() && i < 0) {
     title = 'Posición inicial';
     sub = 'Revisando la partida';
     text = 'Toca el tablero para volver al juego.';
   } else if (i < 0) {
-    if (G.comp && G.mode === 'play') {
+    // Una partida terminada ya no vuelve «al juego» ni le toca a nadie: se revisa como las demás.
+    if (G.comp && G.mode === 'play' && !G.over) {
       const rival = G.comp.rival;
       title = G.me === 1 ? 'Te toca mover' : 'Empieza ' + (rival?.name || 'la computadora');
       sub = 'Juegas con ' + colName(G.me);
       text = (rival ? rival.style : 'Haz al menos ' + PLACEMENT_MOVES + ' jugadas para calcular tu Elo.') + ' Sin pistas ni opción de deshacer.';
     }
-    else if (G.mode === 'play' && G.kind === 'online') { title = E.turn() === G.me ? 'Te toca mover' : 'Juegan las blancas'; sub = 'Juegas con ' + colName(G.me); text = 'Partida contra ' + lb().opp + '. El reloj empieza cuando ambos hayan movido.'; }
-    else if (G.mode === 'play') {
+    else if (G.mode === 'play' && G.kind === 'online' && !G.over) { title = E.turn() === G.me ? 'Te toca mover' : 'Juegan las blancas'; sub = 'Juegas con ' + colName(G.me); text = 'Partida contra ' + lb().opp + '. El reloj empieza cuando ambos hayan movido.'; }
+    else if (G.mode === 'play' && !G.over) {
       title = E.turn() === G.me ? 'Te toca mover' : 'Empieza la computadora';
       sub = VARS[G.variant].name + ' · ' + (G.tc === 'none' ? 'Sin reloj' : tcObj(G.tc).name);
       text = 'Toca una pieza y su destino, o arrástrala. Si necesitas ayuda, pulsa «Pista».';
@@ -904,7 +989,8 @@ function renderCoach() {
     const r = shownCls(i), mine = G.snaps[i].t === G.me;
     sub = fig(moveLabel(i)) + ' · ' + (mine ? 'tu jugada' : 'jugada ' + lb().de);
     if (r) {
-      title = clsLabel(r); col = 'transparent'; grade = r;
+      // Las jugadas del rival se nombran desde tu lado: su mate o su buena jugada no se celebran.
+      title = mine ? clsLabel(r) : rivalTitle(i, r); col = 'transparent'; grade = r;
       // La idea corta también sirve al revisar en el celular cuando no cabe el comentario entero.
       if (G.mode !== 'puzzle') brief = briefComment(i, r);
       const b0 = mine ? r.before : 100 - r.before, b1 = mine ? r.after : 100 - r.after;
@@ -915,10 +1001,10 @@ function renderCoach() {
     } else if (liveHidden()) { title = 'Jugada registrada'; text = G.comp ? 'Las notas y el análisis estarán disponibles al terminar.' : 'Elegiste ver las notas al final. Las verás cuando termine la partida.'; }
     else if (G.an[i]?.failed || G.an[i + 1]?.failed) { title = 'Sin evaluación'; text = 'El motor no pudo evaluar esta jugada. Puedes reintentar desde la pestaña Análisis.'; }
     else { title = 'Analizando…'; text = 'El motor está evaluando esta jugada.'; }
-    if (rIdx >= 0) { const rr = shownCls(rIdx); reply = cap1(lb().opp) + ' respondió ' + fig(G.sans[rIdx]) + (rr ? ': ' + clsLabel(rr).toLowerCase() + '.' : '.'); }
+    if (rIdx >= 0) { const rr = shownCls(rIdx); reply = cap1(lb().opp) + ' respondió ' + fig(G.sans[rIdx]) + (!rr ? '.' : G.an[rIdx + 1]?.over === 'mate' ? ' y te dio mate.' : rr.c === 'malo' ? ': ' + clsLabel(rr).toLowerCase() + '.' : rr.c === 'impreciso' ? ': una imprecisión.' : rr.c === 'maestra' ? ': una jugada brillante.' : ': una buena respuesta.'); }
   }
   show.here = canPlayFromHere();
-  setCoachMood(grade);
+  setCoachMood(grade, i < 0 || G.snaps[i]?.t === G.me, i >= 0 && G.an[i + 1]?.over === 'mate');
   setText('cBrief', brief);
   setText('cT', title); setText('cS', sub); setText('cD', delta); setText('cTx', text);
   $('cDw').hidden = !delta;
@@ -970,7 +1056,7 @@ function drawGraph() {
   const n = G.ucis.length, me = G.me, small = W < 520, L = 44, R = 14, T = 12, B = 28, hide = liveHidden();
   const x = i => L + (n ? i / n : 0) * (W - L - R), y = p => T + (1 - p / 100) * (Hh - T - B);
   const selected = G.an[G.view], label = G.view ? fig(moveLabel(G.view - 1)) : 'Posición inicial';
-  setText('graphPosition', hide || !n ? '' : label + ' · ' + (selected && !selected.failed ? Math.round(winPct(selected.score * me)) + ' % de probabilidad de ganar' : selected?.failed ? 'Sin evaluación para esta posición' : 'Calculando…'));
+  setText('graphPosition', hide || !n ? '' : label + ' · ' + (selected && !selected.failed ? Math.round(winPct(selected.score * me)) + '\u00a0% de probabilidad de ganar' : selected?.failed ? 'Sin evaluación para esta posición' : 'Calculando…'));
   function cursor() {
     const line = $('graphCursor'), dot = $('graphPoint');
     if (!line || !dot) return;
@@ -986,7 +1072,8 @@ function drawGraph() {
   if (!graphDirty) { cursor(); return; }
   graphDirty = false;
   let h = '';
-  [0, 50, 100].forEach(p => { h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="var(--line)" stroke-width="1"' + (p === 50 ? ' stroke-dasharray="4 4"' : '') + '/><text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="gt">' + p + '%</text>'; });
+  // Marco completo: líneas a 0, 25, 50, 75 y 100 % de lado a lado; la del 50 % (igualdad) se marca más.
+  [0, 25, 50, 75, 100].forEach(p => { h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" class="' + (p === 50 ? 'gMid' : 'gGrid') + '"/>' + (p % 50 ? '' : '<text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="gt">' + p + '\u00a0%</text>'); });
   const empty = $('graphEmpty');
   empty.textContent = hide ? 'La evaluación se muestra al terminar la partida.' : 'La gráfica se dibuja mientras juegas.';
   empty.hidden = !hide && n > 0;
@@ -994,15 +1081,24 @@ function drawGraph() {
   if (!empty.hidden) { svg.innerHTML = h; return; }
   const pts = [];
   for (let i = 0; i <= n; i++) if (G.an[i] && !G.an[i].failed) pts.push([i, winPct(G.an[i].score * me)]);
-  if (pts.length > 1) {
-    const line = pts.map(([i, p], j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1)).join(' ');
-    h += '<defs><linearGradient id="graphArea" x2="0" y2="1"><stop stop-color="var(--teal)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--teal)" stop-opacity="0"/></linearGradient></defs>';
-    h += '<path d="' + line + ' L' + x(pts[pts.length - 1][0]).toFixed(1) + ' ' + y(0) + ' L' + x(pts[0][0]).toFixed(1) + ' ' + y(0) + ' Z" fill="url(#graphArea)"/>';
-    h += '<path d="' + line + '" fill="none" stroke="var(--brass)" stroke-width="2.2" stroke-linejoin="round"/>';
+  // Mientras se analiza, cada tramo seguido se dibuja aparte: nunca se unen con una recta posiciones
+  // que aún no tienen evaluación. El área va desde el 50 %: dorada si vas ganando, roja si vas perdiendo.
+  const runs = [];
+  for (const pt of pts) { const run = runs[runs.length - 1]; if (run && pt[0] - run[run.length - 1][0] === 1) run.push(pt); else runs.push([pt]); }
+  const mid = y(50).toFixed(1);
+  h += '<defs><clipPath id="gUp"><rect x="0" y="0" width="' + W + '" height="' + mid + '"/></clipPath><clipPath id="gDown"><rect x="0" y="' + mid + '" width="' + W + '" height="' + Hh + '"/></clipPath></defs>';
+  for (const run of runs) {
+    const line = run.map(([i, p], j) => (j ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1)).join(' ');
+    if (run.length > 1) {
+      const area = line + ' L' + x(run[run.length - 1][0]).toFixed(1) + ' ' + mid + ' L' + x(run[0][0]).toFixed(1) + ' ' + mid + ' Z';
+      h += '<path d="' + area + '" class="gUp" clip-path="url(#gUp)"/><path d="' + area + '" class="gDown" clip-path="url(#gDown)"/>';
+      h += '<path d="' + line + '" class="gLine"/>';
+    } else h += '<circle cx="' + x(run[0][0]).toFixed(1) + '" cy="' + y(run[0][1]).toFixed(1) + '" r="2" class="gDot"/>';
   }
-  const step = Math.max(1, Math.ceil(n / 2 / (small ? 4 : 8)));
-  for (let mv = 1; mv * 2 - 1 <= n; mv += step) { const i = mv * 2 - 1; h += '<text x="' + x(i).toFixed(1) + '" y="' + (Hh - 8) + '" text-anchor="middle" class="gt">' + (G.full0 + mv - 1) + '</text>'; }
-  h += '<line id="graphCursor" y1="' + T + '" y2="' + (Hh - B) + '" stroke="var(--clay)" stroke-width="2"/>';
+  // Números de jugada redondos (1, 5, 10, 20…), sin pasarse del ancho.
+  const moves = Math.ceil(n / 2), room = small ? 5 : 9, step = [1, 2, 5, 10, 20, 25, 50, 100].find(s => moves / s <= room) || 200;
+  for (let mv = 1; mv * 2 - 1 <= n; mv = mv === 1 && step > 1 ? step : mv + step) { const i = mv * 2 - 1; h += '<text x="' + x(i).toFixed(1) + '" y="' + (Hh - 8) + '" text-anchor="middle" class="gt">' + (G.full0 + mv - 1) + '</text>'; }
+  h += '<line id="graphCursor" y1="' + T + '" y2="' + (Hh - B) + '" class="gCur"/>';
   let worst = null, seals = '';
   for (let i = 0; i < n; i++) {
     const r = shownCls(i), b = G.an[i + 1];
@@ -1295,7 +1391,7 @@ function audioInit() {
   } catch (e) {}
 }
 let TOASTT = 0;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(TOASTT); TOASTT = setTimeout(() => { t.hidden = true; }, 3400); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.toggle('top', ROUTE === 'jugar' && G?.mode === 'puzzle'); t.hidden = false; clearTimeout(TOASTT); TOASTT = setTimeout(() => { t.hidden = true; }, 3400); }
 // El aviso anterior deja de ser útil al empezar otra acción, sobre todo si tapa una hoja.
 document.addEventListener('pointerdown', () => { $('toast').hidden = true; }, { capture: true, passive: true });
 function note(text) { NOTE = text; NOTEK = G.view; renderCoach(); }
@@ -1375,11 +1471,13 @@ function pump() {
   if (!hinting) {
     if (ROUTE !== 'jugar' && !(G.recorded && !G.accDone) && !G.comp) return;
     // Mientras piensa la computadora solo se analiza si sobran núcleos (su búsqueda va en otro).
-    if (playing && E.turn() !== G.me && (NOWORKER || SF_MAX < 3)) return;
+    if (playing && E.turn() !== G.me && (NOWORKER || !SF_PAR)) return;
     const rest = moveRemaining();
     if (rest || DRAG) { analysisTimer = setTimeout(pump, Math.max(rest, 35)); return; }
   }
-  if (playing && live() && !liveHidden() && n) {
+  // La jugada que comenta el entrenador va primero: al revisar en la última posición es la tuya (focusIdx),
+  // que no es la última jugada si la última fue del rival.
+  if ((playing ? live() && !liveHidden() : true) && n) {
     const [focus] = focusIdx();
     order.push(focus, focus + 1);
   }
@@ -1426,6 +1524,7 @@ function onAnalyzed(i) {
   }
   maybeFinalize();
   if (!$('mEnd').hidden) fillEnd();
+  if (REVIEW_WAIT) reviewRetarget();
   saveGame(true);
 }
 
@@ -1956,7 +2055,7 @@ function pgnText() {
     else if (i === 0) mv += G.full0 + '... ';
     if (G.study) { mv += G.sans[i] + ' {' + G.study[i + 1] + '}\n'; continue; }
     const r = shownCls(i);
-    mv += G.sans[i] + (r && r.c === 'maestra' ? '!!' : r && r.c === 'malo' ? (r.loss >= 25 ? '??' : '?') : '') + ' ';
+    mv += G.sans[i] + (!r ? '' : r.c === 'maestra' ? '!!' : r.c === 'impreciso' ? '?!' : r.c === 'malo' ? (gradeId(r) === 'grave' ? '??' : '?') : '') + ' ';
   }
   return h + '\n' + mv + res + '\n';
 }
@@ -2070,7 +2169,7 @@ function buildPrompt(kind) {
   if (kind === 'move' && fi >= 0) {
     const i = fi, r = classify(i), mine = G.snaps[i].t === G.me, b = G.an[i + 1];
     l.push('Jugada a explicar: ' + moveLabel(i) + (mine ? ' (del alumno).' : ' (del rival).'));
-    if (r) l.push('El motor la clasificó como "' + CLS[r.c].label + '". Probabilidad de ganar de quien movió: ' + Math.round(r.before) + '% antes y ' + Math.round(r.after) + '% después. Mejor jugada según el motor: ' + r.best + '.');
+    if (r) l.push('El motor la clasificó como "' + clsLabel(r) + '". Probabilidad de ganar de quien movió: ' + Math.round(r.before) + '% antes y ' + Math.round(r.after) + '% después. Mejor jugada según el motor: ' + r.best + '.');
     if (b && b.bestSan) l.push('Mejor respuesta del otro bando según el motor: ' + b.bestSan + '.');
     l.push('Posición después de la jugada (FEN): ' + fenAt(i + 1));
     l.push('Explica qué idea tenía la jugada, por qué merece esa clasificación y qué debería aprender el alumno. Si fue mala, señala la amenaza concreta que no vio.');
@@ -2082,8 +2181,8 @@ function buildPrompt(kind) {
   } else {
     const sm = statsFor(G.me);
     l.push('Estado: ' + (G.over ? (G.over.winner ? (G.over.winner === G.me ? 'ganó el alumno ' : 'perdió el alumno ') : 'tablas ') + reasonText(G.over) : 'partida sin terminar') + '.');
-    if (sm.acc != null) l.push('Precisión del alumno según el motor: ' + Math.round(sm.acc) + '%. Errores: ' + sm.cnt.malo + '. Jugadas brillantes: ' + sm.cnt.maestra + '.');
-    const km = keyMoments().map(([i, r]) => moveLabel(i) + ' (' + CLS[r.c].label + (r.c === 'malo' ? ', mejor era ' + r.best : '') + ')');
+    if (sm.acc != null) l.push('Precisión del alumno según el motor: ' + Math.round(sm.acc) + '%. Errores: ' + sm.cnt.malo + '. Imprecisiones: ' + sm.cnt.impreciso + '. Jugadas brillantes: ' + sm.cnt.maestra + '.');
+    const km = keyMoments().map(([i, r]) => moveLabel(i) + ' (' + clsLabel(r) + (r.c === 'malo' ? ', mejor era ' + r.best : '') + ')');
     if (km.length) l.push('Momentos clave según el motor: ' + km.join('; ') + '.');
     l.push('Resume la partida en dos frases y da tres lecciones concretas numeradas como 1., 2. y 3.');
   }
@@ -2227,9 +2326,8 @@ function compFinish() {
   const c = G.comp;
   if (!c || c.done || c.type !== 'rated' || !RT || !G.over) return;
   const sc = !G.over.winner ? 0.5 : G.over.winner === G.me ? 1 : 0;
-  const R = RT.elo, ex = 1 / (1 + Math.pow(10, (c.rival.elo - R) / 400)), K = RT.games < 10 ? 40 : 20;
-  const d = Math.round(K * (sc - ex));
-  RT.elo = Math.max(100, R + d); RT.games++; RT[sc === 1 ? 'w' : sc === 0 ? 'l' : 'd']++; RT.peak = Math.max(RT.peak, RT.elo);
+  const R = RT.elo, n = glickoStep(R, RT.rd, c.rival.elo, sc);
+  RT.elo = n.elo; RT.rd = n.rd; RT.games++; RT[sc === 1 ? 'w' : sc === 0 ? 'l' : 'd']++; RT.peak = Math.max(RT.peak, RT.elo);
   RT.hist.push({ t: Date.now(), e: RT.elo }); RT.hist = RT.hist.slice(-60);
   c.done = true; c.delta = RT.elo - R; c.before = R; c.after = RT.elo;
   saveRT();
@@ -2238,13 +2336,13 @@ function placementDone(acc) {
   const c = G.comp;
   if (!c || c.done || c.skipped || !G.over || acc == null) return;
   if (RT) { c.done = true; c.est = RT.elo; return; }
-  const res = !G.over.winner ? 'd' : G.over.winner === G.me ? 'w' : 'l';
-  const est = estimateElo(acc, res, Math.ceil(G.ucis.length / 2));
-  RT = { elo: est, games: 1, w: +(res === 'w'), d: +(res === 'd'), l: +(res === 'l'), peak: est, hist: [{ t: Date.now(), e: est }] };
+  // Nivelación empezada antes del cambio: cuenta como una partida desde 800 contra su rival, sin precisión.
+  const res = !G.over.winner ? 'd' : G.over.winner === G.me ? 'w' : 'l', n = glickoStep(800, 250, PLACE_ELO, res === 'w' ? 1 : res === 'd' ? .5 : 0), est = n.elo;
+  RT = { elo: est, rd: n.rd, games: 1, w: +(res === 'w'), d: +(res === 'd'), l: +(res === 'l'), peak: est, hist: [{ t: Date.now(), e: est }] };
   c.done = true; c.est = est;
   saveRT();
   if (!$('mEnd').hidden) fillEnd();
-  say('Tu Elo estimado es ' + est + ': ' + tierOf(est) + '.');
+  say('Tu Elo inicial es ' + est + ', provisional: ' + tierOf(est) + '.');
 }
 const pendingPlacement = () => !RT && H.find(h => h.cmp === 'placement' && h.est == null && Math.ceil(h.ucis.split(' ').filter(Boolean).length / 2) >= PLACEMENT_MOVES);
 function startPlacement() {
@@ -2258,6 +2356,7 @@ function startPlacement() {
     return;
   }
   closeModals();
+  if (!RT) { go('clasificacion'); setTimeout(() => document.querySelector('.lvlB')?.focus(), 60); return; }
   setup(newG({ kind: 'play', mode: 'play', me: 1, level: 'medio', tc: 'none', comp: { type: 'placement', done: false }, eng: engineFor(PLACE_ELO) }), []);
   initClock(); render(); saveGame(); pump(); scrollToBoard();
 }
@@ -2274,10 +2373,9 @@ function openVs(r) {
   if (!PROF) { openProf(() => openVs(r)); return; }
   if (compBusy()) return;
   VSR = r;
-  const ex = 1 / (1 + Math.pow(10, (r.elo - RT.elo) / 400)), K = RT.games < 10 ? 40 : 20;
-  const dw = Math.round(K * (1 - ex)), dd = Math.round(K * (0.5 - ex)), dl = Math.round(K * (0 - ex));
+  const [dw, dd, dl] = [1, .5, 0].map(sc => glickoStep(RT.elo, RT.rd, r.elo, sc).elo - RT.elo);
   const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
-  $('vsMe').innerHTML = profAvatar('lg') + '<b class="vsN">' + esc(PROF.alias) + '</b><span>Elo ' + RT.elo + '</span>' + (PROF.country ? '<span>' + esc(PROF.country) + '</span>' : '');
+  $('vsMe').innerHTML = profAvatar('lg') + '<b class="vsN">' + esc(PROF.alias) + '</b><span>Elo ' + eloTx(RT) + '</span>' + (PROF.country ? '<span>' + esc(PROF.country) + '</span>' : '');
   $('vsRiv').innerHTML = rivAvatar(r, 'lg') + '<b class="vsN">' + esc(r.name) + '</b><span>Elo ' + r.elo + '</span><span>' + esc(r.country) + '</span>';
   $('vsStyle').textContent = r.style;
   $('vsE').innerHTML = '<span>Si ganas <b class="up">' + sg(dw) + '</b></span><span>Tablas <b>' + sg(dd) + '</b></span><span>Si pierdes <b class="down">' + sg(dl) + '</b></span>';
@@ -2374,6 +2472,17 @@ function moveFacts(i) {
     }
     f.hang = { t: b.cap, sq: b.capSq, kind, defended: defAfter, by: b.bestSan, byUci: b.best };
   }
+  // La pieza que acaba de moverse y queda al alcance (b.lastSac) se nombra antes que otra que el rival
+  // también podía capturar, si vale al menos lo mismo: es lo que la jugada regaló.
+  const pt = Math.abs(G.snaps[i + 1].b[to] || 0);
+  if ((m >> 17) < 3 && pt >= 2 && pt <= 5 && b.lastSac >= 200 && (!f.hang || (f.hang.kind !== 'moved' && b.lastSac >= b.gain))) {
+    const take = atPos(i + 1, () => {
+      let best = 0, bv = 1e9;
+      for (const x of E.legal()) if (((x >> 7) & 127) === to && (x >> 17) < 3) { const v = VALS[Math.abs(E.piece(x & 127))]; if (v < bv) { bv = v; best = x; } }
+      return best ? { san: E.san(best), uci: E.uci(best), def: E.attackedBy(to, mover) } : null;
+    });
+    if (take) f.hang = { t: pt, sq: E.sqName(to), kind: 'moved', defended: take.def, by: take.san, byUci: take.uci };
+  }
   if (G.ucis[i] !== a.best && a.cap && a.gain >= 200 && a.capSq) f.missCap = { t: a.cap, sq: a.capSq, san: a.bestSan };
   f.replyChk = b.best ? atPos(i + 1, () => { const r = findUci(b.best); if (!r) return false; E.make(r); const c = E.inCheck(); E.unmake(); return c; }) : false;
   return (G.facts[i] = f);
@@ -2422,20 +2531,25 @@ function purposeOf(u, k, own) {
 function whyText(i, r, rIdx) {
   const f = moveFacts(i), b = G.an[i + 1], L = lb(), Opp = cap1(L.opp);
   const replied = rIdx >= 0 && b && G.ucis[rIdx] === b.best;
-  let t = r.wloss >= 8 ? 'Te cuesta ' + Math.round(r.wloss) + ' puntos de probabilidad de ganar.' : 'Tu posición ya era difícil y esta jugada la empeora.';
-  let named = false;
-  if (f && f.allowsMate) t += f.allowsMate === 1 ? ' Ojo: deja un jaque mate en una jugada, ' + fig(b.bestSan) + '.' : ' Ojo: permite un mate en ' + f.allowsMate + ' jugadas, empezando con ' + fig(b.bestSan) + '.';
-  else if (f && f.hadMate && !f.keptMate) { t += ' Tenías mate en ' + f.hadMate + (f.hadMate === 1 ? '' : ' jugadas') + ': ' + fig(r.best) + '.'; named = true; }
-  else if (f && f.hang) {
-    const h = f.hang, P = PNAME[h.t], cap = loT(h.t) + (replied ? ' capturó' : ' puede capturar'), how = h.defended ? ' y ganar material en el cambio' : ' gratis', by = fig(h.by);
-    if (h.kind === 'moved') t += ' Pusiste tu ' + P + ' en ' + h.sq + ', donde ' + L.opp + ' ' + cap + (replied ? (h.defended ? ' ganando material en el cambio' : ' gratis') : how) + ' con ' + by + '.';
-    else if (h.kind === 'undefended') t += ' Al mover, dejaste sin defensa tu ' + P + ' de ' + h.sq + ': ' + L.opp + ' ' + cap + ' con ' + by + '.';
-    else if (h.kind === 'ignored') t += ' Tu ' + P + ' de ' + h.sq + ' estaba atacad' + oaT(h.t) + ' y no ' + loT(h.t) + ' pusiste a salvo: ' + L.opp + ' ' + cap + ' con ' + by + '.';
-    else t += ' Tu jugada deja expuest' + oaT(h.t) + ' tu ' + P + ' de ' + h.sq + ': ' + L.opp + ' ' + cap + ' con ' + by + '.';
-  } else if (f && f.missCap) { t += ' Se te pasó ganar material: con ' + fig(f.missCap.san) + ' capturabas su ' + PNAME[f.missCap.t] + ' de ' + f.missCap.sq + '.'; named = f.missCap.san === r.best; }
-  else if (b && b.cap && b.gain >= 60 && b.capSq) t += ' ' + Opp + (replied ? ' respondió ' : ' responde ') + fig(b.bestSan) + ' y gana tu ' + PNAME[b.cap] + ' de ' + b.capSq + (f && f.replyChk ? ' con jaque' : '') + '.';
-  else if (b && b.bestSan && f && f.replyChk) t += ' ' + Opp + (replied ? ' lo aprovechó con un jaque: ' : ' tiene un jaque fuerte: ') + fig(b.bestSan) + '.';
-  else if (b && b.bestSan) t += replied ? ' ' + Opp + ' lo aprovechó con ' + fig(b.bestSan) + '.' : ' ' + Opp + ' tiene una respuesta fuerte: ' + fig(b.bestSan) + '.';
+  // Con la partida decidida la probabilidad casi no cambia: se dice qué pasa con la ventaja.
+  let t = r.wloss >= 8 ? 'Te cuesta ' + Math.round(r.wloss) + ' puntos de probabilidad de ganar.' : r.after >= 90 ? 'Sigues ganando, pero esta jugada regala parte de tu ventaja.' : r.before <= 10 ? 'Tu posición ya era difícil y esta jugada la empeora.' : 'Esta jugada empeora tu posición.';
+  let named = false, why = '';
+  if (f && f.allowsMate) why = f.allowsMate === 1 ? ' Ojo: deja un jaque mate en una jugada, ' + fig(b.bestSan) + '.' : ' Ojo: permite un mate en ' + f.allowsMate + ' jugadas, empezando con ' + fig(b.bestSan) + '.';
+  else if (f && f.hadMate && !f.keptMate) { why = ' Tenías mate en ' + f.hadMate + (f.hadMate === 1 ? '' : ' jugadas') + ': ' + fig(r.best) + '.'; named = true; }
+  // Tras un mate perdido, la pieza regalada también se explica cuando es lo que convierte la jugada en un error.
+  if (f && f.hang && !f.allowsMate && (!named || r.mat === 'hang')) {
+    const h = f.hang, took = rIdx >= 0 && G.ucis[rIdx] === h.byUci, P = PNAME[h.t], cap = loT(h.t) + (took ? ' capturó' : ' puede capturar'), how = h.defended ? ' y ganar material en el cambio' : ' gratis', by = fig(h.by);
+    if (h.kind === 'moved') why += ' Pusiste tu ' + P + ' en ' + h.sq + ', donde ' + L.opp + ' ' + cap + (took ? (h.defended ? ' ganando material en el cambio' : ' gratis') : how) + ' con ' + by + '.';
+    else if (h.kind === 'undefended') why += ' Al mover, dejaste sin defensa tu ' + P + ' de ' + h.sq + ': ' + L.opp + ' ' + cap + ' con ' + by + '.';
+    else if (h.kind === 'ignored') why += ' Tu ' + P + ' de ' + h.sq + ' estaba atacad' + oaT(h.t) + ' y no ' + loT(h.t) + ' pusiste a salvo: ' + L.opp + ' ' + cap + ' con ' + by + '.';
+    else why += ' Tu jugada deja expuest' + oaT(h.t) + ' tu ' + P + ' de ' + h.sq + ': ' + L.opp + ' ' + cap + ' con ' + by + '.';
+  } else if (!why) {
+    if (f && f.missCap) { why = ' Se te pasó ganar material: con ' + fig(f.missCap.san) + ' capturabas su ' + PNAME[f.missCap.t] + ' de ' + f.missCap.sq + '.'; named = f.missCap.san === r.best; }
+    else if (b && b.cap && b.gain >= 60 && b.capSq) why = ' ' + Opp + (replied ? ' respondió ' : ' responde ') + fig(b.bestSan) + ' y gana tu ' + PNAME[b.cap] + ' de ' + b.capSq + (f && f.replyChk ? ' con jaque' : '') + '.';
+    else if (b && b.bestSan && f && f.replyChk) why = ' ' + Opp + (replied ? ' lo aprovechó con un jaque: ' : ' tiene un jaque fuerte: ') + fig(b.bestSan) + '.';
+    else if (b && b.bestSan) why = replied ? ' ' + Opp + ' lo aprovechó con ' + fig(b.bestSan) + '.' : ' ' + Opp + ' tiene una respuesta fuerte: ' + fig(b.bestSan) + '.';
+  }
+  t += why;
   if (r.best && !named) { const p = purposeOf(r.bestUci, i, 'tu'); t += ' Mejor era ' + fig(r.best) + (p ? ', que ' + p : '') + '.'; }
   return t;
 }
@@ -2472,13 +2586,14 @@ function lessonsList() {
     done++;
     if (r.c === 'excelente' || r.c === 'maestra') good++;
     if (r.c === 'maestra') mae++;
-    if (r.c !== 'malo' && r.c !== 'bueno') continue;
+    if (r.c !== 'malo' && r.c !== 'impreciso' && r.c !== 'bueno') continue;
     const f = moveFacts(i);
     if (!f) continue;
     if (f.allowsMate) A.mate.push(i);
-    else if (f.hadMate && !f.keptMate) A.missMate.push(i);
+    // Un mate largo (más de 4 jugadas) que se pasa no es una lección de «busca el mate».
+    else if (f.hadMate && !f.keptMate && f.hadMate <= 4) A.missMate.push(i);
     else if (f.hang && r.c === 'malo') A.hang.push(i);
-    else if (f.missCap && r.loss >= 8) A.missCap.push(i);
+    else if (f.missCap && (r.loss >= 8 || r.mat === 'miss')) A.missCap.push(i);
     else if (r.c === 'malo' && (f.replyChk || (G.an[i + 1] && G.an[i + 1].cap))) A.forcing.push(i);
   }
   if (!mine || done < mine) return null;
@@ -2553,15 +2668,20 @@ function practiceLoad() {
   G.an = an.slice(0, k + 1);
   render(); saveGame(); scrollToBoard();
 }
+// La jugada nueva se juzga como en la revisión: el mismo motor que analizó la partida (Stockfish si
+// está) y la misma nota. Vale si no pierde más que una jugada «Buena»; así regalar otra pieza en una
+// posición ya decidida no cuenta como corrección aunque la probabilidad de ganar casi no cambie.
 function practiceCheck() {
-  const P = G.puz, k = G.ucis.length, u = G.ucis[k - 1], game = G;
+  const P = G.puz, k = G.ucis.length, u = G.ucis[k - 1], game = G, a = G.an[k - 1];
   if (u === P.best) { practiceGood(true); return; }
   PZBUSY = true; note('Comprobando tu jugada…'); renderCards();
-  ana.call({ type: 'analyze', variant: G.variant, fen0: G.fen0, ucis: G.ucis.slice(), time: 650 }).then(res => {
+  const local = () => ana.call({ type: 'analyze', variant: G.variant, fen0: G.fen0, ucis: G.ucis.slice(), time: 650 });
+  (a?.sf && SF.ok ? sfAnalyze(k, 650).catch(local) : local()).then(res => {
     if (G !== game || G.ucis.length !== k) return;
     PZBUSY = false;
-    const me = G.me, best = winPct(P.score * me), now = winPct(res.score * me);
-    if (best - now <= 4) practiceGood(false); else practiceBad(k);
+    const r = a && !a.failed ? gradeMove(a, res, u, G.me, G.meta[k - 1], false) : null;
+    const ok = r ? r.c === 'maestra' || r.c === 'excelente' || r.c === 'muybueno' || r.c === 'bueno' : winPct(P.score * G.me) - winPct(res.score * G.me) <= 4;
+    if (ok) practiceGood(false); else practiceBad(k);
   }, () => { if (G === game) { PZBUSY = false; practiceBad(k); } });
 }
 function practiceGood(exact) {
@@ -2610,11 +2730,19 @@ function leavePractice() {
   scrollToBoard();
 }
 let SF = { w: null, ok: false, queue: [], cur: null, pv: [], ver: '', startTimer: 0, extra: [] };
-// Cuántos Stockfish pueden trabajar a la vez al revisar: uno por núcleo libre, hasta cuatro (uno con poca memoria).
+// Safari en iPhone y iPad informa como mucho 2 núcleos (por privacidad) aunque el aparato tenga 6.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Cuántos Stockfish pueden trabajar a la vez al revisar: uno por núcleo libre, hasta cuatro (uno con poca memoria;
+// cada uno reserva 128 MB). Safari no dice la memoria: dos solo en los iPhone de pantalla alargada (desde el X,
+// todos con 3 GB o más, sus dos núcleos rápidos); en los anteriores, de 2 GB, y en el iPad, uno.
 const SF_MAX = (() => {
-  const cores = navigator.hardwareConcurrency || 2, mem = navigator.deviceMemory || 4;
+  const two = /iPhone/.test(navigator.userAgent) && Math.max(screen.width, screen.height) >= 812;
+  const cores = Math.max(navigator.hardwareConcurrency || 2, two ? 3 : 0), mem = navigator.deviceMemory || 4;
   return Math.max(1, Math.min(cores - 1, mem <= 2 ? 1 : 4));
 })();
+// Mientras piensa la computadora también se analiza si sobran núcleos (desde cuatro, y en iPhone y iPad):
+// así la nota de tu jugada llega antes, sin esperar a su respuesta.
+const SF_PAR = SF_MAX >= 3 || IOS;
 // Tope de profundidad: en posiciones sencillas la búsqueda acaba antes del tiempo y no cambia la nota.
 const SF_DEPTH = 16;
 let stockfishStarted = false;
@@ -2641,7 +2769,7 @@ function sfInit() {
   try { w = new Worker(siteUrl('/*STOCKFISH_PATH*/stockfish/stockfish-19-lite-single.js')); } catch (e) { return; }
   SF.w = w;
   let stage = 0;
-  SF.startTimer = setTimeout(sfFail, 15000);
+  sfWatch(SF, 'startTimer', 15000, sfFail);
   w.onerror = ev => { ev.preventDefault(); sfFail(); };
   w.onmessage = e => {
     const line = String(e.data || '').trim();
@@ -2659,6 +2787,13 @@ function sfInit() {
   };
   try { w.postMessage('uci'); } catch (e) { sfFail(); }
 }
+// Plazo de Stockfish que no vence mientras el celular tiene la página suspendida (pantalla bloqueada u
+// otra app en el iPhone): el aviso llega entonces tarde y no significa que Stockfish haya fallado, así que
+// se vuelve a esperar el plazo entero. Antes se apagaba y el resto de la sesión analizaba el motor propio.
+function sfWatch(owner, key, ms, fail) {
+  const due = performance.now() + ms;
+  owner[key] = setTimeout(() => { if (performance.now() - due > 1000) sfWatch(owner, key, ms, fail); else fail(); }, ms);
+}
 function sfRun(q) { return new Promise((res, rej) => { if (!SF.w) { rej(new Error('sf')); return; } SF.queue.push({ q, res, rej }); sfPump(); }); }
 // Reparte la cola entre el Stockfish principal y los ayudantes libres.
 function sfPump() {
@@ -2673,7 +2808,7 @@ function sfPump() {
 function sfStart(slot, job) {
   slot.cur = job; slot.pv = [];
   const time = Math.max(80, Math.round(job.q.time)), fail = () => (slot === SF ? sfFail() : sfDrop(slot));
-  job.timer = setTimeout(fail, time + 5000);
+  sfWatch(job, 'timer', time + 5000, fail);
   try {
     const chess960 = !!job.q.chess960;
     if (chess960 !== slot.chess960) {
@@ -2723,7 +2858,7 @@ function sfLine(slot, line) {
     if (/ (upperbound|lowerbound)/.test(line)) return;
     const mp = line.match(/ multipv (\d+)/), sc = line.match(/ score (cp|mate) (-?\d+)/), pv = line.match(/ pv (.+)$/);
     if (!sc) return;
-    slot.pv[mp ? +mp[1] : 1] = { t: sc[1], v: +sc[2], first: pv ? pv[1].split(' ')[0] : '' };
+    slot.pv[mp ? +mp[1] : 1] = { t: sc[1], v: +sc[2], first: pv ? pv[1].split(' ')[0] : '', line: pv ? pv[1].split(' ', 6) : [] };
   } else if (line.startsWith('bestmove')) {
     slot.cur = null;
     clearTimeout(c.timer);
@@ -2753,14 +2888,32 @@ function sfAnalyze(k, time, cached) {
   const result = cached ? Promise.resolve(cached) : sfRun({ fen, time, chess960: game.variant === 'chess960' }).then(o => {
     const t = base.turn, conv = l => (l.t === 'mate' ? (l.v > 0 ? MATEV - (2 * l.v - 1) : -MATEV + 2 * -l.v) : l.v) * t;
     if (!o.best || !o.l1) throw new Error('sf empty');
-    return { best: o.best, score: conv(o.l1), mate: o.l1.t === 'mate' ? o.l1.v * t : 0, second: o.l2 ? conv(o.l2) : null };
+    return { best: o.best, score: conv(o.l1), mate: o.l1.t === 'mate' ? o.l1.v * t : 0, second: o.l2 ? conv(o.l2) : null, line: o.l1.line };
   });
   return result.then(o => {
     Object.assign(base, o);
+    delete base.line;
     if (G === game && G.snaps[k] === position) atPos(k, () => {
       const m = findUci(o.best);
       if (!m) throw new Error('Stockfish devolvió una jugada no válida');
       base.bestSan = E.san(m);
+      // bl: material que gana (o pierde, si es negativo) el bando que mueve en la línea del motor: su jugada,
+      // la respuesta y las capturas que sigan hasta que el cambio termine. Sirve para no culpar a una jugada
+      // de una pérdida que también llegaba con la mejor y para distinguir un sacrificio de un cambio.
+      if (o.line && o.line[0] === o.best) {
+        let bl = 0, made = 0, took = true;
+        try {
+          for (const u of o.line) {
+            const x = findUci(u);
+            if (!x || (made >= 2 && !took)) break;
+            const fl = x >> 17, pr = (x >> 14) & 7, v = (fl === 2 ? 100 : fl < 3 ? VALS[Math.abs(E.piece((x >> 7) & 127))] : 0) + (pr ? VALS[pr] - 100 : 0);
+            bl += made % 2 ? -v : v;
+            took = v > 0;
+            E.make(x); made++;
+          }
+        } finally { while (made--) E.unmake(); }
+        base.bl = bl; base.reply = o.line[1] || '';
+      }
       if ((m >> 17) === 3) return;
       const to = (m >> 7) & 127, cp = E.piece(to);
       if (cp || (m >> 17) === 2) { base.cap = (m >> 17) === 2 ? 1 : Math.abs(cp); base.capSq = E.sqName(to); base.gain = (m >> 17) === 2 ? 100 : E.seeAt(to); }
@@ -2941,7 +3094,7 @@ document.addEventListener('click', e => {
   audioInit();
   if (b.dataset.rv) { openVs(RIVALS.find(r => r.id === b.dataset.rv)); return; }
   const a = b.dataset.act;
-  if (a === 'place') startPlacement(); else if (a === 'prof') openProf(); else if (a === 'find') findRival(); else if (a === 'online') openOnline();
+  if (a === 'lvl') startLevel(+b.dataset.e); else if (a === 'place') startPlacement(); else if (a === 'prof') openProf(); else if (a === 'find') findRival(); else if (a === 'online') openOnline();
 });
 on('bProf', 'click', () => openProf());
 on('vsPlay', 'click', startRated);
@@ -2983,7 +3136,16 @@ function pwaInit() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register(siteUrl('sw.js')).catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const sw = navigator.serviceWorker.controller;
+    if (!had || !sw) return;
+    // La página se pide a la red al abrirla, así que tras publicar casi siempre ya es la versión que trae el
+    // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
+    // página vino de la copia vieja (sin conexión o con la red muy lenta).
+    const ch = new MessageChannel();
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('__JC_BUILD__')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
+    try { sw.postMessage('version', [ch.port2]); } catch (e) {}
+  });
 }
 /*EN_LINEA*/
 const RO = new ResizeObserver(() => sizeBoard());
@@ -3027,7 +3189,7 @@ function start(hot) {
   render();
   try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ game: parkedGame() || (idle() ? savedSession : serialize()) })); } catch (e) {}
   initCaps();
-  netProbe();
+  netStart();
   pwaInit();
   window.__ajz = { get G() { return G; }, E, setView, render, startPuzzle, um: u => userMove(findUci(u)), get RT() { return RT; }, get PROF() { return PROF; } };
 }

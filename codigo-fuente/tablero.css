@@ -1,6 +1,6 @@
 /* Nogal y arce. Las dos muestras son imágenes locales de tamaño fijo:
    la veta de la chapa y la fibra más corta de las piezas torneadas. */
-:is(#frame[data-material=madera], #homeBoard[data-material=madera], #anaBoard[data-material=madera], .homeJournal, .thO[data-v=madera], .lessonBoard, .pzc .mini) {
+:is(#frame[data-material=madera], #homeBoard[data-material=madera], #anaBoard[data-material=madera], .homeJournal, .thO[data-v=madera], .lessonBoard, .pzc .mini, #stPuzzle .mini) {
   /* El ruido y el desplazamiento se calculan una vez en generar_madera.py. */
   --veta: url(texturas/veta.webp);
 }
@@ -137,12 +137,12 @@
 /* Exhibición, diagramas y tablero de práctica. */
 .lessonBoard { background-image: linear-gradient(140deg, #ffd5942e, #28110c52), var(--veta); background-size: cover; background-blend-mode: normal, overlay; }
 :is(#homeBoard,#anaBoard)[data-material=madera] i,
-:root[data-material=madera] :is(.lessonBoard button, .pzc .mini i) {
+:root[data-material=madera] :is(.lessonBoard button, .pzc .mini i, #stPuzzle .mini i) {
   background-image: var(--veta);
   background-size: 246px 182px;
   background-blend-mode: soft-light;
 }
-:root[data-material=madera] :is(#homeBoard i, #anaBoard i, .lessonBoard button, .pzc .mini i) {
+:root[data-material=madera] :is(#homeBoard i, #anaBoard i, .lessonBoard button, .pzc .mini i, #stPuzzle .mini i) {
   &.d { background-blend-mode: overlay; }
   &:nth-child(3n) { background-position: 31% 72%; }
   &:nth-child(5n) { background-position: 57% 15%; }
