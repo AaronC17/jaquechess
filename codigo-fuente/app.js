@@ -2152,7 +2152,7 @@ function openHistory(id, ply) {
   try { replaySession(h); } catch (e) { toast('No se pudo reconstruir esta partida del historial.'); return; }
   const pending = !RT && h.cmp === 'placement' && h.est == null && Math.ceil(moves.length / 2) >= PLACEMENT_MOVES;
   setup(newG({ kind: 'play', mode: 'review', title: h.riv, variant: h.variant, fen0, me: h.me, level: h.level, tc: h.tc, id: h.id, date: h.date, over: { reason: h.reason, winner: h.res === '1-0' ? 1 : h.res === '0-1' ? -1 : 0 }, recorded: true, accDone: !pending && h.acc != null, comp: pending ? { type: 'placement', done: false } : null, flip: h.me === -1 }), moves);
-  if (Number.isInteger(ply) && ply >= 0 && ply <= moves.length) G.view = ply;
+  G.view = Number.isInteger(ply) && ply >= 0 && ply < moves.length ? ply : Math.min(1, moves.length);
   render(); saveGame(); pump(); scrollToBoard();
 }
 function newPlay(o) {

@@ -516,7 +516,7 @@ function panelEnabled() {
 function renderPanel() {
   // Al empezar una partida se abre «Partida»; al terminar, también, para ver el resultado.
   const key = idle() ? 'idle' : G.id + ':' + G.mode + (G.mode === 'play' && G.over ? ':fin' : '');
-  if (key !== PANEL.key) { PANEL.key = key; PANEL.tab = idle() ? 'jugar' : G.mode === 'review' ? 'analisis' : 'partida'; }
+  if (key !== PANEL.key) { PANEL.key = key; PANEL.tab = idle() ? 'jugar' : 'partida'; }
   const en = panelEnabled();
   if (!en[PANEL.tab]) PANEL.tab = ['partida', 'jugar', 'analisis'].find(t => en[t]) || 'jugar';
   let count = 0;
@@ -1424,11 +1424,10 @@ function endAgain() {
 function endNew() { if (G.kind === 'online' && G.online.torneo) { eqBackToTorneo(G.online.torneo, true); return; } closeEnd(); if (G.kind === 'online') openNew('net'); else openNew(G.comp ? 'cpu' : PP.mode); }
 function endReview() {
   closeEnd(!isPhone());
-  // En el celular la revisión es la pantalla del entrenador (tablero, comentario y Atrás/Adelante):
-  // se queda en «Partida» para que el entrenador comente el momento clave. El análisis completo
-  // sigue a un toque en «Partida». En pantallas grandes se abre la pestaña Análisis.
+  // La revisión abre en la pestaña «Partida» (tablero, entrenador y jugadas); el análisis completo
+  // queda a un toque en «Análisis».
   const coach = $('shell').classList.contains('live');
-  setTab(coach ? 'partida' : 'analisis');
+  setTab('partida');
   const [view, sure] = reviewStart();
   setView(view, false);
   REVIEW_WAIT = sure ? null : { id: G.id, view: G.view };
