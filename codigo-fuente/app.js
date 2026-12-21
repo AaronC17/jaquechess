@@ -1401,8 +1401,6 @@ function sfx(kind, at = 0, pc = 0, check = false) {
     };
     if (kind === 'move' || kind === 'castle' || kind === 'capture') {
       woodPlay(kind, t, pc, check);
-      // Jaque: un toque metálico suave encima del golpe de madera.
-      if (check) { note(1318.5, .2, .026, .008); note(1975.5, .12, .01, .008); }
     }
     if (kind === 'check') note(784, .23, .038, 0);
     const won = kind === 'end' && G.over?.winner * G.me > 0;

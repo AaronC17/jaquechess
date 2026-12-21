@@ -2,7 +2,7 @@ Grabación: «chess pieces.wav», de simone_ds (2016).
 https://freesound.org/people/simone_ds/sounds/366065/
 Licencia: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
 
-Nueve golpes distintos de la versión de escucha de alta calidad, convertidos
+Nueve golpes distintos (en original/) de la versión de escucha de alta calidad, convertidos
 a mono con filtro de graves a 85 Hz, nivelados y con fundido de salida.
 PCM de 16 bits, 24 kHz. Los nombres corresponden a su uso en JaqueChess.
 
@@ -16,3 +16,8 @@ pieza3.wav    12.204         229
 jaque.wav      8.120         257
 roce1.wav     18.718         153
 roce2.wav      1.146         202
+
+Estos archivos están en sonidos/original/. Los de sonidos/ salen de
+herramientas/madera_sonidos.py: conservan el ataque, cortan la resonancia
+tonal del tablero (sonaba metálica en altavoces pequeños) con una caída de
+25 a 40 ms y añaden un chasquido seco de madera de 2 ms.
