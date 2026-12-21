@@ -2360,3 +2360,53 @@ on('oSet', 'click', () => { renderSettings(); openModal('mSet'); });
 on('oHome', 'click', () => { closeModals(true); go('inicio'); });
 window.addEventListener('resize', () => { updateChrome(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.appearance === 'system') applyAppearance(); });
+
+// ───── Primera pantalla limpia: ninguna fila de tarjetas (ejercicios, partidas) queda cortada por el borde
+// de la pantalla o por la barra de abajo antes de desplazarse. En los ejercicios, si con tableros algo más
+// pequeños cabe una fila más, se pone una columna más; si no, la fila cortada baja entera a la pantalla siguiente.
+const FOLD = new Map();
+function foldRows(el) {
+  const rows = [];
+  for (const c of el.children) {
+    if (!c.offsetParent) continue;
+    const r = c.getBoundingClientRect(), top = r.top + scrollY, bottom = r.bottom + scrollY;
+    const row = rows.find(x => Math.abs(x.top - top) < 2);
+    if (row) { row.els.push(c); row.bottom = Math.max(row.bottom, bottom); } else rows.push({ top, bottom, w: r.width, els: [c] });
+  }
+  return rows;
+}
+function foldFit(el) {
+  for (const c of el.children) if (c.style.marginTop) c.style.marginTop = '';
+  if (el.style.gridTemplateColumns) el.style.gridTemplateColumns = '';
+  if (!el.offsetParent) return;
+  const tb = $('tabbar'), tr = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect() : null;
+  const fold = (tr && tr.height && tr.top > 0 && tr.top <= innerHeight ? tr.top : innerHeight) - 6;
+  let rows = foldRows(el), cut = rows.findIndex(x => x.top < fold && x.bottom > fold + 1);
+  if (cut < 0) return;
+  if (el.id === 'pzGrid' && rows.length > 1) {
+    // Columnas con las que caben cut + 1 filas completas.
+    const cs = getComputedStyle(el), gap = parseFloat(cs.columnGap) || 0, rgap = parseFloat(cs.rowGap) || 0;
+    const cols = rows[0].els.length, k = cut + 1, over = rows[0].bottom - rows[0].top - rows[0].w;
+    const w = (fold - rows[0].top - (k - 1) * rgap) / k - over, n = Math.ceil((el.clientWidth + gap) / (w + gap));
+    if (w >= 150 && n > cols && n <= 6) {
+      el.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+      rows = foldRows(el); cut = rows.findIndex(x => x.top < fold && x.bottom > fold + 1);
+      if (cut < 0) return;
+    }
+  }
+  const shift = Math.ceil(fold - rows[cut].top + 22) + 'px';
+  for (const c of rows[cut].els) c.style.marginTop = shift;
+}
+function foldSchedule(el) {
+  if (FOLD.get(el)) return;
+  FOLD.set(el, requestAnimationFrame(() => { FOLD.set(el, 0); foldFit(el); }));
+}
+if ('ResizeObserver' in window) {
+  const els = ['pzGrid', 'anaHist'].map($).filter(Boolean);
+  // La posición de la cuadrícula también cambia cuando crece lo que tiene encima (tablero, filtros, avisos).
+  const ro = new ResizeObserver(() => els.forEach(foldSchedule));
+  const mo = new MutationObserver(() => els.forEach(foldSchedule));
+  for (const el of els) { ro.observe(el); mo.observe(el, { childList: true }); }
+  ro.observe($('main'));
+  window.addEventListener('resize', () => els.forEach(foldSchedule));
+}

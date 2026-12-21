@@ -2730,7 +2730,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .anaDesk h2 { font: 700 clamp(20px,2.4cqi,24px)/1.2 var(--display); letter-spacing: -.02em; }
 
 /* Las dos fichas del tanteo siempre siguen el orden blancas / negras. */
-#anaLast { width: 100%; max-width: max(286px, 100dvh - 320px); justify-self: center; position: sticky; top: 16px; }
+#anaLast { width: 100%; max-width: max(250px, 100dvh - 366px); justify-self: center; position: sticky; top: 16px; }
 #anaLast.example { max-width: max(268px, 100dvh - 396px); }
 #anaInfo { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 14px; }
 #anaInfo .avt, #anaInfo .stPiece { flex: none; width: 44px; height: 44px; box-shadow: var(--sh1); }
@@ -2978,8 +2978,8 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   .anaTransport { margin-block: 6px 7px; }
   .anaSteps .iconBtn { height: 34px; }
   #anaReview { min-height: 40px; }
-  #anaLast, #anaLast.example { max-width: max(218px, 100dvh - 248px); top: 8px; }
-  #anaLast.example { max-width: max(218px, 100dvh - 316px); }
+  #anaLast, #anaLast.example { max-width: max(218px, 100dvh - 300px); top: 8px; }
+  #anaLast.example { max-width: max(218px, 100dvh - 368px); }
   #anaNote { font-size: 13px; margin-bottom: 9px; }
 }
 @media (min-width: 768px) and (max-height: 485px) {
@@ -3054,7 +3054,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 #anaFilters button[aria-pressed=true] { color: var(--ink); background: light-dark(var(--pan), #43362a); box-shadow: var(--sh1), 0 0 0 1px light-dark(var(--line), #5a4a3b); }
 #anaFilters span:not(:empty) { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); font-size: 11px; font-weight: 650; opacity: 1; }
 #anaFilters button[aria-pressed=true] span { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
-#anaHist { display: grid; gap: 10px; margin-top: 14px; border-top: 0; }
+#anaHist { display: grid; gap: 8px; margin-top: 12px; border-top: 0; }
 .archiveRow {
   border: 1px solid var(--line); border-radius: 16px; background: var(--pan); overflow: hidden;
   transition: border-color var(--m2), background-color var(--m2), box-shadow var(--m2);
@@ -3073,7 +3073,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 @media (hover:hover) {
   .archiveRow:not(:has([aria-pressed=true])):hover { border-color: var(--line2); background-color: var(--pan); box-shadow: 0 6px 16px -12px #0007; }
 }
-#anaPages { margin-top: 14px; }
+#anaPages { margin-top: 8px; }
 @container partidas (max-width: 384px) { #anaFilters button { padding: 0 3px; gap: 3px; } #anaFilters span:not(:empty) { min-width: 0; padding: 1px 5px; } }
 /* En celular la tarjeta de la partida ya separa las dos partes: sin raya encima de «Tus partidas». */
 @container archivo (max-width: 639px) { .vAnalizar .anaCollection { border-top: 0; padding-top: 10px; } }
@@ -12332,6 +12332,56 @@ on('oHome', 'click', () => { closeModals(true); go('inicio'); });
 window.addEventListener('resize', () => { updateChrome(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.appearance === 'system') applyAppearance(); });
 
+// ───── Primera pantalla limpia: ninguna fila de tarjetas (ejercicios, partidas) queda cortada por el borde
+// de la pantalla o por la barra de abajo antes de desplazarse. En los ejercicios, si con tableros algo más
+// pequeños cabe una fila más, se pone una columna más; si no, la fila cortada baja entera a la pantalla siguiente.
+const FOLD = new Map();
+function foldRows(el) {
+  const rows = [];
+  for (const c of el.children) {
+    if (!c.offsetParent) continue;
+    const r = c.getBoundingClientRect(), top = r.top + scrollY, bottom = r.bottom + scrollY;
+    const row = rows.find(x => Math.abs(x.top - top) < 2);
+    if (row) { row.els.push(c); row.bottom = Math.max(row.bottom, bottom); } else rows.push({ top, bottom, w: r.width, els: [c] });
+  }
+  return rows;
+}
+function foldFit(el) {
+  for (const c of el.children) if (c.style.marginTop) c.style.marginTop = '';
+  if (el.style.gridTemplateColumns) el.style.gridTemplateColumns = '';
+  if (!el.offsetParent) return;
+  const tb = $('tabbar'), tr = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect() : null;
+  const fold = (tr && tr.height && tr.top > 0 && tr.top <= innerHeight ? tr.top : innerHeight) - 6;
+  let rows = foldRows(el), cut = rows.findIndex(x => x.top < fold && x.bottom > fold + 1);
+  if (cut < 0) return;
+  if (el.id === 'pzGrid' && rows.length > 1) {
+    // Columnas con las que caben cut + 1 filas completas.
+    const cs = getComputedStyle(el), gap = parseFloat(cs.columnGap) || 0, rgap = parseFloat(cs.rowGap) || 0;
+    const cols = rows[0].els.length, k = cut + 1, over = rows[0].bottom - rows[0].top - rows[0].w;
+    const w = (fold - rows[0].top - (k - 1) * rgap) / k - over, n = Math.ceil((el.clientWidth + gap) / (w + gap));
+    if (w >= 150 && n > cols && n <= 6) {
+      el.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+      rows = foldRows(el); cut = rows.findIndex(x => x.top < fold && x.bottom > fold + 1);
+      if (cut < 0) return;
+    }
+  }
+  const shift = Math.ceil(fold - rows[cut].top + 22) + 'px';
+  for (const c of rows[cut].els) c.style.marginTop = shift;
+}
+function foldSchedule(el) {
+  if (FOLD.get(el)) return;
+  FOLD.set(el, requestAnimationFrame(() => { FOLD.set(el, 0); foldFit(el); }));
+}
+if ('ResizeObserver' in window) {
+  const els = ['pzGrid', 'anaHist'].map($).filter(Boolean);
+  // La posición de la cuadrícula también cambia cuando crece lo que tiene encima (tablero, filtros, avisos).
+  const ro = new ResizeObserver(() => els.forEach(foldSchedule));
+  const mo = new MutationObserver(() => els.forEach(foldSchedule));
+  for (const el of els) { ro.observe(el); mo.observe(el, { childList: true }); }
+  ro.observe($('main'));
+  window.addEventListener('resize', () => els.forEach(foldSchedule));
+}
+
 // Analizar · el visor solo lee el historial. La partida cambia al pulsar «Revisar».
 const archive = { latest: null, game: null, frames: [], ply: 0, page: 0, result: '', importing: false };
 const gamesPerPage = 5;
@@ -12815,7 +12865,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('827642d7e997')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('af5eafe96b90')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }

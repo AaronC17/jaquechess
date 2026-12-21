@@ -10,7 +10,7 @@
 .anaDesk h2 { font: 700 clamp(20px,2.4cqi,24px)/1.2 var(--display); letter-spacing: -.02em; }
 
 /* Las dos fichas del tanteo siempre siguen el orden blancas / negras. */
-#anaLast { width: 100%; max-width: max(286px, 100dvh - 320px); justify-self: center; position: sticky; top: 16px; }
+#anaLast { width: 100%; max-width: max(250px, 100dvh - 366px); justify-self: center; position: sticky; top: 16px; }
 #anaLast.example { max-width: max(268px, 100dvh - 396px); }
 #anaInfo { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 14px; }
 #anaInfo .avt, #anaInfo .stPiece { flex: none; width: 44px; height: 44px; box-shadow: var(--sh1); }
@@ -258,8 +258,8 @@
   .anaTransport { margin-block: 6px 7px; }
   .anaSteps .iconBtn { height: 34px; }
   #anaReview { min-height: 40px; }
-  #anaLast, #anaLast.example { max-width: max(218px, 100dvh - 248px); top: 8px; }
-  #anaLast.example { max-width: max(218px, 100dvh - 316px); }
+  #anaLast, #anaLast.example { max-width: max(218px, 100dvh - 300px); top: 8px; }
+  #anaLast.example { max-width: max(218px, 100dvh - 368px); }
   #anaNote { font-size: 13px; margin-bottom: 9px; }
 }
 @media (min-width: 768px) and (max-height: 485px) {
@@ -334,7 +334,7 @@
 #anaFilters button[aria-pressed=true] { color: var(--ink); background: light-dark(var(--pan), #43362a); box-shadow: var(--sh1), 0 0 0 1px light-dark(var(--line), #5a4a3b); }
 #anaFilters span:not(:empty) { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); font-size: 11px; font-weight: 650; opacity: 1; }
 #anaFilters button[aria-pressed=true] span { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
-#anaHist { display: grid; gap: 10px; margin-top: 14px; border-top: 0; }
+#anaHist { display: grid; gap: 8px; margin-top: 12px; border-top: 0; }
 .archiveRow {
   border: 1px solid var(--line); border-radius: 16px; background: var(--pan); overflow: hidden;
   transition: border-color var(--m2), background-color var(--m2), box-shadow var(--m2);
@@ -353,7 +353,7 @@
 @media (hover:hover) {
   .archiveRow:not(:has([aria-pressed=true])):hover { border-color: var(--line2); background-color: var(--pan); box-shadow: 0 6px 16px -12px #0007; }
 }
-#anaPages { margin-top: 14px; }
+#anaPages { margin-top: 8px; }
 @container partidas (max-width: 384px) { #anaFilters button { padding: 0 3px; gap: 3px; } #anaFilters span:not(:empty) { min-width: 0; padding: 1px 5px; } }
 /* En celular la tarjeta de la partida ya separa las dos partes: sin raya encima de «Tus partidas». */
 @container archivo (max-width: 639px) { .vAnalizar .anaCollection { border-top: 0; padding-top: 10px; } }
