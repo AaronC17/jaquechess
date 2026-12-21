@@ -1650,16 +1650,28 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .vsE b { color: var(--ink); font: 700 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
 .vsE .up { color: var(--good); } .vsE .down { color: var(--red); }
 #pfForm, #pfDesign { display: grid; gap: 20px; }
-#pfAccount { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#pfAccount { display: grid; gap: 8px; }
 #pfGoogle {
   width: 100%; min-height: 48px; gap: 12px; border-color: #747775; border-radius: 24px;
   background: #fff; color: #1f1f1f; font-size: 15px;
 }
-#pfGoogle > svg { flex: none; width: 20px; height: 20px; }
+:is(#pfGoogle, .pfGoogleMark) > svg { flex: none; width: 20px; height: 20px; }
 #pfGoogle:hover:not(:disabled) { background: #f2f6fc; }
-#pfAccount .small { flex-basis: 100%; margin: 0; }
-#pfAccount :is(#pfGoogleUser, #pfGoogleStatus):empty { display: none; }
-#pfGoogleUser { overflow-wrap: anywhere; }
+#pfGoogleSession {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--pan2);
+}
+.pfGoogleIdentity { display: flex; align-items: center; flex: 1 1 180px; min-width: 0; gap: 10px; }
+.pfGoogleIdentity > div { min-width: 0; }
+.pfGoogleMark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #fff; }
+#pfGoogleUser { display: block; overflow-wrap: anywhere; }
+#pfGoogleOut { min-height: 44px; border-color: var(--line2); background: var(--pan); }
+#pfGoogleOut:hover:not(:disabled) { border-color: var(--brass); color: var(--accent); }
+#pfGoogleStatus { margin: 0; }
+#pfGoogleStatus:empty { display: none; }
+@media (max-width: 420px) {
+  #pfGoogleOut { width: 100%; }
+}
 #pfDesign { padding-top: 16px; border-top: 1px solid var(--line); }
 .pfPreview { display: flex; align-items: center; gap: 22px; padding: 20px 22px; border-radius: 12px; }
 .pfPreview.dragging { outline: 3px dashed var(--teal); outline-offset: -5px; }
@@ -4322,6 +4334,12 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 21c3.9 0 6.5-2.6 6.5-6.2 0-3.8-2.9-6-4.4-9.3-.4 2.4-1.6 3.8-3.1 4.6C10.6 8 9.7 5.9 9.9 3.5 7.3 5.6 5.5 8.9 5.5 14.4 5.5 18.3 8.1 21 12 21z"/></symbol>
 <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></symbol>
+<symbol id="logo-google" viewBox="0 0 118 120">
+  <path fill="#4285F4" d="M117.6 61.36a70 70 0 0 0-1.09-12.27H60V72.3h32.29a27.6 27.6 0 0 1-11.97 18.11v15.05h19.39c11.35-10.44 17.89-25.82 17.89-44.1Z"/>
+  <path fill="#34A853" d="M60 120c16.2 0 29.78-5.37 39.71-14.54L80.32 90.41c-5.38 3.6-12.25 5.73-20.32 5.73-15.63 0-28.85-10.56-33.57-24.74H6.38v15.55C16.25 106.55 36.55 120 60 120Z"/>
+  <path fill="#FBBC05" d="M26.43 71.4a36.4 36.4 0 0 1 0-22.8V33.05H6.38a60 60 0 0 0 0 53.9L26.43 71.4Z"/>
+  <path fill="#EA4335" d="M60 23.86c8.81 0 16.72 3.03 22.94 8.98l17.21-17.21C89.75 5.95 76.17 0 60 0 36.55 0 16.25 13.45 6.38 33.05L26.43 48.6C31.15 34.42 44.37 23.86 60 23.86Z"/>
+</symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13"/></symbol>
 <!-- Iconos de funciones de Inicio: mismo trazo redondeado que los del menú, en dos tonos (relleno suave). -->
 <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><path d="M12 19.5h.01" stroke-width="2.6"/></symbol>
@@ -4980,17 +4998,16 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <p class="mIntro" id="pfLead" hidden></p>
 <div id="pfAccount" hidden>
   <button type="button" class="btn" id="pfGoogle">
-    <svg viewBox="0 0 118 120" aria-hidden="true" focusable="false">
-      <path fill="#4285F4" d="M117.6 61.36a70 70 0 0 0-1.09-12.27H60V72.3h32.29a27.6 27.6 0 0 1-11.97 18.11v15.05h19.39c11.35-10.44 17.89-25.82 17.89-44.1Z"/>
-      <path fill="#34A853" d="M60 120c16.2 0 29.78-5.37 39.71-14.54L80.32 90.41c-5.38 3.6-12.25 5.73-20.32 5.73-15.63 0-28.85-10.56-33.57-24.74H6.38v15.55C16.25 106.55 36.55 120 60 120Z"/>
-      <path fill="#FBBC05" d="M26.43 71.4a36.4 36.4 0 0 1 0-22.8V33.05H6.38a60 60 0 0 0 0 53.9L26.43 71.4Z"/>
-      <path fill="#EA4335" d="M60 23.86c8.81 0 16.72 3.03 22.94 8.98l17.21-17.21C89.75 5.95 76.17 0 60 0 36.55 0 16.25 13.45 6.38 33.05L26.43 48.6C31.15 34.42 44.37 23.86 60 23.86Z"/>
-    </svg>
+    <svg viewBox="0 0 118 120" aria-hidden="true" focusable="false"><use href="#logo-google"/></svg>
     <span>Continue with Google</span>
   </button>
-  <b id="pfGoogleUser"></b>
-  <button type="button" class="btn" id="pfGoogleOut" hidden>Sign out of Google</button>
-  <p class="small">Your profile and game progress are saved in this browser.</p>
+  <div id="pfGoogleSession" hidden>
+    <div class="pfGoogleIdentity">
+      <span class="pfGoogleMark"><svg viewBox="0 0 118 120" aria-hidden="true" focusable="false"><use href="#logo-google"/></svg></span>
+      <div><span class="small">Signed in with Google</span><b id="pfGoogleUser"></b></div>
+    </div>
+    <button type="button" class="btn" id="pfGoogleOut" aria-label="Sign out of Google"><svg class="i" aria-hidden="true"><use href="#i-exit"/></svg><span>Sign out</span></button>
+  </div>
   <p class="small" id="pfGoogleStatus" role="status"></p>
 </div>
 <div class="pfPreview homeJournal" id="pfDrop">
@@ -12324,7 +12341,7 @@ let googleAccount = null, googleAuth = null, googleSDK = null, googleBusy = fals
 function renderGoogleAccount() {
   const signIn = $('pfGoogle'), signOut = $('pfGoogleOut');
   signIn.hidden = !!googleAccount;
-  signOut.hidden = !googleAccount;
+  $('pfGoogleSession').hidden = !googleAccount;
   signIn.disabled = signOut.disabled = googleBusy;
   setText('pfGoogleUser', googleAccount ? googleAccount.displayName || googleAccount.email || 'Google' : '');
 }
@@ -12362,11 +12379,14 @@ async function changeGoogleSession() {
   if (googleBusy) return;
   setText('pfGoogleStatus', '');
   if (!googleAuth) { await initGoogleAccount(); return; }
+  let signedOut = false;
   googleBusy = true;
   renderGoogleAccount();
   try {
     if (googleAccount) {
       await googleSDK.signOut(googleAuth);
+      googleAccount = null;
+      signedOut = true;
       setText('pfGoogleStatus', 'Signed out of Google.');
     } else {
       const provider = new googleSDK.GoogleAuthProvider();
@@ -12377,7 +12397,6 @@ async function changeGoogleSession() {
         $('pfAlias').value = alias;
         renderPfPreview();
       }
-      setText('pfGoogleStatus', 'Signed in with Google.');
     }
   } catch (error) {
     if (error.code === 'auth/popup-blocked') setText('pfGoogleStatus', 'Your browser blocked the Google window. Allow pop-ups and try again.');
@@ -12385,6 +12404,7 @@ async function changeGoogleSession() {
   } finally {
     googleBusy = false;
     renderGoogleAccount();
+    if (signedOut && !$('mProf').hidden && !$('pfForm').hidden) $('pfGoogle').focus({ preventScroll: true });
   }
 }
 
@@ -12405,7 +12425,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('6209fb90b755')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('8d8c0e76c216')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }

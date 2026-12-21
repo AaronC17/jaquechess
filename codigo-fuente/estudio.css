@@ -1549,16 +1549,28 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .vsE b { color: var(--ink); font: 700 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
 .vsE .up { color: var(--good); } .vsE .down { color: var(--red); }
 #pfForm, #pfDesign { display: grid; gap: 20px; }
-#pfAccount { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#pfAccount { display: grid; gap: 8px; }
 #pfGoogle {
   width: 100%; min-height: 48px; gap: 12px; border-color: #747775; border-radius: 24px;
   background: #fff; color: #1f1f1f; font-size: 15px;
 }
-#pfGoogle > svg { flex: none; width: 20px; height: 20px; }
+:is(#pfGoogle, .pfGoogleMark) > svg { flex: none; width: 20px; height: 20px; }
 #pfGoogle:hover:not(:disabled) { background: #f2f6fc; }
-#pfAccount .small { flex-basis: 100%; margin: 0; }
-#pfAccount :is(#pfGoogleUser, #pfGoogleStatus):empty { display: none; }
-#pfGoogleUser { overflow-wrap: anywhere; }
+#pfGoogleSession {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--pan2);
+}
+.pfGoogleIdentity { display: flex; align-items: center; flex: 1 1 180px; min-width: 0; gap: 10px; }
+.pfGoogleIdentity > div { min-width: 0; }
+.pfGoogleMark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #fff; }
+#pfGoogleUser { display: block; overflow-wrap: anywhere; }
+#pfGoogleOut { min-height: 44px; border-color: var(--line2); background: var(--pan); }
+#pfGoogleOut:hover:not(:disabled) { border-color: var(--brass); color: var(--accent); }
+#pfGoogleStatus { margin: 0; }
+#pfGoogleStatus:empty { display: none; }
+@media (max-width: 420px) {
+  #pfGoogleOut { width: 100%; }
+}
 #pfDesign { padding-top: 16px; border-top: 1px solid var(--line); }
 .pfPreview { display: flex; align-items: center; gap: 22px; padding: 20px 22px; border-radius: 12px; }
 .pfPreview.dragging { outline: 3px dashed var(--teal); outline-offset: -5px; }

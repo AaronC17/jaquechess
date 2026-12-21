@@ -5,7 +5,7 @@ let googleAccount = null, googleAuth = null, googleSDK = null, googleBusy = fals
 function renderGoogleAccount() {
   const signIn = $('pfGoogle'), signOut = $('pfGoogleOut');
   signIn.hidden = !!googleAccount;
-  signOut.hidden = !googleAccount;
+  $('pfGoogleSession').hidden = !googleAccount;
   signIn.disabled = signOut.disabled = googleBusy;
   setText('pfGoogleUser', googleAccount ? googleAccount.displayName || googleAccount.email || 'Google' : '');
 }
@@ -43,11 +43,14 @@ async function changeGoogleSession() {
   if (googleBusy) return;
   setText('pfGoogleStatus', '');
   if (!googleAuth) { await initGoogleAccount(); return; }
+  let signedOut = false;
   googleBusy = true;
   renderGoogleAccount();
   try {
     if (googleAccount) {
       await googleSDK.signOut(googleAuth);
+      googleAccount = null;
+      signedOut = true;
       setText('pfGoogleStatus', 'Sesión de Google cerrada.');
     } else {
       const provider = new googleSDK.GoogleAuthProvider();
@@ -58,7 +61,6 @@ async function changeGoogleSession() {
         $('pfAlias').value = alias;
         renderPfPreview();
       }
-      setText('pfGoogleStatus', 'Sesión de Google iniciada.');
     }
   } catch (error) {
     if (error.code === 'auth/popup-blocked') setText('pfGoogleStatus', 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes y vuelve a intentarlo.');
@@ -66,6 +68,7 @@ async function changeGoogleSession() {
   } finally {
     googleBusy = false;
     renderGoogleAccount();
+    if (signedOut && !$('mProf').hidden && !$('pfForm').hidden) $('pfGoogle').focus({ preventScroll: true });
   }
 }
 
