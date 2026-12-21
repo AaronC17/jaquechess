@@ -1695,12 +1695,34 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 #pfCountryValue { flex: 1; overflow-wrap: anywhere; }
 .pfCountryChevron { rotate: 90deg; }
 #pfCountry[aria-expanded=true] .pfCountryChevron { rotate: -90deg; }
-#pfCountryPicker { grid-column: 1 / -1; padding: 8px; border: 1px solid var(--line2); border-radius: 12px; background: var(--pan2); }
-.pfCountrySearch { position: relative; }
-.pfCountrySearch > .i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--mute); pointer-events: none; }
+#pfCountryPicker {
+  position: absolute; z-index: 1; inset: 0;
+  display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: max(8px, var(--safeT)) max(8px, env(safe-area-inset-right)) max(8px, var(--safeB)) max(8px, env(safe-area-inset-left));
+  background: #160c067a; box-shadow: 0 0 0 100vmax #160c067a;
+}
+.pfCountryPanel {
+  width: min(456px, 100%); height: min(512px, 100%);
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr);
+  padding: 12px; border: 1px solid var(--line2); border-radius: 16px;
+  background: var(--pan2); color: var(--ink); box-shadow: var(--sh2);
+}
+.pfCountryBar { display: flex; align-items: center; gap: 6px; }
+#pfCountryClose { flex: none; width: 44px; height: 44px; }
+.pfCountrySearch { position: relative; flex: 1; min-width: 0; }
+.pfCountrySearch > .i { position: absolute; left: 12px; inset-block: 0; margin-block: auto; color: var(--mute); pointer-events: none; }
 #pfCountrySearch { width: 100%; min-height: 44px; padding: 6px 12px 6px 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--pan); color: var(--ink); font: 500 16px var(--text); }
 #pfCountryStatus { margin: 8px 6px 4px; color: var(--mute); }
-#pfCountryResults { list-style: none; margin: 0; padding: 0; max-height: min(192px, 29dvh); overflow-y: auto; overscroll-behavior: contain; }
+#pfCountryResults { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#mProf { grid-template-rows: minmax(0, 1fr); }
+#mProf .mbox { max-height: min(100%, 860px); }
+#mProf.tight .pfCountryPanel { padding: 5px; border-radius: 10px; }
+#mProf.tight #pfCountryPicker { padding-block: 4px; }
+#mProf.tight :is(.grab, .mHead) { display: none; }
+#mProf.tight .mact { padding-block: 4px; }
+#pfCountryResults { grid-row: 3; }
+#mProf.tight #pfCountryStatus { margin-block: 2px; font-size: 12px; }
+#mProf.tight #pfCountryStatus:not(.empty) { position: absolute; clip-path: inset(50%); }
 #pfCountryResults > li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 6px 10px; border-radius: 7px; cursor: pointer; overflow-wrap: anywhere; }
 #pfCountryResults > li:is(:hover, [data-active]) { background: var(--area2); }
 #pfCountryResults > [aria-selected=true] { color: var(--accent); font-weight: 700; }
@@ -1739,6 +1761,12 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 #pfCenter { display: flex; margin: 6px auto 0; text-decoration: none; }
 #pfCenter .i { width: 16px; }
 @media (max-width: 767px) {
+  #mProf { backdrop-filter: none; }
+  #pfAlias, #pfCountry { font-size: 16px; }
+  .pfPreview > div { min-width: 0; overflow-wrap: anywhere; }
+  .pfCountryPanel { padding: 8px; }
+  #pfCountrySearch { padding-left: 32px; padding-right: 4px; }
+  .pfCountrySearch > .i { left: 8px; width: 17px; }
   #pfForm, #pfDesign { gap: 16px; }
   #pfDesign { padding-top: 12px; }
   .pfPreview { padding: 16px; gap: 18px; }
@@ -2066,7 +2094,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
   .themeGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .pfFields { grid-template-columns: minmax(0, 1fr); }
   .inp, select.sel { font-size: 16px; }
-  #mProf .mbox, #mVs .mbox { max-height: min(95dvh, 100dvh - var(--safeT)); }
+  #mProf .mbox, #mVs .mbox { max-height: min(100%, 95dvh, 100dvh - var(--safeT)); }
   #mVs .mBody { gap: 14px; }
   #mVs .mHead, #mProf .mHead { padding-block: 6px; align-items: center; }
   .vsP .avt { width: 60px; height: 60px; border-radius: 14px; }
@@ -5006,7 +5034,21 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <div class="mact"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" id="vsPlay" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Jugar</button></div>
 </div></div>
 
-<div class="modal" id="mProf" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mProfT" aria-describedby="pfLead">
+<div class="modal" id="mProf" hidden>
+<div id="pfCountryPicker" hidden>
+  <div class="pfCountryPanel" role="dialog" aria-modal="true" aria-label="Países y territorios">
+    <div class="pfCountryBar">
+      <div class="pfCountrySearch">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="pfCountrySearch" type="search" role="combobox" aria-label="Buscar país o territorio" placeholder="Buscar país o territorio" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="true" aria-controls="pfCountryResults">
+      </div>
+      <button type="button" class="iconBtn" id="pfCountryClose" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="pfCountryStatus" class="small" role="status"></p>
+    <ul id="pfCountryResults" role="listbox" aria-label="Países y territorios"></ul>
+  </div>
+</div>
+<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mProfT" aria-describedby="pfLead">
 <div class="grab" aria-hidden="true"></div>
 <div class="mHead"><h2 id="mProfT">Crea tu perfil</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div class="mBody">
@@ -5037,18 +5079,10 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <div><label class="lbl" for="pfAlias">Alias <span id="pfChars" aria-hidden="true"></span></label><input class="inp" id="pfAlias" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Cómo te verán al jugar" aria-describedby="pfErr"><p class="err" id="pfErr" role="alert" hidden></p></div>
 <div id="pfCountryField">
   <label class="lbl" for="pfCountry" id="pfCountryLabel">País <span>(opcional)</span></label>
-  <button type="button" class="inp" id="pfCountry" aria-expanded="false" aria-controls="pfCountryPicker" aria-labelledby="pfCountryLabel pfCountryValue">
+  <button type="button" class="inp" id="pfCountry" aria-haspopup="dialog" aria-expanded="false" aria-controls="pfCountryPicker" aria-labelledby="pfCountryLabel pfCountryValue">
     <svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span id="pfCountryValue"></span><svg class="i pfCountryChevron" aria-hidden="true"><use href="#i-next"/></svg>
   </button>
 </div>
-  <div id="pfCountryPicker" hidden>
-    <div class="pfCountrySearch">
-      <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-      <input id="pfCountrySearch" type="search" role="combobox" aria-label="Buscar país o territorio" placeholder="Buscar país o territorio" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="true" aria-controls="pfCountryResults">
-    </div>
-    <p id="pfCountryStatus" class="small" role="status"></p>
-    <ul id="pfCountryResults" role="listbox" aria-label="Países y territorios"></ul>
-  </div>
 </div>
 <div id="pfDesign">
 <div><p class="lbl" id="pfPieceL">Pieza o iniciales</p><div class="pfOptions" id="pfPiece" role="radiogroup" aria-labelledby="pfPieceL"></div></div>
@@ -6699,11 +6733,14 @@ const COUNTRY_CODES = new Set(`
 const foldSearch = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const countryKey = s => foldSearch(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let countryData;
+const regionNames = {};
+function regions(lang) {
+  return regionNames[lang] ||= new Intl.DisplayNames(lang, { type: 'region' });
+}
 function countries() {
   if (countryData) return countryData;
   const lang = document.documentElement.lang;
-  const es = new Intl.DisplayNames('es', { type: 'region' });
-  const en = new Intl.DisplayNames('en', { type: 'region' });
+  const es = regions('es'), en = regions('en');
   const aliases = { US: ['EEUU', 'EE. UU.', 'USA'], GB: ['UK', 'Great Britain', 'Gran Bretaña'], AE: ['UAE', 'EAU'], NL: ['Holanda', 'Holland'], CZ: ['República Checa', 'Czech Republic'], TR: ['Turkey', 'Turquía'] };
   const names = new Map(), codes = new Map();
   for (const code of COUNTRY_CODES) {
@@ -6725,7 +6762,7 @@ function countryCode(value) {
 }
 function countryName(value) {
   const code = countryCode(value);
-  return code === 'ZZ' ? 'Otro país' : code ? countries().codes.get(code).label : value || '';
+  return code === 'ZZ' ? 'Otro país' : code ? regions(document.documentElement.lang).of(code) : value || '';
 }
 // El protocolo de la partida sigue enviando nombres, también para clientes antiguos.
 function countryForNetwork(value) {
@@ -9003,8 +9040,9 @@ function openProf(next) {
   $('pfPhotoErr').hidden = true;
   showCrop(false);
   renderPfPick();
-  openModal('mProf');
   initGoogleAccount();
+  openModal('mProf');
+  if (!countryData) (window.requestIdleCallback || window.setTimeout)(countries);
 }
 function saveProfile() {
   if ($('pfSave').disabled || $('pfForm').hidden) return;
@@ -9683,7 +9721,7 @@ on('vsOther', 'click', () => findRival(VSR && VSR.id));
 on('vsTc', 'click', e => { const b = e.target.closest('.tcO'); if (!b) return; VSTC = b.dataset.v; PP.tcOpen.vs = false; renderVsTc(); $('vsTc').querySelector('.tcSum')?.focus(); });
 on('pfSave', 'click', saveProfile);
 on('pfAlias', 'keydown', e => { if (e.key === 'Enter' && !e.isComposing) saveProfile(); });
-on('pfAlias', 'input', () => { $('pfErr').hidden = true; $('pfAlias').removeAttribute('aria-invalid'); renderPfPreview(); });
+on('pfAlias', 'input', () => { $('pfErr').hidden = true; $('pfAlias').removeAttribute('aria-invalid'); renderPfPreview(true); });
 window.addEventListener('resize', () => drawEloChart());
 document.addEventListener('keydown', e => {
   // El selector desplegado recibe Escape y Tab antes que la ventana que lo contiene.
@@ -10066,25 +10104,42 @@ let LASTFOCUS = null;
 function modalBackground() { return [$('shell'), $('skip')]; }
 function openModal(id) {
   if (PROMO) resolvePromotion(0);
-  if (!$('mGame').hidden && id !== 'mGame') closeModals(true);
+  if ((!$('mGame').hidden && id !== 'mGame') || (!$('mProf').hidden && id !== 'mProf')) closeModals(true);
   if (!$('mOpts').hidden) resetSheetConfirm();
   if (!document.querySelector('.modal:not([hidden])')) LASTFOCUS = document.activeElement;
   document.querySelectorAll('.modal').forEach(m => { m.hidden = m.id !== id; });
-  modalBackground().forEach(el => { el.inert = true; });
+  if (id !== 'mProf') modalBackground().forEach(el => { el.inert = true; });
   const dialog = $(id);
+  if (id === 'mProf') watchProfileViewport(true);
   const body = dialog.querySelector('.mBody');
   if (body) body.scrollTop = 0;
   const f = id === 'mGame' ? $('tabPartida') : id === 'mProf' ? (isPhone() || PROF ? $('pfPortrait') : $('pfAlias')) :
     [...dialog.querySelectorAll('[aria-checked=true], .opt[aria-pressed=true]')].find(el => !el.disabled && el.getClientRects().length) ||
     dialog.querySelector('.mBody button, .mBody input, .mBody select, .mBody a') || dialog.querySelector('button');
   f?.focus({ preventScroll: true });
+  if (id === 'mProf') {
+    // El fondo ya queda cubierto y Tab se limita al diálogo. Evita propagar
+    // inert por todas las piezas y diagramas al abrir el perfil.
+    modalBackground().forEach(el => el.setAttribute('aria-hidden', 'true'));
+  }
 }
+document.addEventListener('focusin', e => {
+  if (!$('mProf').hidden && !e.target.closest('#mProf')) {
+    const target = $('pfCountryPicker').hidden ? $('mProf').querySelector('.mact:not([hidden]) button') : $('pfCountrySearch');
+    target?.focus({ preventScroll: true });
+  }
+});
 function closeModals(quiet) {
   const shown = document.querySelector('.modal:not([hidden])');
   if (!$('mEnd').hidden && !shown) { closeEnd(); return; }
   if (!shown) return;
   if (shown.id === 'mOpts') resetSheetConfirm();
-  if (shown.id === 'mProf') resetPhotoEditor();
+  if (shown.id === 'mProf') {
+    watchProfileViewport(false);
+    closeCountryPicker();
+    modalBackground().forEach(el => el.removeAttribute('aria-hidden'));
+    resetPhotoEditor();
+  }
   shown.hidden = true;
   modalBackground().forEach(el => { el.inert = false; });
   if (shown.id === 'mGame') {
@@ -11736,21 +11791,79 @@ function renderPfPick() {
   }
   renderPfPreview();
 }
-function renderPfPreview() {
+function renderPfPreview(aliasOnly = false) {
   const a = $('pfAlias').value.trim() || 'Tu alias';
-  $('pfAvatar').innerHTML = playerAvatar({ ...PF, alias: a }, 'lg');
+  if (!aliasOnly || (!PF.av && !PF.photo)) $('pfAvatar').innerHTML = playerAvatar({ ...PF, alias: a }, 'lg');
   $('pfInitials').textContent = initials(a);
   $('pfName').textContent = a;
   $('pfChars').textContent = $('pfAlias').value.length + '/20';
+  if (aliasOnly) return;
   $('pfWhere').textContent = countryName(PF.country);
   $('pfDesign').hidden = !!PF.photo;
   $('pfAdjust').hidden = $('pfRemove').hidden = !PF.photo;
   $('pfUpload').textContent = PF.photo ? 'Cambiar foto' : 'Subir foto';
   $('pfPortrait').setAttribute('aria-label', $('pfUpload').textContent + ' de perfil');
 }
+let profileFrame = 0, countryMatches = [];
+const countryRows = new Map();
+function sizeProfile() {
+  profileFrame = 0;
+  const modal = $('mProf'), view = window.visualViewport;
+  modal.classList.toggle('tight', (view?.height || innerHeight) < 240);
+  if (!view) return;
+  for (const [key, value] of [['top', view.offsetTop], ['left', view.offsetLeft], ['width', view.width], ['height', view.height]]) {
+    modal.style[key] = value + 'px';
+  }
+  if (document.activeElement === $('pfAlias') && view.height < innerHeight - 80) {
+    const body = modal.querySelector('.mBody');
+    const fields = $('pfFields').getBoundingClientRect(), box = body.getBoundingClientRect();
+    if (fields.bottom > box.bottom || fields.top < box.top) body.scrollTop += fields.top - box.top - 4;
+  }
+}
+function queueProfileSize() {
+  if (!profileFrame) profileFrame = requestAnimationFrame(sizeProfile);
+}
+function watchProfileViewport(open) {
+  const view = window.visualViewport || window;
+  if (open) {
+    sizeProfile();
+    view.addEventListener('resize', queueProfileSize);
+    view.addEventListener('scroll', queueProfileSize);
+  } else {
+    cancelAnimationFrame(profileFrame);
+    profileFrame = 0;
+    view.removeEventListener('resize', queueProfileSize);
+    view.removeEventListener('scroll', queueProfileSize);
+  }
+}
 function closeCountryPicker() {
-  $('pfCountryPicker').hidden = true;
+  const picker = $('pfCountryPicker');
+  if (picker.hidden) return;
+  picker.hidden = true;
+  $('mProf').querySelector('.mbox').inert = false;
   $('pfCountry').setAttribute('aria-expanded', 'false');
+  $('pfCountry').focus({ preventScroll: true });
+}
+function appendCountryRows(count = 20) {
+  const list = $('pfCountryResults'), start = list.childElementCount;
+  const rows = document.createDocumentFragment();
+  for (let i = start; i < Math.min(start + count, countryMatches.length); i++) {
+    const { code, label } = countryMatches[i];
+    let row = countryRows.get(code);
+    if (!row) {
+      row = document.createElement('li');
+      row.id = 'pfCountryOption-' + code;
+      row.dataset.country = code;
+      row.setAttribute('role', 'option');
+      row.innerHTML = '<span>' + esc(label) + '</span><small aria-hidden="true">' + code + '</small>';
+      countryRows.set(code, row);
+    }
+    row.setAttribute('aria-selected', code === PF.country);
+    row.setAttribute('aria-posinset', i + 1);
+    row.setAttribute('aria-setsize', countryMatches.length);
+    rows.append(row);
+  }
+  list.append(rows);
 }
 function renderCountryResults() {
   const input = $('pfCountrySearch'), list = $('pfCountryResults');
@@ -11761,14 +11874,20 @@ function renderCountryResults() {
   if (exact > 0) matches.unshift(...matches.splice(exact, 1));
   setText('pfCountryStatus', matches.length ? 'Resultados: ' + matches.length : 'No se encontraron países o territorios.');
   if (!query) matches.unshift({ code: '', label: 'Sin indicar' });
-  const active = query ? matches[0]?.code : PF.country;
-  list.innerHTML = matches.map(({ code, label }) =>
-    '<li id="pfCountryOption-' + code + '" role="option" data-country="' + code +
-    '" aria-selected="' + (code === PF.country) + '"><span>' + esc(label) + '</span><small aria-hidden="true">' + code + '</small></li>').join('');
+  if (!query && PF.country) {
+    const selected = matches.findIndex(entry => entry.code === PF.country);
+    if (selected > 1) matches.splice(1, 0, ...matches.splice(selected, 1));
+  }
+  $('pfCountryStatus').classList.toggle('empty', !matches.length);
+  const prev = $(input.getAttribute('aria-activedescendant'));
+  if (prev) delete prev.dataset.active;
   input.removeAttribute('aria-activedescendant');
+  countryMatches = matches;
+  list.replaceChildren();
+  appendCountryRows();
   list.scrollTop = 0;
-  const option = $('pfCountryOption-' + active);
-  if (option) focusCountryOption(option, !query);
+  const option = query ? list.firstChild : $('pfCountryOption-' + PF.country);
+  if (option) focusCountryOption(option, false);
 }
 function focusCountryOption(option, scroll) {
   const input = $('pfCountrySearch'), list = $('pfCountryResults');
@@ -11784,9 +11903,8 @@ function focusCountryOption(option, scroll) {
 function chooseCountry(option) {
   PF.country = option.dataset.country;
   setText('pfCountryValue', countryName(PF.country) || 'Sin indicar');
-  renderPfPreview();
+  $('pfWhere').textContent = countryName(PF.country);
   closeCountryPicker();
-  $('pfCountry').focus({ preventScroll: true });
 }
 for (const [id, key] of [['pfCol', 'col'], ['pfPiece', 'av']]) {
   on(id, 'click', e => {
@@ -11992,25 +12110,39 @@ on('pfCountry', 'click', () => {
   const picker = $('pfCountryPicker');
   if (!picker.hidden) { closeCountryPicker(); return; }
   picker.hidden = false;
+  $('mProf').querySelector('.mbox').inert = true;
   $('pfCountry').setAttribute('aria-expanded', 'true');
   $('pfCountrySearch').value = '';
   renderCountryResults();
-  $('pfCountrySearch').focus();
+  $('pfCountrySearch').focus({ preventScroll: true });
+});
+on('pfCountryClose', 'click', closeCountryPicker);
+on('pfCountryPicker', 'click', e => {
+  if (e.target === e.currentTarget) closeCountryPicker();
+});
+on('pfCountryPicker', 'keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Escape' && !e.isComposing) {
+    e.preventDefault();
+    closeCountryPicker();
+  } else keepDialogFocus(e, e.currentTarget);
+});
+on('pfCountryResults', 'scroll', e => {
+  const list = e.currentTarget;
+  if (list.childElementCount < countryMatches.length && list.scrollHeight - list.scrollTop - list.clientHeight < 320) appendCountryRows();
 });
 on('pfCountrySearch', 'input', renderCountryResults);
 on('pfCountrySearch', 'keydown', e => {
   if (e.isComposing) return;
   const active = $(e.currentTarget.getAttribute('aria-activedescendant')), list = $('pfCountryResults');
-  if (e.key === 'Escape') {
+  if (e.key === 'Enter') {
     e.preventDefault();
     e.stopPropagation();
-    closeCountryPicker();
-    $('pfCountry').focus({ preventScroll: true });
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
     if (active) chooseCountry(active);
   } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
+    if (e.key === 'ArrowDown' && active === list.lastElementChild) appendCountryRows();
+    if (e.key === 'ArrowUp' && !active?.previousElementSibling) appendCountryRows(countryMatches.length);
     const next = e.key === 'ArrowDown' ? active?.nextElementSibling || list.firstElementChild :
       active?.previousElementSibling || list.lastElementChild;
     if (next) focusCountryOption(next, true);
@@ -12020,12 +12152,6 @@ on('pfCountryResults', 'mousedown', e => e.preventDefault());
 on('pfCountryResults', 'click', e => {
   const option = e.target.closest('[data-country]');
   if (option) chooseCountry(option);
-});
-on('pfFields', 'focusout', e => {
-  if (e.relatedTarget && !e.relatedTarget.closest('#pfCountryField, #pfCountryPicker')) closeCountryPicker();
-});
-document.addEventListener('pointerdown', e => {
-  if (!$('pfCountryPicker').hidden && !e.target.closest('#pfCountryField, #pfCountryPicker')) closeCountryPicker();
 });
 on('mstrip', 'click', e => { const b = e.target.closest('.mv'); if (b) setView(+b.dataset.i + 1, false); });
 // El panel completo es el mismo que en escritorio. Solo cambia de contenedor:
@@ -12580,7 +12706,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('e3cf51b3faab')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('e539eb8966bf')) toast('Hay una versión nueva de JaqueChess: recarga la página para usarla.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }

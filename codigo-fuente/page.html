@@ -884,7 +884,21 @@
 <div class="mact"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" id="vsPlay" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Jugar</button></div>
 </div></div>
 
-<div class="modal" id="mProf" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mProfT" aria-describedby="pfLead">
+<div class="modal" id="mProf" hidden>
+<div id="pfCountryPicker" hidden>
+  <div class="pfCountryPanel" role="dialog" aria-modal="true" aria-label="Países y territorios">
+    <div class="pfCountryBar">
+      <div class="pfCountrySearch">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="pfCountrySearch" type="search" role="combobox" aria-label="Buscar país o territorio" placeholder="Buscar país o territorio" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="true" aria-controls="pfCountryResults">
+      </div>
+      <button type="button" class="iconBtn" id="pfCountryClose" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="pfCountryStatus" class="small" role="status"></p>
+    <ul id="pfCountryResults" role="listbox" aria-label="Países y territorios"></ul>
+  </div>
+</div>
+<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mProfT" aria-describedby="pfLead">
 <div class="grab" aria-hidden="true"></div>
 <div class="mHead"><h2 id="mProfT">Crea tu perfil</h2><button class="iconBtn mClose" type="button" data-close aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div class="mBody">
@@ -915,18 +929,10 @@
 <div><label class="lbl" for="pfAlias">Alias <span id="pfChars" aria-hidden="true"></span></label><input class="inp" id="pfAlias" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Cómo te verán al jugar" aria-describedby="pfErr"><p class="err" id="pfErr" role="alert" hidden></p></div>
 <div id="pfCountryField">
   <label class="lbl" for="pfCountry" id="pfCountryLabel">País <span>(opcional)</span></label>
-  <button type="button" class="inp" id="pfCountry" aria-expanded="false" aria-controls="pfCountryPicker" aria-labelledby="pfCountryLabel pfCountryValue">
+  <button type="button" class="inp" id="pfCountry" aria-haspopup="dialog" aria-expanded="false" aria-controls="pfCountryPicker" aria-labelledby="pfCountryLabel pfCountryValue">
     <svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span id="pfCountryValue"></span><svg class="i pfCountryChevron" aria-hidden="true"><use href="#i-next"/></svg>
   </button>
 </div>
-  <div id="pfCountryPicker" hidden>
-    <div class="pfCountrySearch">
-      <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-      <input id="pfCountrySearch" type="search" role="combobox" aria-label="Buscar país o territorio" placeholder="Buscar país o territorio" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="true" aria-controls="pfCountryResults">
-    </div>
-    <p id="pfCountryStatus" class="small" role="status"></p>
-    <ul id="pfCountryResults" role="listbox" aria-label="Países y territorios"></ul>
-  </div>
 </div>
 <div id="pfDesign">
 <div><p class="lbl" id="pfPieceL">Pieza o iniciales</p><div class="pfOptions" id="pfPiece" role="radiogroup" aria-labelledby="pfPieceL"></div></div>

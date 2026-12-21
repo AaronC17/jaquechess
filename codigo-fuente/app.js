@@ -169,11 +169,14 @@ const COUNTRY_CODES = new Set(`
 const foldSearch = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const countryKey = s => foldSearch(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let countryData;
+const regionNames = {};
+function regions(lang) {
+  return regionNames[lang] ||= new Intl.DisplayNames(lang, { type: 'region' });
+}
 function countries() {
   if (countryData) return countryData;
   const lang = document.documentElement.lang;
-  const es = new Intl.DisplayNames('es', { type: 'region' });
-  const en = new Intl.DisplayNames('en', { type: 'region' });
+  const es = regions('es'), en = regions('en');
   const aliases = { US: ['EEUU', 'EE. UU.', 'USA'], GB: ['UK', 'Great Britain', 'Gran Bretaña'], AE: ['UAE', 'EAU'], NL: ['Holanda', 'Holland'], CZ: ['República Checa', 'Czech Republic'], TR: ['Turkey', 'Turquía'] };
   const names = new Map(), codes = new Map();
   for (const code of COUNTRY_CODES) {
@@ -195,7 +198,7 @@ function countryCode(value) {
 }
 function countryName(value) {
   const code = countryCode(value);
-  return code === 'ZZ' ? 'Otro país' : code ? countries().codes.get(code).label : value || '';
+  return code === 'ZZ' ? 'Otro país' : code ? regions(document.documentElement.lang).of(code) : value || '';
 }
 // El protocolo de la partida sigue enviando nombres, también para clientes antiguos.
 function countryForNetwork(value) {
@@ -2473,8 +2476,9 @@ function openProf(next) {
   $('pfPhotoErr').hidden = true;
   showCrop(false);
   renderPfPick();
-  openModal('mProf');
   initGoogleAccount();
+  openModal('mProf');
+  if (!countryData) (window.requestIdleCallback || window.setTimeout)(countries);
 }
 function saveProfile() {
   if ($('pfSave').disabled || $('pfForm').hidden) return;
@@ -3153,7 +3157,7 @@ on('vsOther', 'click', () => findRival(VSR && VSR.id));
 on('vsTc', 'click', e => { const b = e.target.closest('.tcO'); if (!b) return; VSTC = b.dataset.v; PP.tcOpen.vs = false; renderVsTc(); $('vsTc').querySelector('.tcSum')?.focus(); });
 on('pfSave', 'click', saveProfile);
 on('pfAlias', 'keydown', e => { if (e.key === 'Enter' && !e.isComposing) saveProfile(); });
-on('pfAlias', 'input', () => { $('pfErr').hidden = true; $('pfAlias').removeAttribute('aria-invalid'); renderPfPreview(); });
+on('pfAlias', 'input', () => { $('pfErr').hidden = true; $('pfAlias').removeAttribute('aria-invalid'); renderPfPreview(true); });
 window.addEventListener('resize', () => drawEloChart());
 document.addEventListener('keydown', e => {
   // El selector desplegado recibe Escape y Tab antes que la ventana que lo contiene.

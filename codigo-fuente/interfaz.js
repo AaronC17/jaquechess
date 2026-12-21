@@ -242,25 +242,42 @@ let LASTFOCUS = null;
 function modalBackground() { return [$('shell'), $('skip')]; }
 function openModal(id) {
   if (PROMO) resolvePromotion(0);
-  if (!$('mGame').hidden && id !== 'mGame') closeModals(true);
+  if ((!$('mGame').hidden && id !== 'mGame') || (!$('mProf').hidden && id !== 'mProf')) closeModals(true);
   if (!$('mOpts').hidden) resetSheetConfirm();
   if (!document.querySelector('.modal:not([hidden])')) LASTFOCUS = document.activeElement;
   document.querySelectorAll('.modal').forEach(m => { m.hidden = m.id !== id; });
-  modalBackground().forEach(el => { el.inert = true; });
+  if (id !== 'mProf') modalBackground().forEach(el => { el.inert = true; });
   const dialog = $(id);
+  if (id === 'mProf') watchProfileViewport(true);
   const body = dialog.querySelector('.mBody');
   if (body) body.scrollTop = 0;
   const f = id === 'mGame' ? $('tabPartida') : id === 'mProf' ? (isPhone() || PROF ? $('pfPortrait') : $('pfAlias')) :
     [...dialog.querySelectorAll('[aria-checked=true], .opt[aria-pressed=true]')].find(el => !el.disabled && el.getClientRects().length) ||
     dialog.querySelector('.mBody button, .mBody input, .mBody select, .mBody a') || dialog.querySelector('button');
   f?.focus({ preventScroll: true });
+  if (id === 'mProf') {
+    // El fondo ya queda cubierto y Tab se limita al diálogo. Evita propagar
+    // inert por todas las piezas y diagramas al abrir el perfil.
+    modalBackground().forEach(el => el.setAttribute('aria-hidden', 'true'));
+  }
 }
+document.addEventListener('focusin', e => {
+  if (!$('mProf').hidden && !e.target.closest('#mProf')) {
+    const target = $('pfCountryPicker').hidden ? $('mProf').querySelector('.mact:not([hidden]) button') : $('pfCountrySearch');
+    target?.focus({ preventScroll: true });
+  }
+});
 function closeModals(quiet) {
   const shown = document.querySelector('.modal:not([hidden])');
   if (!$('mEnd').hidden && !shown) { closeEnd(); return; }
   if (!shown) return;
   if (shown.id === 'mOpts') resetSheetConfirm();
-  if (shown.id === 'mProf') resetPhotoEditor();
+  if (shown.id === 'mProf') {
+    watchProfileViewport(false);
+    closeCountryPicker();
+    modalBackground().forEach(el => el.removeAttribute('aria-hidden'));
+    resetPhotoEditor();
+  }
   shown.hidden = true;
   modalBackground().forEach(el => { el.inert = false; });
   if (shown.id === 'mGame') {
@@ -1912,21 +1929,79 @@ function renderPfPick() {
   }
   renderPfPreview();
 }
-function renderPfPreview() {
+function renderPfPreview(aliasOnly = false) {
   const a = $('pfAlias').value.trim() || 'Tu alias';
-  $('pfAvatar').innerHTML = playerAvatar({ ...PF, alias: a }, 'lg');
+  if (!aliasOnly || (!PF.av && !PF.photo)) $('pfAvatar').innerHTML = playerAvatar({ ...PF, alias: a }, 'lg');
   $('pfInitials').textContent = initials(a);
   $('pfName').textContent = a;
   $('pfChars').textContent = $('pfAlias').value.length + '/20';
+  if (aliasOnly) return;
   $('pfWhere').textContent = countryName(PF.country);
   $('pfDesign').hidden = !!PF.photo;
   $('pfAdjust').hidden = $('pfRemove').hidden = !PF.photo;
   $('pfUpload').textContent = PF.photo ? 'Cambiar foto' : 'Subir foto';
   $('pfPortrait').setAttribute('aria-label', $('pfUpload').textContent + ' de perfil');
 }
+let profileFrame = 0, countryMatches = [];
+const countryRows = new Map();
+function sizeProfile() {
+  profileFrame = 0;
+  const modal = $('mProf'), view = window.visualViewport;
+  modal.classList.toggle('tight', (view?.height || innerHeight) < 240);
+  if (!view) return;
+  for (const [key, value] of [['top', view.offsetTop], ['left', view.offsetLeft], ['width', view.width], ['height', view.height]]) {
+    modal.style[key] = value + 'px';
+  }
+  if (document.activeElement === $('pfAlias') && view.height < innerHeight - 80) {
+    const body = modal.querySelector('.mBody');
+    const fields = $('pfFields').getBoundingClientRect(), box = body.getBoundingClientRect();
+    if (fields.bottom > box.bottom || fields.top < box.top) body.scrollTop += fields.top - box.top - 4;
+  }
+}
+function queueProfileSize() {
+  if (!profileFrame) profileFrame = requestAnimationFrame(sizeProfile);
+}
+function watchProfileViewport(open) {
+  const view = window.visualViewport || window;
+  if (open) {
+    sizeProfile();
+    view.addEventListener('resize', queueProfileSize);
+    view.addEventListener('scroll', queueProfileSize);
+  } else {
+    cancelAnimationFrame(profileFrame);
+    profileFrame = 0;
+    view.removeEventListener('resize', queueProfileSize);
+    view.removeEventListener('scroll', queueProfileSize);
+  }
+}
 function closeCountryPicker() {
-  $('pfCountryPicker').hidden = true;
+  const picker = $('pfCountryPicker');
+  if (picker.hidden) return;
+  picker.hidden = true;
+  $('mProf').querySelector('.mbox').inert = false;
   $('pfCountry').setAttribute('aria-expanded', 'false');
+  $('pfCountry').focus({ preventScroll: true });
+}
+function appendCountryRows(count = 20) {
+  const list = $('pfCountryResults'), start = list.childElementCount;
+  const rows = document.createDocumentFragment();
+  for (let i = start; i < Math.min(start + count, countryMatches.length); i++) {
+    const { code, label } = countryMatches[i];
+    let row = countryRows.get(code);
+    if (!row) {
+      row = document.createElement('li');
+      row.id = 'pfCountryOption-' + code;
+      row.dataset.country = code;
+      row.setAttribute('role', 'option');
+      row.innerHTML = '<span>' + esc(label) + '</span><small aria-hidden="true">' + code + '</small>';
+      countryRows.set(code, row);
+    }
+    row.setAttribute('aria-selected', code === PF.country);
+    row.setAttribute('aria-posinset', i + 1);
+    row.setAttribute('aria-setsize', countryMatches.length);
+    rows.append(row);
+  }
+  list.append(rows);
 }
 function renderCountryResults() {
   const input = $('pfCountrySearch'), list = $('pfCountryResults');
@@ -1937,14 +2012,20 @@ function renderCountryResults() {
   if (exact > 0) matches.unshift(...matches.splice(exact, 1));
   setText('pfCountryStatus', matches.length ? 'Resultados: ' + matches.length : 'No se encontraron países o territorios.');
   if (!query) matches.unshift({ code: '', label: 'Sin indicar' });
-  const active = query ? matches[0]?.code : PF.country;
-  list.innerHTML = matches.map(({ code, label }) =>
-    '<li id="pfCountryOption-' + code + '" role="option" data-country="' + code +
-    '" aria-selected="' + (code === PF.country) + '"><span>' + esc(label) + '</span><small aria-hidden="true">' + code + '</small></li>').join('');
+  if (!query && PF.country) {
+    const selected = matches.findIndex(entry => entry.code === PF.country);
+    if (selected > 1) matches.splice(1, 0, ...matches.splice(selected, 1));
+  }
+  $('pfCountryStatus').classList.toggle('empty', !matches.length);
+  const prev = $(input.getAttribute('aria-activedescendant'));
+  if (prev) delete prev.dataset.active;
   input.removeAttribute('aria-activedescendant');
+  countryMatches = matches;
+  list.replaceChildren();
+  appendCountryRows();
   list.scrollTop = 0;
-  const option = $('pfCountryOption-' + active);
-  if (option) focusCountryOption(option, !query);
+  const option = query ? list.firstChild : $('pfCountryOption-' + PF.country);
+  if (option) focusCountryOption(option, false);
 }
 function focusCountryOption(option, scroll) {
   const input = $('pfCountrySearch'), list = $('pfCountryResults');
@@ -1960,9 +2041,8 @@ function focusCountryOption(option, scroll) {
 function chooseCountry(option) {
   PF.country = option.dataset.country;
   setText('pfCountryValue', countryName(PF.country) || 'Sin indicar');
-  renderPfPreview();
+  $('pfWhere').textContent = countryName(PF.country);
   closeCountryPicker();
-  $('pfCountry').focus({ preventScroll: true });
 }
 for (const [id, key] of [['pfCol', 'col'], ['pfPiece', 'av']]) {
   on(id, 'click', e => {
@@ -2168,25 +2248,39 @@ on('pfCountry', 'click', () => {
   const picker = $('pfCountryPicker');
   if (!picker.hidden) { closeCountryPicker(); return; }
   picker.hidden = false;
+  $('mProf').querySelector('.mbox').inert = true;
   $('pfCountry').setAttribute('aria-expanded', 'true');
   $('pfCountrySearch').value = '';
   renderCountryResults();
-  $('pfCountrySearch').focus();
+  $('pfCountrySearch').focus({ preventScroll: true });
+});
+on('pfCountryClose', 'click', closeCountryPicker);
+on('pfCountryPicker', 'click', e => {
+  if (e.target === e.currentTarget) closeCountryPicker();
+});
+on('pfCountryPicker', 'keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Escape' && !e.isComposing) {
+    e.preventDefault();
+    closeCountryPicker();
+  } else keepDialogFocus(e, e.currentTarget);
+});
+on('pfCountryResults', 'scroll', e => {
+  const list = e.currentTarget;
+  if (list.childElementCount < countryMatches.length && list.scrollHeight - list.scrollTop - list.clientHeight < 320) appendCountryRows();
 });
 on('pfCountrySearch', 'input', renderCountryResults);
 on('pfCountrySearch', 'keydown', e => {
   if (e.isComposing) return;
   const active = $(e.currentTarget.getAttribute('aria-activedescendant')), list = $('pfCountryResults');
-  if (e.key === 'Escape') {
+  if (e.key === 'Enter') {
     e.preventDefault();
     e.stopPropagation();
-    closeCountryPicker();
-    $('pfCountry').focus({ preventScroll: true });
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
     if (active) chooseCountry(active);
   } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
+    if (e.key === 'ArrowDown' && active === list.lastElementChild) appendCountryRows();
+    if (e.key === 'ArrowUp' && !active?.previousElementSibling) appendCountryRows(countryMatches.length);
     const next = e.key === 'ArrowDown' ? active?.nextElementSibling || list.firstElementChild :
       active?.previousElementSibling || list.lastElementChild;
     if (next) focusCountryOption(next, true);
@@ -2196,12 +2290,6 @@ on('pfCountryResults', 'mousedown', e => e.preventDefault());
 on('pfCountryResults', 'click', e => {
   const option = e.target.closest('[data-country]');
   if (option) chooseCountry(option);
-});
-on('pfFields', 'focusout', e => {
-  if (e.relatedTarget && !e.relatedTarget.closest('#pfCountryField, #pfCountryPicker')) closeCountryPicker();
-});
-document.addEventListener('pointerdown', e => {
-  if (!$('pfCountryPicker').hidden && !e.target.closest('#pfCountryField, #pfCountryPicker')) closeCountryPicker();
 });
 on('mstrip', 'click', e => { const b = e.target.closest('.mv'); if (b) setView(+b.dataset.i + 1, false); });
 // El panel completo es el mismo que en escritorio. Solo cambia de contenedor:
