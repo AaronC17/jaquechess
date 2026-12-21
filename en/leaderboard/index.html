@@ -806,8 +806,11 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
 .ppResTx b { display: block; font: 650 15px/1.3 var(--text); }
 .ppResTx > span, #ppResumeW { display: block; margin-top: 3px; color: var(--mute); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
 #ppResumeW { margin-top: 6px; }
-.modeSeg { grid-template-columns: 1.34fr 1fr .8fr; }
+/* Tres pestañas iguales y el texto centrado: el punto de conexión cuelga a la derecha sin empujarlo. */
+.modeSeg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .modeSeg .segB { min-height: 40px; gap: 5px; padding-inline: 2px; }
+.modeSeg .segL { position: relative; }
+.modeSeg .segL .onDot { position: absolute; top: 50%; left: calc(100% + 5px); width: 7px; height: 7px; margin-top: -3.5px; }
 .modeSeg .segB .i { display: none; }
 .ppBody { display: flex; flex-direction: column; gap: 20px; }
 .fld { display: block; }
@@ -905,7 +908,9 @@ select:open, select.sel:focus-visible, .tcSum[aria-expanded=true], .pfFields .in
 .onStat { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--pan2); font-size: 13px; line-height: 1.4; }
 .netOff { display: grid; gap: 12px; }
 /* En línea: tarjeta con tu perfil y la sala, ritmos en cuadrícula y opciones en una fila. */
-#ppNet .netOn, #ppFriend .netOn { display: flex; flex-direction: column; gap: 20px; }
+#ppNet .netOn, #ppFriend .netOn { display: flex; flex-direction: column; gap: 26px; }
+:is(#ppNet, #ppFriend) .lbl, :is(#ppNet, #ppFriend) .lblRow { margin-bottom: 12px; }
+:is(#ppNet, #ppFriend) .lblRow .lbl { margin: 0; }
 .frIc { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--area2); color: var(--accent); }
 .frIc .i { width: 22px; height: 22px; }
 .frHero .onMe { align-items: flex-start; }
@@ -4714,7 +4719,7 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 </div>
 <div class="seg modeSeg" role="tablist" aria-label="Who you play against" id="ppMode">
 <button class="segB" role="tab" type="button" id="ppTabCpu" aria-controls="ppCpu" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-cpu"/></svg>Computer</button>
-<button class="segB" role="tab" type="button" id="ppTabNet" aria-controls="ppNet" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Online<span class="onDot" id="ppDot" aria-hidden="true"></span></button>
+<button class="segB" role="tab" type="button" id="ppTabNet" aria-controls="ppNet" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span class="segL">Online<span class="onDot" id="ppDot" aria-hidden="true"></span></span></button>
 <button class="segB" role="tab" type="button" id="ppTabFriend" aria-controls="ppFriend" aria-selected="false" tabindex="-1"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Friend</button>
 </div>
 <div class="ppBody" id="ppCpu" role="tabpanel" aria-labelledby="ppTabCpu">
@@ -12751,7 +12756,7 @@ function pwaInit() {
     // service worker nuevo (build.py pone la misma versión aquí y en sw.js). Solo hay que recargar si esta
     // página vino de la copia vieja (sin conexión o con la red muy lenta).
     const ch = new MessageChannel();
-    ch.port1.onmessage = e => { if (!String(e.data).endsWith('19e69eeedc9b')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
+    ch.port1.onmessage = e => { if (!String(e.data).endsWith('34079165186f')) toast('A new version of JaqueChess is available: reload the page to use it.'); };
     try { sw.postMessage('version', [ch.port2]); } catch (e) {}
   });
 }
