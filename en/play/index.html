@@ -1538,6 +1538,10 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .vsE b { color: var(--ink); font: 700 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
 .vsE .up { color: var(--good); } .vsE .down { color: var(--red); }
 #pfForm, #pfDesign { display: grid; gap: 20px; }
+#pfAccount { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#pfAccount .small { flex-basis: 100%; margin: 0; }
+#pfAccount :is(#pfGoogleUser, #pfGoogleStatus):empty { display: none; }
+#pfGoogleUser { overflow-wrap: anywhere; }
 #pfDesign { padding-top: 16px; border-top: 1px solid var(--line); }
 .pfPreview { display: flex; align-items: center; gap: 22px; padding: 20px 22px; border-radius: 12px; }
 .pfPreview.dragging { outline: 3px dashed var(--teal); outline-offset: -5px; }
@@ -4704,6 +4708,13 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 <div class="mBody">
 <div id="pfForm">
 <p class="mIntro" id="pfLead" hidden></p>
+<div id="pfAccount" hidden>
+  <button type="button" class="btn" id="pfGoogle">Continue with Google</button>
+  <b id="pfGoogleUser"></b>
+  <button type="button" class="btn" id="pfGoogleOut" hidden>Sign out of Google</button>
+  <p class="small">Your profile and game progress are saved in this browser.</p>
+  <p class="small" id="pfGoogleStatus" role="status"></p>
+</div>
 <div class="pfPreview homeJournal" id="pfDrop">
 <button id="pfPortrait" type="button" aria-label="Upload a profile photo"><span id="pfAvatar"></span><span class="pfCamera"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span></button>
 <div><b id="pfName"></b><span id="pfWhere"></span>
@@ -8518,6 +8529,7 @@ function openProf(next) {
   showCrop(false);
   renderPfPick();
   openModal('mProf');
+  initGoogleAccount();
 }
 function saveProfile() {
   if ($('pfSave').disabled || $('pfForm').hidden) return;
@@ -11806,6 +11818,80 @@ on('pfUse', 'click', () => {
   renderPfPreview();
   cancelCrop();
 });
+
+// Configuración pública de la app web. El SDK administra la sesión de Google.
+const FIREBASE_WEB = {"apiKey": "AIzaSyCaEmTrMGhbZJ20wV64OF65Y6LvChdXPnQ", "authDomain": "jaquechess-85772.firebaseapp.com", "projectId": "jaquechess-85772", "appId": "1:898748787288:web:d102c91eb7ad7878a5382d"};
+let googleAccount = null, googleAuth = null, googleSDK = null, googleBusy = false;
+
+function renderGoogleAccount() {
+  const signIn = $('pfGoogle'), signOut = $('pfGoogleOut');
+  signIn.hidden = !!googleAccount;
+  signOut.hidden = !googleAccount;
+  signIn.disabled = signOut.disabled = googleBusy;
+  setText('pfGoogleUser', googleAccount ? googleAccount.displayName || googleAccount.email || 'Google' : '');
+}
+
+async function initGoogleAccount() {
+  if (!FIREBASE_WEB || location.protocol !== 'https:') return;
+  $('pfAccount').hidden = false;
+  if (googleAuth || googleBusy) return;
+  googleBusy = true;
+  renderGoogleAccount();
+  try {
+    const [app, sdk] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js')
+    ]);
+    const auth = sdk.getAuth(app.initializeApp(FIREBASE_WEB, 'jaquechess'));
+    auth.languageCode = document.documentElement.lang;
+    await auth.authStateReady();
+    googleAuth = auth;
+    googleSDK = sdk;
+    googleAccount = auth.currentUser;
+    sdk.onAuthStateChanged(auth, user => {
+      googleAccount = user;
+      renderGoogleAccount();
+    });
+  } catch {
+    setText('pfGoogleStatus', 'Could not load Google sign-in. Try again.');
+  } finally {
+    googleBusy = false;
+    renderGoogleAccount();
+  }
+}
+
+async function changeGoogleSession() {
+  if (googleBusy) return;
+  setText('pfGoogleStatus', '');
+  if (!googleAuth) { await initGoogleAccount(); return; }
+  googleBusy = true;
+  renderGoogleAccount();
+  try {
+    if (googleAccount) {
+      await googleSDK.signOut(googleAuth);
+      setText('pfGoogleStatus', 'Signed out of Google.');
+    } else {
+      const provider = new googleSDK.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const { user } = await googleSDK.signInWithPopup(googleAuth, provider);
+      const alias = user.displayName?.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 20).trim();
+      if (!$('mProf').hidden && !$('pfAlias').value.trim() && alias?.length >= 3) {
+        $('pfAlias').value = alias;
+        renderPfPreview();
+      }
+      setText('pfGoogleStatus', 'Signed in with Google.');
+    }
+  } catch (error) {
+    if (error.code === 'auth/popup-blocked') setText('pfGoogleStatus', 'Your browser blocked the Google window. Allow pop-ups and try again.');
+    else if (error.code !== 'auth/popup-closed-by-user') setText('pfGoogleStatus', 'Could not change your Google session. Try again.');
+  } finally {
+    googleBusy = false;
+    renderGoogleAccount();
+  }
+}
+
+on('pfGoogle', 'click', changeGoogleSession);
+on('pfGoogleOut', 'click', changeGoogleSession);
 
 // ───── App instalable: manifiesto (solo con servidor) y service worker (solo en contextos seguros).
 function pwaInit() {

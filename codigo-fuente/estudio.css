@@ -1462,6 +1462,10 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .vsE b { color: var(--ink); font: 700 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
 .vsE .up { color: var(--good); } .vsE .down { color: var(--red); }
 #pfForm, #pfDesign { display: grid; gap: 20px; }
+#pfAccount { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#pfAccount .small { flex-basis: 100%; margin: 0; }
+#pfAccount :is(#pfGoogleUser, #pfGoogleStatus):empty { display: none; }
+#pfGoogleUser { overflow-wrap: anywhere; }
 #pfDesign { padding-top: 16px; border-top: 1px solid var(--line); }
 .pfPreview { display: flex; align-items: center; gap: 22px; padding: 20px 22px; border-radius: 12px; }
 .pfPreview.dragging { outline: 3px dashed var(--teal); outline-offset: -5px; }

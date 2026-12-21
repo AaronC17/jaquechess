@@ -1,5 +1,13 @@
 {
  "textos": {
+  "Cerrar sesión de Google": "Sign out of Google",
+  "Continuar con Google": "Continue with Google",
+  "El navegador bloqueó la ventana de Google. Permite ventanas emergentes y vuelve a intentarlo.": "Your browser blocked the Google window. Allow pop-ups and try again.",
+  "El perfil y el progreso de juego se guardan en este navegador.": "Your profile and game progress are saved in this browser.",
+  "No se pudo cambiar la sesión de Google. Vuelve a intentarlo.": "Could not change your Google session. Try again.",
+  "No se pudo cargar el acceso con Google. Vuelve a intentarlo.": "Could not load Google sign-in. Try again.",
+  "Sesión de Google cerrada.": "Signed out of Google.",
+  "Sesión de Google iniciada.": "Signed in with Google.",
   " %": "%",
   " % <span>precisión</span></small>": "% <span>accuracy</span></small>",
   " % al ": "% to ",

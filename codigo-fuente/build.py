@@ -99,8 +99,10 @@ def montar(idioma):
     js = (lambda n: leer(n)) if idioma == 'es' else (lambda n: TR.js(n, leer(n)))
     eng, hnd, app = leer('engine.js'), js('handle.js'), js('app.js')
     eng = motor_local(eng, hnd)
-    interfaz = '\n'.join(js(f) for f in ('estudios.js', 'interfaz.js', 'archivo.js', 'foto.js'))
+    interfaz = '\n'.join(js(f) for f in ('estudios.js', 'interfaz.js', 'archivo.js', 'foto.js', 'cuenta.js'))
     app = app.replace('/*INTERFAZ*/', interfaz).replace('/*EN_LINEA*/', js('enlinea.js'))
+    cuenta = json.loads(leer('firebase-web.json')) if os.path.isfile(os.path.join(AQUI, 'firebase-web.json')) else None
+    app = app.replace('/*FIREBASE_WEB*/ null', json.dumps(cuenta).replace('<', '\\u003c'))
     app = app.replace('/*SONIDOS*/', SONIDOS).replace('/*APERTURAS*/', APERTURAS)
     app = app.replace('/*APERTURAS_OTRO_IDIOMA*/', json.dumps(otro_idioma(idioma), ensure_ascii=False)[1:-1])
     page = leer('page.html')

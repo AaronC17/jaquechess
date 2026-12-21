@@ -2325,6 +2325,7 @@ function openProf(next) {
   showCrop(false);
   renderPfPick();
   openModal('mProf');
+  initGoogleAccount();
 }
 function saveProfile() {
   if ($('pfSave').disabled || $('pfForm').hidden) return;

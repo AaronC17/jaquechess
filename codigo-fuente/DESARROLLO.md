@@ -122,6 +122,8 @@ En `localStorage`, con claves que empiezan por `ajz-`: ajustes (`ajz-set`, tambi
 
 ## Publicarla en tu propia web
 
+**Acceso con Google:** en Firebase, registra una app web, habilita Google en Authentication y añade el dominio público de JaqueChess en **Dominios autorizados**. Guarda el objeto de configuración pública de la app web como `codigo-fuente/firebase-web.json` y vuelve a compilar. No uses una clave de cuenta de servicio. Sin ese archivo o fuera de HTTPS, el botón no aparece. Firebase administra la sesión; el alias, las partidas, el Elo y el progreso siguen guardados en el navegador.
+
 Sin juego en línea: sube `index.html`, `manifest.webmanifest`, `sw.js`, `robots.txt`, `sitemap.xml` y las carpetas `iconos`, `stockfish`, `en` y las de cada sección (`jugar`, `ejercicios`, `aprender`, `analizar`, `clasificacion` y `progreso`) a cualquier hosting de páginas estáticas, en la raíz del dominio: las direcciones de las secciones empiezan en `/`. `vercel.json` configura Vercel como proyecto estático que publica los archivos compilados desde la raíz; `.vercelignore` omite el código fuente del paquete publicado, el servidor local y los datos.
 
 Con juego en línea: publica la carpeta completa en un servicio que ejecute Node.js (Render, Railway, Fly.io o un VPS) con `node servidor.js`. Usa la variable `PORT` si el servicio la define y guarda el Elo en `datos/` (o en `CASILLA_DATOS`). Aunque Vercel admite WebSockets en Functions, este servidor guarda el estado de partidas y jugadores en memoria y en archivos; el despliegue estático de Vercel no aloja ese backend ni conserva esos datos.
