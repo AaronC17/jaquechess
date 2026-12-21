@@ -1588,6 +1588,22 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .pfActions .lnk:hover { text-decoration: underline; }
 .pfPreview :focus-visible { outline-color: #fff1ce; }
 .pfFields { display: grid; grid-template-columns: 1.12fr 1fr; gap: 16px; }
+.pfFields > div { min-width: 0; }
+#pfCountry { display: flex; align-items: center; gap: 8px; min-height: 44px; text-align: left; cursor: pointer; }
+#pfCountry > .i { flex: none; width: 18px; height: 18px; color: var(--mute); }
+#pfCountryValue { flex: 1; overflow-wrap: anywhere; }
+.pfCountryChevron { rotate: 90deg; }
+#pfCountry[aria-expanded=true] .pfCountryChevron { rotate: -90deg; }
+#pfCountryPicker { grid-column: 1 / -1; padding: 8px; border: 1px solid var(--line2); border-radius: 12px; background: var(--pan2); }
+.pfCountrySearch { position: relative; }
+.pfCountrySearch > .i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--mute); pointer-events: none; }
+#pfCountrySearch { width: 100%; min-height: 44px; padding: 6px 12px 6px 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--pan); color: var(--ink); font: 500 16px var(--text); }
+#pfCountryStatus { margin: 8px 6px 4px; color: var(--mute); }
+#pfCountryResults { list-style: none; margin: 0; padding: 0; max-height: min(192px, 29dvh); overflow-y: auto; overscroll-behavior: contain; }
+#pfCountryResults > li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 6px 10px; border-radius: 7px; cursor: pointer; overflow-wrap: anywhere; }
+#pfCountryResults > li:is(:hover, [data-active]) { background: var(--area2); }
+#pfCountryResults > [aria-selected=true] { color: var(--accent); font-weight: 700; }
+#pfCountryResults small { color: var(--mute); }
 #pfForm .lbl, #pfCrop .lbl { font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ink); }
 #pfForm .lbl span { color: var(--mute); font-size: 13px; }
 #pfChars, #pfZoomVal { float: right; font-variant-numeric: tabular-nums; }

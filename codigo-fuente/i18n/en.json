@@ -1,6 +1,12 @@
 {
  "textos": {
   "Cerrar sesión": "Sign out",
+  "Buscar país o territorio": "Search for a country or territory",
+  "Países y territorios": "Countries and territories",
+  "No se encontraron países o territorios.": "No countries or territories found.",
+  "Resultados: ": "Results: ",
+  "Otro país": "Other country",
+  "Sin indicar": "Not specified",
   "Cerrar sesión de Google": "Sign out of Google",
   "Continuar con Google": "Continue with Google",
   "El navegador bloqueó la ventana de Google. Permite ventanas emergentes y vuelve a intentarlo.": "Your browser blocked the Google window. Allow pop-ups and try again.",
@@ -1813,48 +1819,6 @@
    "veces": 1
   },
   {
-   "archivo": "app.js",
-   "buscar": "const COUNTRIES = [",
-   "poner": "const CN_EN = {\"Brasil\": \"Brazil\", \"España\": \"Spain\", \"Estados Unidos\": \"United States\", \"México\": \"Mexico\", \"Panamá\": \"Panama\", \"Perú\": \"Peru\", \"República Dominicana\": \"Dominican Republic\", \"Otro país\": \"Other country\"};\nconst cn = c => CN_EN[c] || c;\nconst COUNTRIES = [",
-   "veces": 1
-  },
-  {
-   "archivo": "app.js",
-   "buscar": "esc(PROF.country)",
-   "poner": "esc(cn(PROF.country))",
-   "veces": 1
-  },
-  {
-   "archivo": "app.js",
-   "buscar": "esc(r.country)",
-   "poner": "esc(cn(r.country))",
-   "veces": 1
-  },
-  {
-   "archivo": "app.js",
-   "buscar": "'>' + esc(c) + '</option>'",
-   "poner": "'>' + esc(cn(c)) + '</option>'",
-   "veces": 1
-  },
-  {
-   "archivo": "interfaz.js",
-   "buscar": "O ? (O.opp.country || cap1(colName(color))) : R ? R.country +",
-   "poner": "O ? (cn(O.opp.country) || cap1(colName(color))) : R ? cn(R.country) +",
-   "veces": 1
-  },
-  {
-   "archivo": "interfaz.js",
-   "buscar": "const sub = PROF?.country ||",
-   "poner": "const sub = cn(PROF?.country) ||",
-   "veces": 1
-  },
-  {
-   "archivo": "interfaz.js",
-   "buscar": "(p.country ? '<span>' + esc(p.country) + '</span>' : '')",
-   "poner": "(p.country ? '<span>' + esc(cn(p.country)) + '</span>' : '')",
-   "veces": 1
-  },
-  {
    "archivo": "page.html",
    "buscar": "<meta name=\"claude:search\" content=\"Aplicación gratuita para aprender ajedrez jugando contra la computadora o contra personas, en español: cada jugada recibe una nota honesta con la explicación de por qué fue buena o mala, la partida termina con lecciones concretas y puedes practicar tus propios errores. Incluye probabilidad de ganar, precisión, ejercicios de jaque mate, variantes y Elo.\">",
    "poner": "<meta name=\"claude:search\" content=\"Free app to learn chess by playing against the computer or other people: every move gets an honest grade with an explanation of why it was good or bad, each game ends with concrete lessons and you can practice your own mistakes. Includes winning chances, accuracy, checkmate puzzles, variants and ratings.\">",
@@ -1882,13 +1846,8 @@
  "saltar": [
   {
    "archivo": "app.js",
-   "desde": "const CN_EN = {",
-   "hasta": "};"
-  },
-  {
-   "archivo": "app.js",
-   "desde": "const COUNTRIES = [",
-   "hasta": "];"
+   "desde": "const COUNTRY_CODES =",
+   "hasta": "function countryCode("
   },
   {
    "archivo": "enlinea.js",

@@ -57,7 +57,7 @@ async function netProbe() {
   renderNet();
 }
 function netHello() {
-  netSend({ t: 'hello', token: netToken(), name: PROF?.alias || '', country: PROF?.country || '', av: PROF?.av, col: PROF?.col, photo: PROF?.photo });
+  netSend({ t: 'hello', token: netToken(), name: PROF?.alias || '', country: countryForNetwork(PROF?.country), av: PROF?.av, col: PROF?.col, photo: PROF?.photo });
 }
 function netConnect() {
   if (NET.ws || !NET.ok || NET.replaced) return;
@@ -302,7 +302,7 @@ setInterval(() => { if (NET.seek && idle() && PP.mode === 'net' && ROUTE === 'ju
 // The server keeps the name it got in "hello": refresh it before seeking.
 function netSyncName() {
   if (!NET.me || !PROF) return;
-  const profile = { name: PROF.alias, country: PROF.country || '', av: PROF.av, col: PROF.col, photo: PROF.photo };
+  const profile = { name: PROF.alias, country: countryForNetwork(PROF.country), av: PROF.av, col: PROF.col, photo: PROF.photo };
   if (Object.keys(profile).some(k => NET.me[k] !== profile[k])) {
     netHello();
     Object.assign(NET.me, profile);

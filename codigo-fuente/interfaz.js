@@ -570,7 +570,7 @@ function updateCard(bar, color) {
   if (!line && G.study) line = sn.t === color && !(G.over && live()) ? '<span>Juegan ahora</span>' : '';
   else if (!line && !isMe && !O && !G.comp && G.kind === 'play' && !G.title) {
     line = '<span class="cpuLevel"><span>Nivel </span>' + LEVELS[G.level].name + '<span> · ' + colName(color) + '</span></span>';
-  } else if (!line) line = '<span>' + esc(isMe ? (G.mode === 'puzzle' ? 'Juegas con ' + colName(color) : cap1(colName(color))) : O ? (O.opp.country || cap1(colName(color))) : R ? R.country + ' · Computadora' : G.comp ? 'Nivelación · ' + colName(color) : cap1(colName(color))) + '</span>';
+  } else if (!line) line = '<span>' + esc(isMe ? (G.mode === 'puzzle' ? 'Juegas con ' + colName(color) : cap1(colName(color))) : O ? (countryName(O.opp.country) || cap1(colName(color))) : R ? countryName(R.country) + ' · Computadora' : G.comp ? 'Nivelación · ' + colName(color) : cap1(colName(color))) + '</span>';
   if (!isMe && O && O.goneAt && !G.over) {
     const left = Math.max(0, Math.ceil((O.goneAt + O.claimMs - Date.now()) / 1000));
     line = '<span class="pnote">' + (left ? 'Sin conexión · ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'Sin conexión') + '</span>';
@@ -1806,7 +1806,7 @@ on('stMore', 'click', () => {
 });
 function renderStats() {
   const t = ST, games = t.played > 0 || H.length > 0, days = activeDays(), streak = daysStreak(days), nr = netBestRating();
-  const sub = PROF?.country || (PROF ? 'Desde ' + new Date(PROF.created).toLocaleDateString('es', { month: 'short', year: 'numeric' }) : '');
+  const sub = countryName(PROF?.country) || (PROF ? 'Desde ' + new Date(PROF.created).toLocaleDateString('es', { month: 'short', year: 'numeric' }) : '');
   $('stProfile').innerHTML = (PROF ? profAvatar('lg') : playerAvatar({ col: 0, av: 1 }, 'lg')) +
     '<span><b>' + esc(PROF?.alias || 'Invitado') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') +
     '<span class="phEdit">' + ic(PROF ? 'edit' : 'user') + (PROF ? 'Editar perfil' : 'Crear perfil') + '</span></span>';
@@ -1918,11 +1918,51 @@ function renderPfPreview() {
   $('pfInitials').textContent = initials(a);
   $('pfName').textContent = a;
   $('pfChars').textContent = $('pfAlias').value.length + '/20';
-  $('pfWhere').textContent = $('pfCountry').value || '';
+  $('pfWhere').textContent = countryName(PF.country);
   $('pfDesign').hidden = !!PF.photo;
   $('pfAdjust').hidden = $('pfRemove').hidden = !PF.photo;
   $('pfUpload').textContent = PF.photo ? 'Cambiar foto' : 'Subir foto';
   $('pfPortrait').setAttribute('aria-label', $('pfUpload').textContent + ' de perfil');
+}
+function closeCountryPicker() {
+  $('pfCountryPicker').hidden = true;
+  $('pfCountry').setAttribute('aria-expanded', 'false');
+}
+function renderCountryResults() {
+  const input = $('pfCountrySearch'), list = $('pfCountryResults');
+  const query = countryKey(input.value), words = query.split(' ');
+  const matches = countries().ordered.filter(entry => !query || entry.code.toLowerCase() === query ||
+    entry.terms.some(term => words.every(word => term.includes(word))));
+  const exact = matches.findIndex(entry => entry.code.toLowerCase() === query || entry.terms.includes(query));
+  if (exact > 0) matches.unshift(...matches.splice(exact, 1));
+  setText('pfCountryStatus', matches.length ? 'Resultados: ' + matches.length : 'No se encontraron países o territorios.');
+  if (!query) matches.unshift({ code: '', label: 'Sin indicar' });
+  const active = query ? matches[0]?.code : PF.country;
+  list.innerHTML = matches.map(({ code, label }) =>
+    '<li id="pfCountryOption-' + code + '" role="option" data-country="' + code +
+    '" aria-selected="' + (code === PF.country) + '"><span>' + esc(label) + '</span><small aria-hidden="true">' + code + '</small></li>').join('');
+  input.removeAttribute('aria-activedescendant');
+  list.scrollTop = 0;
+  const option = $('pfCountryOption-' + active);
+  if (option) focusCountryOption(option, !query);
+}
+function focusCountryOption(option, scroll) {
+  const input = $('pfCountrySearch'), list = $('pfCountryResults');
+  const prev = $(input.getAttribute('aria-activedescendant'));
+  if (prev) delete prev.dataset.active;
+  option.dataset.active = '';
+  input.setAttribute('aria-activedescendant', option.id);
+  if (!scroll) return;
+  const item = option.getBoundingClientRect(), box = list.getBoundingClientRect();
+  if (item.top < box.top) list.scrollTop += item.top - box.top;
+  else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom;
+}
+function chooseCountry(option) {
+  PF.country = option.dataset.country;
+  setText('pfCountryValue', countryName(PF.country) || 'Sin indicar');
+  renderPfPreview();
+  closeCountryPicker();
+  $('pfCountry').focus({ preventScroll: true });
 }
 for (const [id, key] of [['pfCol', 'col'], ['pfPiece', 'av']]) {
   on(id, 'click', e => {
@@ -1971,7 +2011,7 @@ function rankTable(rows, online) {
     const action = challenge && !me ? '<button type="button" class="rankChallenge" data-rv="' + p.id + '" aria-label="Retar a ' + esc(p.name) + ', Elo ' + p.elo + '"><span>Retar</span>' + ic('next') + '</button>' : '';
     return '<tr' + (me ? ' class="me"' + (online ? '' : ' id="rkMeRow" tabindex="-1"') : '') + '><td><span class="lpos' + (pos <= 3 ? ' medal place' + pos : '') + '">' + pos + '</span></td>' +
       '<th scope="row"><div class="rankPlayer">' + portrait + '<div><b>' + esc(p.name) + (me && PROF ? ' <em class="ia you">Tú</em>' : '') + '</b>' +
-      (p.country ? '<span>' + esc(p.country) + '</span>' : '') + '</div></div></th>' +
+      (p.country ? '<span>' + esc(countryName(p.country)) + '</span>' : '') + '</div></div></th>' +
       '<td class="rankStyle">' + (online ? p.games : esc(p.style)) + '</td><td class="rankScore">' + (online ? p.rating : p.elo) + '</td>' +
       (challenge ? '<td class="rankAction">' + action + '</td>' : '') + '</tr>';
   });
@@ -2124,7 +2164,45 @@ on('bEndAgain', 'click', endAgain);
 on('bAfterAgain', 'click', endAgain);
 on('bEndNew', 'click', endNew);
 on('bAfterNew', 'click', endNew);
-on('pfCountry', 'change', renderPfPreview);
+on('pfCountry', 'click', () => {
+  const picker = $('pfCountryPicker');
+  if (!picker.hidden) { closeCountryPicker(); return; }
+  picker.hidden = false;
+  $('pfCountry').setAttribute('aria-expanded', 'true');
+  $('pfCountrySearch').value = '';
+  renderCountryResults();
+  $('pfCountrySearch').focus();
+});
+on('pfCountrySearch', 'input', renderCountryResults);
+on('pfCountrySearch', 'keydown', e => {
+  if (e.isComposing) return;
+  const active = $(e.currentTarget.getAttribute('aria-activedescendant')), list = $('pfCountryResults');
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeCountryPicker();
+    $('pfCountry').focus({ preventScroll: true });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (active) chooseCountry(active);
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const next = e.key === 'ArrowDown' ? active?.nextElementSibling || list.firstElementChild :
+      active?.previousElementSibling || list.lastElementChild;
+    if (next) focusCountryOption(next, true);
+  }
+});
+on('pfCountryResults', 'mousedown', e => e.preventDefault());
+on('pfCountryResults', 'click', e => {
+  const option = e.target.closest('[data-country]');
+  if (option) chooseCountry(option);
+});
+on('pfFields', 'focusout', e => {
+  if (e.relatedTarget && !e.relatedTarget.closest('#pfCountryField, #pfCountryPicker')) closeCountryPicker();
+});
+document.addEventListener('pointerdown', e => {
+  if (!$('pfCountryPicker').hidden && !e.target.closest('#pfCountryField, #pfCountryPicker')) closeCountryPicker();
+});
 on('mstrip', 'click', e => { const b = e.target.closest('.mv'); if (b) setView(+b.dataset.i + 1, false); });
 // El panel completo es el mismo que en escritorio. Solo cambia de contenedor:
 // la planilla, el análisis y los botones conservan su estado y sus eventos.

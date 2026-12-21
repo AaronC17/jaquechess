@@ -150,7 +150,57 @@ const RIVALS = [
 ];
 const TIERS = [[0, 'Novato'], [800, 'Aficionado'], [1200, 'Jugador de club'], [1600, 'Experto'], [2000, 'Maestro']];
 const tierOf = e => { let t = TIERS[0][1]; for (const [m, n] of TIERS) if (e >= m) t = n; return t; };
-const COUNTRIES = ['Argentina', 'Bolivia', 'Brasil', 'Chile', 'Colombia', 'Costa Rica', 'Cuba', 'Ecuador', 'El Salvador', 'España', 'Estados Unidos', 'Guatemala', 'Honduras', 'México', 'Nicaragua', 'Panamá', 'Paraguay', 'Perú', 'Puerto Rico', 'República Dominicana', 'Uruguay', 'Venezuela', 'Otro país'];
+// ISO 3166-1 alpha-2 y XK (código de uso habitual en CLDR para Kosovo).
+const COUNTRY_CODES = new Set(`
+  AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
+  BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
+  CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ
+  DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
+  GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY
+  HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP
+  KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY
+  MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ
+  NA NC NE NF NG NI NL NO NP NR NU NZ OM
+  PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW
+  SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ
+  TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ
+  VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW
+`.trim().split(/\s+/));
+const foldSearch = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const countryKey = s => foldSearch(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+let countryData;
+function countries() {
+  if (countryData) return countryData;
+  const lang = document.documentElement.lang;
+  const es = new Intl.DisplayNames('es', { type: 'region' });
+  const en = new Intl.DisplayNames('en', { type: 'region' });
+  const aliases = { US: ['EEUU', 'EE. UU.', 'USA'], GB: ['UK', 'Great Britain', 'Gran Bretaña'], AE: ['UAE', 'EAU'], NL: ['Holanda', 'Holland'], CZ: ['República Checa', 'Czech Republic'], TR: ['Turkey', 'Turquía'] };
+  const names = new Map(), codes = new Map();
+  for (const code of COUNTRY_CODES) {
+    const spanish = es.of(code), english = en.of(code);
+    const terms = [spanish, english, ...(aliases[code] || [])].map(countryKey);
+    for (const term of terms) names.set(term, code);
+    codes.set(code, { code, label: lang === 'en' ? english : spanish, spanish, terms });
+  }
+  const collator = new Intl.Collator(lang);
+  const ordered = [...codes.values()].sort((a, b) => collator.compare(a.label, b.label));
+  return (countryData = { codes, names, ordered });
+}
+function countryCode(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  const key = value.trim().toUpperCase();
+  if (COUNTRY_CODES.has(key)) return key;
+  if (key === 'ZZ' || key === 'OTRO PAÍS' || key === 'OTHER COUNTRY') return 'ZZ';
+  return countries().names.get(countryKey(value)) || '';
+}
+function countryName(value) {
+  const code = countryCode(value);
+  return code === 'ZZ' ? 'Otro país' : code ? countries().codes.get(code).label : value || '';
+}
+// El protocolo de la partida sigue enviando nombres, también para clientes antiguos.
+function countryForNetwork(value) {
+  return value === 'ZZ' ? 'Otro país' : value ? countries().codes.get(value)?.spanish || '' : '';
+}
 const AVC = ['#774426', '#a34931', '#424154', '#405d9a', '#854167', '#986120'];
 const AVN = ['Nogal', 'Terracota', 'Pizarra', 'Zafiro', 'Ciruela', 'Ámbar'];
 const PLACE_ELO = 1100;
@@ -239,7 +289,7 @@ function profilePhoto(value) {
 }
 function normProf(p) {
   if (!p || typeof p.alias !== 'string' || !p.alias.trim()) return null;
-  return { alias: p.alias.trim().slice(0, 20), country: COUNTRIES.includes(p.country) ? p.country : '', av: p.av >= 1 && p.av <= 6 ? p.av | 0 : 0, col: p.col >= 0 && p.col < AVC.length ? p.col | 0 : 0, photo: profilePhoto(p.photo), created: +p.created || Date.now() };
+  return { alias: p.alias.trim().slice(0, 20), country: countryCode(p.country), av: p.av >= 1 && p.av <= 6 ? p.av | 0 : 0, col: p.col >= 0 && p.col < AVC.length ? p.col | 0 : 0, photo: profilePhoto(p.photo), created: +p.created || Date.now() };
 }
 function normRT(o) {
   if (!o || typeof o.elo !== 'number' || !isFinite(o.elo)) return null;
@@ -2375,8 +2425,8 @@ function openVs(r) {
   VSR = r;
   const [dw, dd, dl] = [1, .5, 0].map(sc => glickoStep(RT.elo, RT.rd, r.elo, sc).elo - RT.elo);
   const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
-  $('vsMe').innerHTML = profAvatar('lg') + '<b class="vsN">' + esc(PROF.alias) + '</b><span>Elo ' + eloTx(RT) + '</span>' + (PROF.country ? '<span>' + esc(PROF.country) + '</span>' : '');
-  $('vsRiv').innerHTML = rivAvatar(r, 'lg') + '<b class="vsN">' + esc(r.name) + '</b><span>Elo ' + r.elo + '</span><span>' + esc(r.country) + '</span>';
+  $('vsMe').innerHTML = profAvatar('lg') + '<b class="vsN">' + esc(PROF.alias) + '</b><span>Elo ' + eloTx(RT) + '</span>' + (PROF.country ? '<span>' + esc(countryName(PROF.country)) + '</span>' : '');
+  $('vsRiv').innerHTML = rivAvatar(r, 'lg') + '<b class="vsN">' + esc(r.name) + '</b><span>Elo ' + r.elo + '</span><span>' + esc(countryName(r.country)) + '</span>';
   $('vsStyle').textContent = r.style;
   $('vsE').innerHTML = '<span>Si ganas <b class="up">' + sg(dw) + '</b></span><span>Tablas <b>' + sg(dd) + '</b></span><span>Si pierdes <b class="down">' + sg(dl) + '</b></span>';
   renderVsTc();
@@ -2411,9 +2461,10 @@ let PF = { col: 0, av: 2 }, PFNEXT = null;
 function openProf(next) {
   closeModals();
   PFNEXT = typeof next === 'function' ? next : null;
-  PF = { col: PROF?.col ?? 0, av: PROF?.av ?? 2, photo: PROF?.photo || '' };
+  PF = { col: PROF?.col ?? 0, av: PROF?.av ?? 2, photo: PROF?.photo || '', country: PROF?.country || '' };
   $('pfAlias').value = PROF ? PROF.alias : '';
-  $('pfCountry').innerHTML = '<option value="">Sin indicar</option>' + COUNTRIES.map(c => '<option' + (PROF && PROF.country === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  closeCountryPicker();
+  setText('pfCountryValue', countryName(PF.country) || 'Sin indicar');
   $('pfLead').hidden = !PFNEXT;
   $('pfLead').textContent = PFNEXT ? 'Elige un alias para jugar en línea o disputar retos con Elo.' : '';
   $('pfPrivacy').textContent = NET.ok ? 'Tu alias, país y avatar se verán en las partidas y la clasificación en línea.' : 'Tu perfil se guarda en este navegador.';
@@ -2430,7 +2481,7 @@ function saveProfile() {
   const a = $('pfAlias').value.trim().replace(/\s+/g, ' '), err = $('pfErr');
   if (a.length < 3 || a.length > 20 || !/^[\p{L}\p{N} _.-]+$/u.test(a)) { err.textContent = 'Usa entre 3 y 20 letras o números. También valen espacios, puntos y guiones.'; err.hidden = false; $('pfAlias').setAttribute('aria-invalid', 'true'); $('pfAlias').focus(); return; }
   const isNew = !PROF, nx = PFNEXT;
-  if (!saveProf({ alias: a, country: $('pfCountry').value, av: PF.av, col: PF.col, photo: PF.photo, created: PROF ? PROF.created : Date.now() })) {
+  if (!saveProf({ alias: a, country: PF.country, av: PF.av, col: PF.col, photo: PF.photo, created: PROF ? PROF.created : Date.now() })) {
     photoError('No se pudo guardar el perfil. Libera espacio en el navegador y vuelve a intentarlo.');
     return;
   }

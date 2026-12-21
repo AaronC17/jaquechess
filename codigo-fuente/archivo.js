@@ -1,7 +1,6 @@
 // Analizar · el visor solo lee el historial. La partida cambia al pulsar «Revisar».
 const archive = { latest: null, game: null, frames: [], ply: 0, page: 0, result: '', importing: false };
 const gamesPerPage = 5;
-const foldSearch = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const gameOpening = g => g.variant && g.variant !== 'standard' ? VARS[g.variant]?.name : opName(g.op);
 function archiveOpponent(g) {
   if (g.cmp === 'online') return historyRival(g) + (g.rated === false ? ' · Amistosa' : ' · En línea');

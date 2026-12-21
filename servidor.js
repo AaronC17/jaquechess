@@ -44,7 +44,7 @@ function saveDB() {
 }
 const hashToken = t => crypto.createHash('sha256').update('casilla:' + t).digest('hex');
 const cleanName = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || 'Invitado';
-const cleanCountry = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 28);
+const cleanCountry = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 80);
 const ratingKey = (variant, tc) => variant + ':' + category(tc);
 function ratingOf(p, key) { return (p.ratings[key] || { r: START_RATING, n: 0 }); }
 function publicRatings(p) { const out = {}; for (const [k, v] of Object.entries(p.ratings)) out[k] = { r: v.r, n: v.n, w: v.w || 0, l: v.l || 0, d: v.d || 0 }; return out; }

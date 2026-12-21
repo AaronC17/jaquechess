@@ -911,9 +911,22 @@
 <input type="file" id="pfFile" accept="image/jpeg,image/png,image/webp" hidden>
 </div>
 <p class="err" id="pfPhotoErr" role="alert" hidden></p>
-<div class="pfFields">
+<div class="pfFields" id="pfFields">
 <div><label class="lbl" for="pfAlias">Alias <span id="pfChars" aria-hidden="true"></span></label><input class="inp" id="pfAlias" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Cómo te verán al jugar" aria-describedby="pfErr"><p class="err" id="pfErr" role="alert" hidden></p></div>
-<div><label class="lbl" for="pfCountry">País <span>(opcional)</span></label><select class="inp sel" id="pfCountry"></select></div>
+<div id="pfCountryField">
+  <label class="lbl" for="pfCountry" id="pfCountryLabel">País <span>(opcional)</span></label>
+  <button type="button" class="inp" id="pfCountry" aria-expanded="false" aria-controls="pfCountryPicker" aria-labelledby="pfCountryLabel pfCountryValue">
+    <svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span id="pfCountryValue"></span><svg class="i pfCountryChevron" aria-hidden="true"><use href="#i-next"/></svg>
+  </button>
+</div>
+  <div id="pfCountryPicker" hidden>
+    <div class="pfCountrySearch">
+      <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="pfCountrySearch" type="search" role="combobox" aria-label="Buscar país o territorio" placeholder="Buscar país o territorio" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="true" aria-controls="pfCountryResults">
+    </div>
+    <p id="pfCountryStatus" class="small" role="status"></p>
+    <ul id="pfCountryResults" role="listbox" aria-label="Países y territorios"></ul>
+  </div>
 </div>
 <div id="pfDesign">
 <div><p class="lbl" id="pfPieceL">Pieza o iniciales</p><div class="pfOptions" id="pfPiece" role="radiogroup" aria-labelledby="pfPieceL"></div></div>
