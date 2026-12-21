@@ -1550,6 +1550,12 @@ html:has(.modal:not([hidden])) { overflow: hidden; background-color: light-dark(
 .vsE .up { color: var(--good); } .vsE .down { color: var(--red); }
 #pfForm, #pfDesign { display: grid; gap: 20px; }
 #pfAccount { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#pfGoogle {
+  width: 100%; min-height: 48px; gap: 12px; border-color: #747775; border-radius: 24px;
+  background: #fff; color: #1f1f1f; font-size: 15px;
+}
+#pfGoogle > svg { flex: none; width: 20px; height: 20px; }
+#pfGoogle:hover:not(:disabled) { background: #f2f6fc; }
 #pfAccount .small { flex-basis: 100%; margin: 0; }
 #pfAccount :is(#pfGoogleUser, #pfGoogleStatus):empty { display: none; }
 #pfGoogleUser { overflow-wrap: anywhere; }
