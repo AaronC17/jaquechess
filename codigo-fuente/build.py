@@ -104,7 +104,9 @@ def montar(idioma):
     eng, hnd, app = leer('engine.js'), js('handle.js'), js('app.js')
     eng = motor_local(eng, hnd)
     interfaz = '\n'.join(js(f) for f in ('estudios.js', 'interfaz.js', 'archivo.js', 'foto.js', 'cuenta.js'))
-    app = app.replace('/*INTERFAZ*/', interfaz).replace('/*EN_LINEA*/', js('enlinea.js'))
+    app = app.replace('/*INTERFAZ*/', interfaz).replace('/*EN_LINEA*/', js('relevo.js') + '\n' + js('enlinea.js'))
+    supa = json.loads(leer('supabase-web.json')) if os.path.isfile(os.path.join(AQUI, 'supabase-web.json')) else None
+    app = app.replace('/*SUPABASE_WEB*/ null', json.dumps(supa).replace('<', '\\u003c'))
     cuenta = json.loads(leer('firebase-web.json')) if os.path.isfile(os.path.join(AQUI, 'firebase-web.json')) else None
     app = app.replace('/*FIREBASE_WEB*/ null', json.dumps(cuenta).replace('<', '\\u003c'))
     app = app.replace('/*SONIDOS*/', SONIDOS).replace('/*APERTURAS*/', APERTURAS)
