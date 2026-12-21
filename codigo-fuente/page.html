@@ -534,21 +534,26 @@
 <div class="fld pickAids" id="ppAids"><p class="lbl" id="ppAidL">Ayudas</p><div class="aids" role="group" aria-labelledby="ppAidL"><label class="aid"><input type="checkbox" id="ppAidCoach"><span><b>Entrenador</b><small>Explica tus jugadas</small></span></label><label class="aid"><input type="checkbox" id="ppAidEval"><span><b>Evaluación</b><small>Muestra la ventaja</small></span></label></div></div>
 </div>
 <div class="ppBody" id="ppNet" role="tabpanel" aria-labelledby="ppTabNet" hidden>
-<div class="onStat" id="ppNetStat"></div>
+<div class="onHero" id="ppNetHero" hidden>
+<div class="onMe"><span id="ppNetAv"></span><span class="onMeTx"><b id="ppNetName"></b><span id="ppNetMine"></span></span></div>
+<div class="onStat" id="ppNetStat" aria-live="polite"></div>
+</div>
 <div class="netOff" id="ppNetOff" hidden></div>
 <div class="netOn" id="ppNetOn">
-<div class="fld"><p class="lbl" id="ppNetTcL">Ritmo</p><div class="tcPick" id="ppNetTc" data-for="net"></div></div>
+<div class="fld"><div class="lblRow"><p class="lbl" id="ppNetTcL">Ritmo</p><span class="lblAside" id="ppNetTcD"></span></div><div class="tcGrid" id="ppNetTc"></div></div>
+<div class="onRow">
 <div class="fld"><label class="lbl" for="ppNetVar">Variante</label><select class="sel" id="ppNetVar"></select></div>
-<div class="fld"><p class="lbl" id="ppNetRL">Tipo de partida</p><div class="seg two" id="ppNetRated" role="radiogroup" aria-labelledby="ppNetRL"><button class="segB opt" type="button" role="radio" data-v="1">Con Elo</button><button class="segB opt" type="button" role="radio" data-v="0">Amistosa</button></div><p class="help" id="ppNetMine"></p></div>
+<div class="fld"><p class="lbl" id="ppNetRL">Tipo de partida</p><div class="seg two" id="ppNetRated" role="radiogroup" aria-labelledby="ppNetRL"><button class="segB opt" type="button" role="radio" data-v="1">Con Elo</button><button class="segB opt" type="button" role="radio" data-v="0">Amistosa</button></div></div>
+</div>
 </div>
 </div>
 <div class="ppBody" id="ppFriend" role="tabpanel" aria-labelledby="ppTabFriend" hidden>
-<p class="help lead">Crea un enlace y envíaselo a quien quieras. La partida empieza en cuanto lo abra. No cuenta para el Elo.</p>
+<div class="onHero frHero"><div class="onMe"><span class="frIc" aria-hidden="true"><svg class="i"><use href="#i-link"/></svg></span><span class="onMeTx"><b>Reto con enlace</b><span>Crea un enlace y envíaselo a quien quieras. La partida empieza en cuanto lo abra. No cuenta para el Elo.</span></span></div></div>
 <div class="netOff" id="ppFrOff" hidden></div>
 <div class="netOn" id="ppFrOn">
-<div class="fld"><p class="lbl" id="ppFrTcL">Ritmo</p><div class="tcPick" id="ppFrTc" data-for="friend"></div></div>
-<div class="fld"><label class="lbl" for="ppFrVar">Variante</label><select class="sel" id="ppFrVar"></select></div>
 <div class="onInv" id="onInv" hidden><b id="onInvT">Reto amistoso</b><p>Envía este enlace. La partida empieza en cuanto lo abran.</p><div class="onCopy"><input id="onInvUrl" readonly aria-label="Enlace del reto"><button class="btn sm" id="bOnCopy" type="button"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copiar</button></div><button class="lnk" id="bOnCancel" type="button">Cancelar reto</button></div>
+<div class="fld"><div class="lblRow"><p class="lbl" id="ppFrTcL">Ritmo</p><span class="lblAside" id="ppFrTcD"></span></div><div class="tcGrid" id="ppFrTc"></div></div>
+<div class="fld"><label class="lbl" for="ppFrVar">Variante</label><select class="sel" id="ppFrVar"></select></div>
 </div>
 </div>
 </div>

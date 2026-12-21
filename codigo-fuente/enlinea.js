@@ -233,6 +233,31 @@ function netStatHTML() {
   const others = L ? Math.max(0, L.players - 1) : 0, games = L ? L.games : 0;
   return '<span class="onDot on"></span><span>' + (others ? '<b>' + others + '</b> ' + (others === 1 ? 'persona más conectada' : 'personas más conectadas') : 'Nadie más conectado ahora mismo') + (games ? ' · <b>' + games + '</b> ' + (games === 1 ? 'partida' : 'partidas') + ' en curso' : '') + '</span>';
 }
+const setHTML = (id, h) => { const el = $(id); if (el._h !== h) el.innerHTML = el._h = h; };
+// Ritmos en cuadrícula, como el emparejamiento rápido: cifra grande y categoría debajo.
+function tcGridHTML(cur, opts, label, other) {
+  const L = NET.lobby;
+  const tiles = TCS.filter(t => t.base).map(t => {
+    // La sala cuenta también tu propia búsqueda: muestra solo a los demás.
+    const n = opts.pool && L && L.pools ? Math.max(0, (L.pools[opts.pool(t.id)] || 0) - (NET.seek && NET.seek.tc === t.id ? 1 : 0)) : 0, cat = TCAT[tcCat(t)];
+    return '<button type="button" class="tcO tcT" role="radio" data-v="' + t.id + '" aria-checked="' + (cur === t.id) + '" tabindex="' + (cur === t.id ? 0 : -1) + '"' + (opts.live ? '' : ' disabled') +
+      ' aria-label="' + tcShort(t.id) + ' (' + t.base / 60 + ' minutos más ' + t.inc + ' segundos por jugada, ' + cat + (n ? ', ' + n + ' esperando' : '') + ')">' +
+      '<b>' + tcShort(t.id) + '</b><span>' + cat + '</span>' + (n ? '<i class="tcW" aria-hidden="true">' + n + '</i>' : '') + '</button>';
+  }).join('');
+  return '<div class="tcGridR" role="radiogroup" aria-labelledby="' + label + '">' + tiles + '</div>' + (other === 'friend' ?
+    '<button type="button" class="tcT tcFr" data-go="friend"' + (opts.live ? '' : ' disabled') + '>' + ic('link') + '<span>Con un amigo</span></button>' :
+    '<button type="button" class="tcT tcFr" data-go="net"' + (opts.live ? '' : ' disabled') + '>' + ic('globe') + '<span>Rival en línea</span></button>');
+}
+function tcGrid(id, cur, opts, other) {
+  const grid = $(id), html = tcGridHTML(cur, opts, id + 'L', other);
+  if (grid._html !== html) {
+    const focused = grid.contains(document.activeElement) && document.activeElement.dataset.v;
+    grid.innerHTML = grid._html = html;
+    if (focused) grid.querySelector(`[data-v="${focused}"]`)?.focus({ preventScroll: true });
+  }
+  const tc = tcObj(cur);
+  setText(id + 'D', TCAT[catOf(cur)] + ' · ' + tc.base / 60 + ' min' + (tc.inc ? ' + ' + tc.inc + ' s' : ''));
+}
 function netHowHTML(what) {
   if (NET.none && location.protocol !== 'file:') return '<div class="netHow">' + ic('wifi') + '<span><b>' + what + ' todavía no está disponible aquí.</b> Mientras tanto, puedes jugar contra la computadora o con los rivales de la clasificación.</span></div><button type="button" class="btn" data-go="cpu">' + ic('cpu') + 'Jugar contra la computadora</button>';
   const help = location.protocol === 'file:' ? 'Abre <b>Iniciar ajedrez.bat</b> en el computador y usa la dirección que aparece en la ventana. En el celular, conéctate a la misma red wifi.' : 'No se pudo conectar con el servidor. Vuelve a cargar la página cuando tengas conexión.';
@@ -251,24 +276,27 @@ function renderNetPanel() {
   // En línea
   $('ppNetOff').hidden = NET.ok || !NET.probed;
   $('ppNetOn').hidden = !NET.ok;
-  $('ppNetStat').hidden = !NET.ok;
+  $('ppNetHero').hidden = !NET.ok;
   if (!NET.ok) $('ppNetOff').innerHTML = netHowHTML('Jugar en línea');
   else {
-    $('ppNetStat').innerHTML = netStatHTML();
-    tcPick($('ppNetTc'), 'net', ON.tc, { live: !NET.seek, pool: id => ON.variant + '|' + id + '|' + (ON.rated ? 'r' : 'c') });
+    setHTML('ppNetStat', netStatHTML());
+    setHTML('ppNetAv', profAvatar('lg'));
+    setText('ppNetName', PROF?.alias || 'Invitado');
+    tcGrid('ppNetTc', ON.tc, { live: !NET.seek, pool: id => ON.variant + '|' + id + '|' + (ON.rated ? 'r' : 'c') }, 'friend');
     netVariants('ppNetVar', ON.variant, NET.seek);
     document.querySelectorAll('#ppNetRated .opt').forEach(b => {
       const checked = (b.dataset.v === '1') === ON.rated;
       b.setAttribute('aria-checked', String(checked)); b.tabIndex = checked ? 0 : -1; b.disabled = !!NET.seek;
     });
-    $('ppNetMine').textContent = ON.rated ? 'Tu Elo en ' + VARS[ON.variant].name.toLowerCase() + ' · ' + TCAT[catOf(ON.tc)].toLowerCase() + ': ' + myRating(ON.variant, ON.tc) + (NET.ratings[ON.variant + ':' + catOf(ON.tc)] ? '' : ' (aún sin partidas)') : 'Amistosa: tu Elo no cambia.';
+    const played = NET.ratings[ON.variant + ':' + catOf(ON.tc)];
+    setHTML('ppNetMine', ON.rated ? '<b>' + myRating(ON.variant, ON.tc) + (played ? '' : '?') + '</b> Elo en ' + TCAT[catOf(ON.tc)].toLowerCase() + (ON.variant !== 'standard' ? ' · ' + VARS[ON.variant].name : '') : 'Amistosa: tu Elo no cambia.');
   }
   // Con un amigo
   $('ppFrOff').hidden = NET.ok || !NET.probed;
   $('ppFrOn').hidden = !NET.ok;
   if (!NET.ok) $('ppFrOff').innerHTML = netHowHTML('Jugar con un amigo');
   else {
-    tcPick($('ppFrTc'), 'friend', ON.ftc, { live: !NET.invite });
+    tcGrid('ppFrTc', ON.ftc, { live: !NET.invite }, 'net');
     netVariants('ppFrVar', ON.fvariant, NET.invite);
     $('onInv').hidden = !NET.invite;
     if (NET.invite) { $('onInvUrl').value = NET.invite.url; $('onInvT').textContent = 'Reto amistoso · ' + tcShort(NET.invite.tc) + (NET.invite.variant !== 'standard' ? ' · ' + VARS[NET.invite.variant].name : ''); }
@@ -349,8 +377,17 @@ function copyInvite(share = false) {
 }
 on('bOnCopy', 'click', () => copyInvite());
 on('bOnCancel', 'click', cancelSeek);
-on('ppNetTc', 'click', e => { const b = e.target.closest('.tcO'); if (!b || b.disabled) return; ON.tc = b.dataset.v; PP.tcOpen.net = false; saveOn(); renderNetPanel(); renderCards(); $('ppNetTc').querySelector('.tcSum')?.focus(); });
-on('ppFrTc', 'click', e => { const b = e.target.closest('.tcO'); if (!b || b.disabled) return; ON.ftc = b.dataset.v; PP.tcOpen.friend = false; saveOn(); renderNetPanel(); renderCards(); $('ppFrTc').querySelector('.tcSum')?.focus(); });
+on('ppNetTc', 'click', e => { const b = e.target.closest('.tcO'); if (!b || b.disabled) return; ON.tc = b.dataset.v; saveOn(); renderNetPanel(); renderCards(); $('ppNetTc').querySelector('[aria-checked=true]')?.focus({ preventScroll: true }); });
+for (const id of ['ppNetTc', 'ppFrTc']) on(id, 'keydown', e => {
+  // Flechas: izquierda y derecha recorren la fila; arriba y abajo saltan de fila (3 columnas).
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[e.key], list = [...$(id).querySelectorAll('.tcO:enabled')];
+  const i = list.indexOf(e.target);
+  if (!step || i < 0) return;
+  e.preventDefault();
+  const b = list[Math.max(0, Math.min(list.length - 1, i + step))];
+  b.click();
+});
+on('ppFrTc', 'click', e => { const b = e.target.closest('.tcO'); if (!b || b.disabled) return; ON.ftc = b.dataset.v; saveOn(); renderNetPanel(); renderCards(); $('ppFrTc').querySelector('[aria-checked=true]')?.focus({ preventScroll: true }); });
 on('ppNetVar', 'change', e => { ON.variant = e.target.value; saveOn(); renderNetPanel(); renderCards(); });
 on('ppFrVar', 'change', e => { ON.fvariant = e.target.value; saveOn(); renderNetPanel(); renderCards(); });
 on('ppNetRated', 'click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) { ON.rated = b.dataset.v === '1'; saveOn(); renderNetPanel(); renderCards(); } });
